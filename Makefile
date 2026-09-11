@@ -1,0 +1,20 @@
+
+CFLAGS=`pkg-config --cflags sdl3`
+LDFLAGS=`pkg-config --libs sdl3` -lm
+
+OBJ=main.o\
+	game.o
+
+all: game
+
+clean:
+	rm -f game
+	rm -f $(OBJ)
+
+game: $(OBJ)
+	$(CC) -o $@ $^ $(LDFLAGS)
+
+%.o: %.c
+	$(CC) -c -o $@ $< $(CFLAGS)
+
+.PHONY: all clean

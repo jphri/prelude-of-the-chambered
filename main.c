@@ -1,0 +1,77 @@
+#include <SDL3/SDL_render.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <stdbool.h>
+#include <SDL3/SDL.h>
+
+#define WIDTH  800
+#define HEIGHT 600
+
+void game_render(void);
+void game_update(float delta);
+
+static void process_events();
+
+static SDL_Window *window;
+static SDL_Renderer *renderer;
+static bool running;
+static Uint64 old_ticks, new_ticks;
+
+static SDL_Texture *texture;
+
+uint32_t pixels[WIDTH * HEIGHT];
+
+int
+main()
+{
+	if(!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO)) {
+		fprintf(stderr, "SDL_Init(): %s\n", SDL_GetError());
+		return 1;
+	}
+
+	if(!SDL_CreateWindowAndRenderer("window", WIDTH, HEIGHT, SDL_WINDOW_OPENGL, &window, &renderer)) {
+		fprintf(stderr, "SDL_CreateWindowAndRenderer: %s\n", SDL_GetError());
+		return -1;
+	}
+
+	texture = SDL_CreateTexture(renderer, SDL_PIXELFORMAT_RGBA32, SDL_TEXTUREACCESS_STREAMING, WIDTH, HEIGHT);
+
+	running = true;
+	old_ticks = SDL_GetTicksNS();
+	while(running) {
+		double delta;
+		process_events();
+
+		new_ticks = SDL_GetTicksNS();
+	    delta = (new_ticks - old_ticks) / 1000000000.0;
+		old_ticks = new_ticks;
+
+		game_update(delta);
+		game_render();
+
+		SDL_UpdateTexture(texture, NULL, pixels, sizeof(uint32_t) * WIDTH);
+
+		SDL_RenderTexture(renderer, texture, NULL, NULL);
+		SDL_RenderPresent(renderer);
+	}
+	
+	SDL_DestroyWindow(window);
+	SDL_Quit();
+	return 0;
+}
+
+void
+process_events()
+{
+	SDL_Event event;
+
+	while(SDL_PollEvent(&event)) {
+		switch(event.type) {
+			case SDL_EVENT_QUIT:
+				running = false;
+				break;
+		}
+	}
+}
+
+
