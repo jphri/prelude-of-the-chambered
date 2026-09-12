@@ -25,8 +25,7 @@ void
 game_update(float delta)
 {
 	time += delta;
-	//yaw = sinf(time * 0.5) * 3.1415926535 * 0.125;
-
+	yaw = M_PI_2 / 4.0;
 	camera_pos[0] = sinf(time) * 2.0;
 
 	update_view();
@@ -190,16 +189,17 @@ update_view(void)
 	});
 
 	mat4_mul(floorcast_view, floorcast_view, (mat4) {
+		{ 1.0, 0.0, 0.0, camera_pos[0], },
+		{ 0.0, 1.0, 0.0, camera_pos[1], },
+		{ 0.0, 0.0, 1.0, camera_pos[2], },
+		{ 0.0, 0.0, 0.0, 1.0, },
+	});
+
+	mat4_mul(floorcast_view, floorcast_view, (mat4) {
 		{ floorcast_cosv, 0.0, -floorcast_sinv, 0.0 },
 		{ 0.0, 1.0, 0.0, 0.0 },
 		{ floorcast_sinv, 0.0, floorcast_cosv, 0.0 },
 		{ 0.0, 0.0, 0.0, 1.0 }
 	});
 
-	mat4_mul(floorcast_view, floorcast_view, (mat4) {
-		{ 1.0, 0.0, 0.0, camera_pos[0], },
-		{ 0.0, 1.0, 0.0, camera_pos[1], },
-		{ 0.0, 0.0, 1.0, camera_pos[2], },
-		{ 0.0, 0.0, 0.0, 1.0, },
-	});
 }

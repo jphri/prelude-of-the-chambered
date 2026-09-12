@@ -142,7 +142,7 @@ MATH_FUNC void mat##SIZE##_mul(mat##SIZE r, mat##SIZE a, mat##SIZE b)\
 	for(int y = 0; y < SIZE; y++)\
 	for(int x = 0; x < SIZE; x++) {\
 		for(int i = 0; i < SIZE; i++) {\
-			result[x][y] += a[i][y] * b[x][i];\
+			result[x][y] += a[x][i] * b[i][y];\
 		}\
 	}\
 	memcpy(r, result, sizeof(result));\
