@@ -22,7 +22,7 @@ void
 game_update(float delta)
 {
 	time += delta;
-	//yaw = sinf(time * 0.5) * 3.1415926535 * 0.125;
+	yaw = sinf(time * 0.5) * 3.1415926535 * 0.125;
 }
 
 void

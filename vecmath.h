@@ -160,7 +160,7 @@ MATH_FUNC void mat##SIZE##_mul_vec##SIZE(vec##SIZE r, mat##SIZE m, vec##SIZE v)\
 	vec##SIZE result = {0};\
 	for(int i = 0; i < SIZE; i++) {\
 		for(int y = 0; y < SIZE; y++) {\
-			result[i] += m[i][y] * v[i];\
+			result[i] += m[i][y] * v[y];\
 		}\
 	}\
 	memcpy(r, result, sizeof(result));\
