@@ -134,59 +134,35 @@ draw_quad_2d(float xf, float yf, float wf, float hf)
 	}
 }
 
-void
-draw_triangle_flat_bottom(const float *p1, const float *p2, const float *p3, uint32_t color)
-{
-	const float p12_slope = (p1[0] - p2[0]) / (p1[1] - p2[1]);
-	const float p13_slope = (p1[0] - p3[0]) / (p1[1] - p3[1]);
-
-	float x1 = p1[0];
-	float x2 = p1[0];
-
-	for(int y = p1[1]; y < p2[1]; y++) {
-		if(y < 0 || y >= HEIGHT)
-			continue;
-
-		float xs = (x1 < x2) ? x1 : x2;
-		float xe = (x2 < x1) ? x1 : x2;
-
-		for(int x = xs; x < xe; x++) {
-			if(x < 0 || x >= WIDTH)
-				continue;
-
-			pixels[x + y * WIDTH] = color;
-		}
-
-		x1 += p12_slope;
-		x2 += p13_slope;
-	}
+static inline float edge_cross(const float *a, const float *b, const float *c) {
+    return (c[0] - a[0]) * (b[1] - a[1]) - (c[1] - a[1]) * (b[0] - a[0]);
 }
 
-void
-draw_triangle_flat_top(const float *p1, const float *p2, const float *p3, uint32_t color)
+void 
+draw_triangle(const float *p1, const float *p2, const float *p3, uint32_t color)
 {
-	const float p23_slope = (p2[0] - p3[0]) / (p2[1] - p3[1]);
-	const float p13_slope = (p1[0] - p3[0]) / (p1[1] - p3[1]);
+	/* this is literally SAT */
 
-	float x1 = p3[0];
-	float x2 = p3[0];
+	int min_x = (int)fmaxf(0.0f, floorf(fminf(p1[0], fminf(p2[0], p3[0]))));
+	int max_x = (int)fminf(WIDTH - 1, ceilf(fmaxf(p1[0], fmaxf(p2[0], p3[0]))));
+	int min_y = (int)fmaxf(0.0f, floorf(fminf(p1[1], fminf(p2[1], p3[1]))));
+	int max_y = (int)fminf(HEIGHT - 1, ceilf(fmaxf(p1[1], fmaxf(p2[1], p3[1]))));
 
-	for(int y = p3[1]; y >= p1[1]; y--) {
-		if(y < 0 || y >= HEIGHT)
-			continue;
-		
-		float xs = (x1 < x2) ? x1 : x2;
-		float xe = (x2 < x1) ? x1 : x2;
+	float area = edge_cross(p1, p2, p3);
+	if (area == 0.0f) return;
 
-		for(int x = xs; x < xe; x++) {
-			if(x < 0 || x >= WIDTH)
-				continue;
+	for (int y = min_y; y <= max_y; y++) {
+		for (int x = min_x; x <= max_x; x++) {
+			float p[2] = { x + 0.5f, y + 0.5f };
 
-			pixels[x + y * WIDTH] = color;
+			float w0 = edge_cross(p2, p3, p);
+			float w1 = edge_cross(p3, p1, p);
+			float w2 = edge_cross(p1, p2, p);
+
+			if ((w0 <= 0 && w1 <= 0 && w2 <= 0)) {
+				pixels[x + y * WIDTH] = color;
+			}
 		}
-
-		x1 -= p13_slope;
-		x2 -= p23_slope;
 	}
 }
 
