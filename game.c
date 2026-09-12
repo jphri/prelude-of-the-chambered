@@ -7,11 +7,14 @@
 
 static float time;
 static float yaw;
+static vec3 camera_pos;
 
 static mat4 view;
+static mat4 floorcast_view;
 
 static void floorcast(void);
 static void draw_walls(void);
+static void update_view(void);
 
 static void draw_quad_3d(float x, float y, float z);
 static void draw_quad_2d(float x, float y, float w, float h);
@@ -22,7 +25,11 @@ void
 game_update(float delta)
 {
 	time += delta;
-	yaw = sinf(time * 0.5) * 3.1415926535 * 0.125;
+	//yaw = sinf(time * 0.5) * 3.1415926535 * 0.125;
+
+	camera_pos[0] = sinf(time) * 2.0;
+
+	update_view();
 }
 
 void
@@ -55,11 +62,11 @@ floorcast()
 			float xx = 2.0 * (x / (float)WIDTH - 0.5);
 			xx *= zz;
 
-			float xp = xx * cosv - zz * sinv;
-			float zp = xx * sinv + zz * cosv;
+			vec4 p = { xx, yy, zz, 1.0 };
+			mat4_mul_vec4(p, floorcast_view, p);
 
-			int tx = floorf(xp);
-			int tz = floorf(zp);
+			int tx = floorf(p[0]);
+			int tz = floorf(p[2]);
 
 			uint32_t t = (uint32_t)tx ^ (uint32_t)tz;
 			t = (t ^ 61) ^ (t >> 16);
@@ -85,24 +92,15 @@ draw_walls()
 void
 draw_quad_3d(float x, float y, float z)
 {
-	vec3 p1 = { x - 1.0, y - 1.0, z };
-	vec3 p2 = { x + 1.0, y - 1.0, z };
-	vec3 p3 = { x + 1.0, y + 1.0, z };
-	vec3 p4 = { x - 1.0, y + 1.0, z };
+	vec4 p1 = { x - 1.0, y - 1.0, z, 1.0 };
+	vec4 p2 = { x + 1.0, y - 1.0, z, 1.0 };
+	vec4 p3 = { x + 1.0, y + 1.0, z, 1.0 };
+	vec4 p4 = { x - 1.0, y + 1.0, z, 1.0 };
 
-	float sinv = sinf(-yaw);
-	float cosv = cosf(-yaw);
-
-	mat3 rot = {
-		{ cosv, 0.0, -sinv, },
-		{ 0.0, 1.0, 0.0, },
-		{ sinv, 0.0, cosv },
-	};
-
-	mat3_mul_vec3(p1, rot, p1);
-	mat3_mul_vec3(p2, rot, p2);
-	mat3_mul_vec3(p3, rot, p3);
-	mat3_mul_vec3(p4, rot, p4);
+	mat4_mul_vec4(p1, view, p1);
+	mat4_mul_vec4(p2, view, p2);
+	mat4_mul_vec4(p3, view, p3);
+	mat4_mul_vec4(p4, view, p4);
 
 	p1[0] /= p1[2]; p1[1] /= p1[2];
 	p2[0] /= p2[2]; p2[1] /= p2[2];
@@ -167,38 +165,41 @@ draw_triangle(const float *p1, const float *p2, const float *p3, uint32_t color)
 }
 
 void
-draw_triangle(const float *p1, const float *p2, const float *p3, uint32_t color)
+update_view(void)
 {
-	const float *tmp;
+	mat4_ident(view);
+	mat4_ident(floorcast_view);
 
-	if(p1[1] > p2[1]) {
-		tmp = p1;
-		p1 = p2;
-		p2 = tmp;
-	}
+	const float view_sinv = sinf(-yaw);
+	const float view_cosv = cosf(-yaw);
+	const float floorcast_sinv = -view_sinv;
+	const float floorcast_cosv =  view_cosv;
 
-	if(p2[1] > p3[1]) {
-		tmp = p2;
-		p2 = p3;
-		p3 = tmp;
-	}
+	mat4_mul(view, view, (mat4) {
+		{ view_cosv, 0.0, -view_sinv, 0.0 },
+		{ 0.0, 1.0, 0.0, 0.0 },
+		{ view_sinv, 0.0, view_cosv, 0.0 },
+		{ 0.0, 0.0, 0.0, 1.0 }
+	});
 
-	if(p1[1] > p2[1]) {
-		tmp = p1;
-		p1 = p2;
-		p2 = tmp;
-	}
+	mat4_mul(view, view, (mat4) {
+		{ 1.0, 0.0, 0.0, -camera_pos[0], },
+		{ 0.0, 1.0, 0.0, -camera_pos[1], },
+		{ 0.0, 0.0, 1.0, -camera_pos[2], },
+		{ 0.0, 0.0, 0.0, 1.0, },
+	});
 
-	if((int)p2[1] == (int)p3[1])
-		draw_triangle_flat_bottom(p1, p2, p3, color);
-	else if((int)p1[1] == (int)p2[1])
-		draw_triangle_flat_top(p1, p2, p3, color);
-	else {
-		float p4[2] = {
-			p1[0] + ((p2[1] - p1[1]) / (p3[1] - p1[1])) * (p3[0] - p1[0]),
-			p2[1]
-		};
-		draw_triangle_flat_bottom(p1, p2, p4, color);
-		draw_triangle_flat_top(p2, p4, p3, color);
-	}
+	mat4_mul(floorcast_view, floorcast_view, (mat4) {
+		{ floorcast_cosv, 0.0, -floorcast_sinv, 0.0 },
+		{ 0.0, 1.0, 0.0, 0.0 },
+		{ floorcast_sinv, 0.0, floorcast_cosv, 0.0 },
+		{ 0.0, 0.0, 0.0, 1.0 }
+	});
+
+	mat4_mul(floorcast_view, floorcast_view, (mat4) {
+		{ 1.0, 0.0, 0.0, camera_pos[0], },
+		{ 0.0, 1.0, 0.0, camera_pos[1], },
+		{ 0.0, 0.0, 1.0, camera_pos[2], },
+		{ 0.0, 0.0, 0.0, 1.0, },
+	});
 }
