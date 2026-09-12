@@ -51,6 +51,8 @@ main()
 
 		SDL_UpdateTexture(texture, NULL, pixels, sizeof(uint32_t) * WIDTH);
 
+		SDL_SetRenderDrawColor(renderer, 0x00, 0x00, 0x00, 0x00);
+		SDL_RenderClear(renderer);
 		SDL_RenderTexture(renderer, texture, NULL, NULL);
 		SDL_RenderPresent(renderer);
 	}

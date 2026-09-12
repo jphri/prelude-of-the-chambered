@@ -1,5 +1,5 @@
 
-CFLAGS=`pkg-config --cflags sdl3`
+CFLAGS=`pkg-config --cflags sdl3` -g
 LDFLAGS=`pkg-config --libs sdl3` -lm
 
 OBJ=main.o\
