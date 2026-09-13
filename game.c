@@ -50,17 +50,10 @@ game_update(float delta)
 
 	vec3 left = { -forward[2], 0.0, forward[0] };
 
-	if(move_forward)
-		vec3_add_scaled(camera_pos, camera_pos, forward, delta);	
-
-	if(move_backward)
-		vec3_sub_scaled(camera_pos, camera_pos, forward, delta);	
-
-	if(move_left)
-		vec3_add_scaled(camera_pos, camera_pos, left, delta);
-
-	if(move_right)
-		vec3_sub_scaled(camera_pos, camera_pos, left, delta);
+	if(move_forward) vec3_add_scaled(camera_pos, camera_pos, forward, delta);	
+	if(move_backward) vec3_sub_scaled(camera_pos, camera_pos, forward, delta);	
+	if(move_left) vec3_add_scaled(camera_pos, camera_pos, left, delta);
+	if(move_right) vec3_sub_scaled(camera_pos, camera_pos, left, delta);
 
 	update_view();
 	
@@ -124,6 +117,11 @@ draw_walls()
 	draw_wall((vec2){ -1.0, 3.0 }, (vec2){ 1.0, 4.0 });
 }
 
+static inline float cross_product(vec2 p1, vec2 p2)
+{
+	return p1[0] * p2[1] - p1[1] * p2[0];
+}
+
 void
 draw_wall(vec2 pp1, vec2 pp2)
 {
@@ -135,6 +133,20 @@ draw_wall(vec2 pp1, vec2 pp2)
 	mat4_mul_vec4(v2, view, v2_bottom);
 
 	if (v1[2] <= 0.1f && v2[2] <= 0.1f) return;
+
+	if(v1[2] < 0.1) {
+		const float t = (0.1 - v1[2]) / (v2[2] - v1[2]);
+		v1[0] += t * (v2[0] - v1[0]);
+		v1[1] += t * (v2[1] - v1[1]);
+		v1[2] = 0.1;
+	}
+
+	if(v2[2] < 0.1) {
+		const float t = (0.1 - v2[2]) / (v1[2] - v2[2]);
+		v2[0] += t * (v1[0] - v2[0]);
+		v2[1] += t * (v1[1] - v2[1]);
+		v2[2] = 0.1;
+	}
 
 	float inv_z1 = 1.0f / v1[2];
 	float inv_z2 = 1.0f / v2[2];
@@ -150,7 +162,7 @@ draw_wall(vec2 pp1, vec2 pp2)
 		inv_z1 = 1.0f / v1[2];
 		inv_z2 = 1.0f / v2[2];
 	}
-
+	
 	for (int x = screen_x1; x <= screen_x2; x++) {
 		float t = (float)(x - screen_x1) / (screen_x2 - screen_x1);
 
