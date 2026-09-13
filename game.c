@@ -77,16 +77,11 @@ floorcast()
 
 	for(int y = 0; y < HEIGHT; y++) {
 		float yy = 2.0f * ((1 - y / (float)HEIGHT) - 0.5);
-		float zz = -(1.0f / yy);
+		float zz = -(0.5 / yy);
 
 		if(zz < 0) {
 			continue;
 		}
-
-		if(zz > 10.0)
-			continue;
-
-		yy *= zz;
 
 		for(int x = 0; x < WIDTH; x++) {
 			float xx = 2.0 * (x / (float)WIDTH - 0.5);
@@ -95,13 +90,16 @@ floorcast()
 			vec4 p = { xx, yy, zz, 1.0 };
 			mat4_mul_vec4(p, floorcast_view, p);
 
-			int tx = floorf(p[0]);
-			int tz = floorf(p[2]);
+			vec2 tile_coord = { p[0] / 1.0, p[2] / 1.0 };
+			vec2 tile_index = { floorf(tile_coord[0]), floorf(tile_coord[1]) };
 
-			int tex_x = (p[0] - tx) * 16;
-			int tex_y = (p[2] - tz) * 16;
+			vec2 uv = { 
+				tile_coord[0] - tile_index[0],
+				tile_coord[1] - tile_index[1]
+			};
+			vec2_mul(uv, uv, (vec2){ 16, 16 });
 
-			uint32_t t = (uint32_t)tx ^ (uint32_t)tz;
+			uint32_t t = (uint32_t)tile_index[0] ^ (uint32_t)tile_index[1];
 			t = (t ^ 61) ^ (t >> 16);
 			t *= 0x85ebca6b;
 			t ^= t >> 13;
@@ -113,7 +111,7 @@ floorcast()
 			int tile_x = (t % 8) * 16;
 			int tile_y = (t / 8) * 16;
 
-			pixels[x + y * WIDTH] = 0xFF000000 | floors_texture[(tile_x + tex_x) + (tile_y + tex_y) * 128];
+			pixels[x + y * WIDTH] = 0xFF000000 | floors_texture[(tile_x + (int)uv[0]) + (tile_y + (int)uv[1]) * 128];
 		}
 	}
 }
@@ -176,8 +174,8 @@ draw_wall(vec2 pp1, vec2 pp2)
 		float t = (float)(x - screen_x1) / (screen_x2 - screen_x1);
 		float current_inv_z = inv_z1 + t * (inv_z2 - inv_z1);
 
-		float y_bottom_proj = -1.0f * current_inv_z;
-		float y_top_proj    = +1.0f * current_inv_z;
+		float y_bottom_proj = -0.5 * current_inv_z;
+		float y_top_proj    =  0.5 * current_inv_z;
 
 		int y_bottom = (int)((y_bottom_proj * 0.5f + 0.5f) * HEIGHT);
 		int y_top    = (int)((y_top_proj    * 0.5f + 0.5f) * HEIGHT);
