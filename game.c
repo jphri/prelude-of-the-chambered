@@ -115,11 +115,8 @@ draw_walls()
 	int zz = 3;
 
 	draw_wall((vec2){ -1.0, 3.0 }, (vec2){ 1.0, 4.0 });
-}
-
-static inline float cross_product(vec2 p1, vec2 p2)
-{
-	return p1[0] * p2[1] - p1[1] * p2[0];
+	draw_wall((vec2){ 1.0, 4.0 }, (vec2){ 1.0, 5.0 });
+	draw_wall((vec2){ 1.0, 5.0 }, (vec2){ -1.0, 5.0 });
 }
 
 void
@@ -151,8 +148,8 @@ draw_wall(vec2 pp1, vec2 pp2)
 	float inv_z1 = 1.0f / v1[2];
 	float inv_z2 = 1.0f / v2[2];
 
-	float screen_x1 = ( (v1[0] * inv_z1) * 0.5f + 0.5f ) * WIDTH;
-	float screen_x2 = ( (v2[0] * inv_z2) * 0.5f + 0.5f ) * WIDTH;
+	float screen_x1 = ((v1[0] * inv_z1) * 0.5f + 0.5f) * WIDTH;
+	float screen_x2 = ((v2[0] * inv_z2) * 0.5f + 0.5f) * WIDTH;
 
 	if (screen_x1 > screen_x2) {
 		float tmp = screen_x1; screen_x1 = screen_x2; screen_x2 = tmp;
@@ -165,14 +162,10 @@ draw_wall(vec2 pp1, vec2 pp2)
 	
 	for (int x = screen_x1; x <= screen_x2; x++) {
 		float t = (float)(x - screen_x1) / (screen_x2 - screen_x1);
-
 		float current_inv_z = inv_z1 + t * (inv_z2 - inv_z1);
-		float current_z = 1.0f / current_inv_z;
 
-		float current_view_x = (v1[0] * inv_z1 + t * (v2[0] * inv_z2 - v1[0] * inv_z1)) * current_z;
-
-		float y_bottom_proj = -1.0f / current_z;
-		float y_top_proj    = +1.0f / current_z;
+		float y_bottom_proj = -1.0f * current_inv_z;
+		float y_top_proj    = +1.0f * current_inv_z;
 
 		int y_bottom = (int)((y_bottom_proj * 0.5f + 0.5f) * HEIGHT);
 		int y_top    = (int)((y_top_proj    * 0.5f + 0.5f) * HEIGHT);
