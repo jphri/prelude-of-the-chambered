@@ -1,5 +1,6 @@
 #include <stdint.h>
 #include <string.h>
+#include <stdlib.h>
 #include <math.h>
 
 #include "vecmath.h"
@@ -17,16 +18,17 @@ static void draw_walls(void);
 static void update_view(void);
 
 static void draw_quad_3d(float x, float y, float z);
-static void draw_quad_2d(float x, float y, float w, float h);
+static void draw_quad_2d(float xf, float yf, float wf, float hf);
+static void draw_line_2d(float x1, float y1, float x2, float y2, uint32_t color);
 
-static void draw_triangle(const float *p1, const float *p2, const float *p3, uint32_t color);
+static void draw_wall(vec2 p1, vec2 p2);
 
 void
 game_update(float delta)
 {
 	time += delta;
-	yaw = M_PI_2 / 4.0;
-	camera_pos[0] = sinf(time) * 2.0;
+	yaw = 0;
+	camera_pos[2] = 0;
 
 	update_view();
 }
@@ -49,8 +51,9 @@ floorcast()
 		float yy = 2.0f * ((1 - y / (float)HEIGHT) - 0.5);
 		float zz = -(1.0f / yy);
 
-		if(zz < 0)
-			zz *= -1.0;
+		if(zz < 0) {
+			continue;
+		}
 
 		if(zz > 10.0)
 			continue;
@@ -85,7 +88,56 @@ draw_walls()
 	//int zz = (int)(sinf(time) * 2 + 3);
 	int zz = 3;
 
-	draw_quad_3d(0, 0, 2);
+	draw_wall((vec2){ -1.0, 3.0 }, (vec2){ 1.0, 4.0 });
+}
+
+void
+draw_wall(vec2 pp1, vec2 pp2)
+{
+	vec4 v1_bottom = { pp1[0], -1.0, pp1[1], 1.0 };
+	vec4 v2_bottom = { pp2[0], -1.0, pp2[1], 1.0 };
+
+	vec4 v1, v2;
+	mat4_mul_vec4(v1, view, v1_bottom);
+	mat4_mul_vec4(v2, view, v2_bottom);
+
+	if (v1[2] <= 0.1f && v2[2] <= 0.1f) return;
+
+	float inv_z1 = 1.0f / v1[2];
+	float inv_z2 = 1.0f / v2[2];
+
+	float screen_x1 = ( (v1[0] * inv_z1) * 0.5f + 0.5f ) * WIDTH;
+	float screen_x2 = ( (v2[0] * inv_z2) * 0.5f + 0.5f ) * WIDTH;
+
+	if (screen_x1 > screen_x2) {
+		float tmp = screen_x1; screen_x1 = screen_x2; screen_x2 = tmp;
+		vec4 tmp_v = { v1[0], v1[1], v1[2], v1[3] };
+		v1[0] = v2[0]; v1[1] = v2[1]; v1[2] = v2[2]; v1[3] = v2[3];
+		v2[0] = tmp_v[0]; v2[1] = tmp_v[1]; v2[2] = tmp_v[2]; v2[3] = tmp_v[3];
+		inv_z1 = 1.0f / v1[2];
+		inv_z2 = 1.0f / v2[2];
+	}
+
+	for (int x = screen_x1; x <= screen_x2; x++) {
+		float t = (float)(x - screen_x1) / (screen_x2 - screen_x1);
+
+		float current_inv_z = inv_z1 + t * (inv_z2 - inv_z1);
+		float current_z = 1.0f / current_inv_z;
+
+		float current_view_x = (v1[0] * inv_z1 + t * (v2[0] * inv_z2 - v1[0] * inv_z1)) * current_z;
+
+		float y_bottom_proj = -1.0f / current_z;
+		float y_top_proj    = +1.0f / current_z;
+
+		int y_bottom = (int)((y_bottom_proj * 0.5f + 0.5f) * HEIGHT);
+		int y_top    = (int)((y_top_proj    * 0.5f + 0.5f) * HEIGHT);
+
+		for(int y = y_bottom; y < y_top; y++) {
+			if(x < 0 || x >= WIDTH) continue;
+			if(y < 0 || y >= HEIGHT) continue;
+			pixels[x + y * WIDTH] = 0xFFFFFF00;
+		}
+	}
 }
 
 void
@@ -111,8 +163,13 @@ draw_quad_3d(float x, float y, float z)
 	p3[0] = (p3[0] * 0.5 + 0.5) * WIDTH; p3[1] = (p3[1] * 0.5 + 0.5) * HEIGHT;
 	p4[0] = (p4[0] * 0.5 + 0.5) * WIDTH; p4[1] = (p4[1] * 0.5 + 0.5) * HEIGHT;
 
-	draw_triangle(p1, p2, p3, 0xFFFFFFFF);
-	draw_triangle(p3, p4, p1, 0xFFFFFFFF);
+	draw_quad_2d(p1[0], p1[1], 4, 4);
+	draw_quad_2d(p2[0], p2[1], 4, 4);
+
+	draw_line_2d(p1[0], p1[1], p2[0], p2[1], 0xFFFFFF00);
+	draw_line_2d(p2[0], p2[1], p3[0], p3[1], 0xFFFFFF00);
+	draw_line_2d(p3[0], p3[1], p4[0], p4[1], 0xFFFFFF00);
+	draw_line_2d(p4[0], p4[1], p1[0], p1[1], 0xFFFFFF00);
 }
 
 void
@@ -126,39 +183,40 @@ draw_quad_2d(float xf, float yf, float wf, float hf)
 			if(x < 0 || x >= WIDTH)
 				continue;
 
-			pixels[x + y * WIDTH] = 0xFFFF00FF;
+			pixels[x + y * WIDTH] = 0xFFFFFF00;
 		}
 	}
 }
 
-static inline float edge_cross(const float *a, const float *b, const float *c) {
-    return (c[0] - a[0]) * (b[1] - a[1]) - (c[1] - a[1]) * (b[0] - a[0]);
-}
-
-void 
-draw_triangle(const float *p1, const float *p2, const float *p3, uint32_t color)
+void
+draw_line_2d(float x1, float y1, float x2, float y2, uint32_t color)
 {
-	/* this is literally SAT */
+	int x0 = (int)roundf(x1);
+	int y0 = (int)roundf(y1);
+	int x1_i = (int)roundf(x2);
+	int y1_i = (int)roundf(y2);
 
-	int min_x = (int)fmaxf(0.0f, floorf(fminf(p1[0], fminf(p2[0], p3[0]))));
-	int max_x = (int)fminf(WIDTH - 1, ceilf(fmaxf(p1[0], fmaxf(p2[0], p3[0]))));
-	int min_y = (int)fmaxf(0.0f, floorf(fminf(p1[1], fminf(p2[1], p3[1]))));
-	int max_y = (int)fminf(HEIGHT - 1, ceilf(fmaxf(p1[1], fmaxf(p2[1], p3[1]))));
+	int dx = abs(x1_i - x0);
+	int sx = x0 < x1_i ? 1 : -1;
+	int dy = -abs(y1_i - y0);
+	int sy = y0 < y1_i ? 1 : -1;
+	int err = dx + dy;
 
-	float area = edge_cross(p1, p2, p3);
-	if (area == 0.0f) return;
+	while (1) {
+		if (x0 >= 0 && x0 < WIDTH && y0 >= 0 && y0 < HEIGHT) {
+			pixels[x0 + y0 * WIDTH] = color;
+		}
 
-	for (int y = min_y; y <= max_y; y++) {
-		for (int x = min_x; x <= max_x; x++) {
-			float p[2] = { x + 0.5f, y + 0.5f };
+		if (x0 == x1_i && y0 == y1_i) break;
 
-			float w0 = edge_cross(p2, p3, p);
-			float w1 = edge_cross(p3, p1, p);
-			float w2 = edge_cross(p1, p2, p);
-
-			if ((w0 <= 0 && w1 <= 0 && w2 <= 0)) {
-				pixels[x + y * WIDTH] = color;
-			}
+		int e2 = 2 * err;
+		if (e2 >= dy) {
+			err += dy;
+			x0 += sx;
+		}
+		if (e2 <= dx) {
+			err += dx;
+			y0 += sy;
 		}
 	}
 }
@@ -201,5 +259,4 @@ update_view(void)
 		{ floorcast_sinv, 0.0, floorcast_cosv, 0.0 },
 		{ 0.0, 0.0, 0.0, 1.0 }
 	});
-
 }
