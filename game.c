@@ -20,6 +20,8 @@ static void floorcast(void);
 static void draw_walls(void);
 static void update_view(void);
 
+static unsigned char *pixel_position;
+
 static void draw_quad_3d(float x, float y, float z);
 static void draw_quad_2d(float xf, float yf, float wf, float hf);
 static void draw_line_2d(float x1, float y1, float x2, float y2, uint32_t color);
@@ -96,6 +98,9 @@ floorcast()
 			int tx = floorf(p[0]);
 			int tz = floorf(p[2]);
 
+			int tex_x = (p[0] - tx) * 16;
+			int tex_y = (p[2] - tz) * 16;
+
 			uint32_t t = (uint32_t)tx ^ (uint32_t)tz;
 			t = (t ^ 61) ^ (t >> 16);
 			t *= 0x85ebca6b;
@@ -103,7 +108,12 @@ floorcast()
 			t *= 0xc2b2ae35;
 			t ^= t >> 16;
 
-			pixels[x + y * WIDTH] = 0xFF000000 | t;
+			t %= 4;
+
+			int tile_x = (t % 8) * 16;
+			int tile_y = (t / 8) * 16;
+
+			pixels[x + y * WIDTH] = 0xFF000000 | floors_texture[(tile_x + tex_x) + (tile_y + tex_y) * 128];
 		}
 	}
 }
