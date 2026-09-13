@@ -4,8 +4,7 @@
 #include <stdbool.h>
 #include <SDL3/SDL.h>
 
-#define WIDTH  800
-#define HEIGHT 600
+#include "inc.h"
 
 void game_render(void);
 void game_update(float delta);
@@ -29,12 +28,13 @@ main()
 		return 1;
 	}
 
-	if(!SDL_CreateWindowAndRenderer("window", WIDTH, HEIGHT, SDL_WINDOW_OPENGL, &window, &renderer)) {
+	if(!SDL_CreateWindowAndRenderer("window", WIDTH * SCALE, HEIGHT * SCALE, SDL_WINDOW_OPENGL, &window, &renderer)) {
 		fprintf(stderr, "SDL_CreateWindowAndRenderer: %s\n", SDL_GetError());
 		return -1;
 	}
 
 	texture = SDL_CreateTexture(renderer, SDL_PIXELFORMAT_RGBA32, SDL_TEXTUREACCESS_STREAMING, WIDTH, HEIGHT);
+	SDL_SetTextureScaleMode(texture, SDL_SCALEMODE_NEAREST);
 
 	running = true;
 	old_ticks = SDL_GetTicksNS();
@@ -53,7 +53,17 @@ main()
 
 		SDL_SetRenderDrawColor(renderer, 0x00, 0x00, 0x00, 0x00);
 		SDL_RenderClear(renderer);
-		SDL_RenderTexture(renderer, texture, NULL, NULL);
+		SDL_RenderTexture(renderer, texture, &(SDL_FRect) {
+			.x = 0, 
+			.y = 0,
+			.w = WIDTH,
+			.h = HEIGHT
+		}, &(SDL_FRect) {
+			.x = 0,
+			.y = 0,
+			.w = WIDTH * SCALE,
+			.h = HEIGHT * SCALE
+		});
 		SDL_RenderPresent(renderer);
 	}
 	
