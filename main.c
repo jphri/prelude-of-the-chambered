@@ -82,6 +82,17 @@ process_events()
 			case SDL_EVENT_QUIT:
 				running = false;
 				break;
+
+			case SDL_EVENT_KEY_DOWN:
+			case SDL_EVENT_KEY_UP:
+				if(event.key.scancode == SDL_SCANCODE_W) move_forward  = event.type == SDL_EVENT_KEY_DOWN;
+				if(event.key.scancode == SDL_SCANCODE_S) move_backward = event.type == SDL_EVENT_KEY_DOWN;
+				if(event.key.scancode == SDL_SCANCODE_A) turn_left     = event.type == SDL_EVENT_KEY_DOWN;
+				if(event.key.scancode == SDL_SCANCODE_D) turn_right    = event.type == SDL_EVENT_KEY_DOWN;
+				if(event.key.scancode == SDL_SCANCODE_Q) move_left     = event.type == SDL_EVENT_KEY_DOWN;
+				if(event.key.scancode == SDL_SCANCODE_E) move_right    = event.type == SDL_EVENT_KEY_DOWN;
+				break;
+				
 		}
 	}
 }

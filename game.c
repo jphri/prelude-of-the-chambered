@@ -12,6 +12,9 @@ static vec3 camera_pos;
 
 static mat4 view;
 static mat4 floorcast_view;
+static float yaw_cosv, yaw_sinv;
+
+int move_forward, move_backward, turn_left, turn_right, move_left, move_right;
 
 static void floorcast(void);
 static void draw_walls(void);
@@ -27,10 +30,40 @@ void
 game_update(float delta)
 {
 	time += delta;
-	yaw = 0;
-	camera_pos[2] = 0;
+
+	if(turn_left) {
+		yaw += delta;
+	}
+
+	if(turn_right) {
+		yaw -= delta;
+	}
+
+	yaw_cosv = cosf(yaw);
+	yaw_sinv = sinf(yaw);
+
+	vec3 forward = {
+		0.0 * yaw_cosv - 1.0 * yaw_sinv,
+		0.0,
+		0.0 * yaw_sinv + 1.0 * yaw_cosv
+	};
+
+	vec3 left = { -forward[2], 0.0, forward[0] };
+
+	if(move_forward)
+		vec3_add_scaled(camera_pos, camera_pos, forward, delta);	
+
+	if(move_backward)
+		vec3_sub_scaled(camera_pos, camera_pos, forward, delta);	
+
+	if(move_left)
+		vec3_add_scaled(camera_pos, camera_pos, left, delta);
+
+	if(move_right)
+		vec3_sub_scaled(camera_pos, camera_pos, left, delta);
 
 	update_view();
+	
 }
 
 void
