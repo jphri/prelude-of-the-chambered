@@ -36,6 +36,8 @@ main()
 	texture = SDL_CreateTexture(renderer, SDL_PIXELFORMAT_RGBA32, SDL_TEXTUREACCESS_STREAMING, WIDTH, HEIGHT);
 	SDL_SetTextureScaleMode(texture, SDL_SCALEMODE_NEAREST);
 
+	textures_init();
+
 	running = true;
 	old_ticks = SDL_GetTicksNS();
 	while(running) {

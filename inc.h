@@ -2,5 +2,10 @@
 #define HEIGHT 150
 #define SCALE 4
 
+void textures_init(void);
+
 extern uint32_t pixels[WIDTH * HEIGHT];
 extern int move_forward, move_backward, turn_left, turn_right, move_left, move_right;
+
+extern uint32_t *floors_texture;
+

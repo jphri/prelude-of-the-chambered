@@ -3,7 +3,8 @@ CFLAGS=`pkg-config --cflags sdl3` -g
 LDFLAGS=`pkg-config --libs sdl3` -lm
 
 OBJ=main.o\
-	game.o
+	game.o\
+	texture.o
 
 all: game
 
