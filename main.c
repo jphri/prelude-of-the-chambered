@@ -19,6 +19,7 @@ static Uint64 old_ticks, new_ticks;
 static SDL_Texture *texture;
 
 uint32_t pixels[WIDTH * HEIGHT];
+float    z_buffer[WIDTH * HEIGHT];
 
 int
 main()
@@ -50,6 +51,9 @@ main()
 
 		game_update(delta);
 		game_render();
+
+		for(int i = 0; i < WIDTH * HEIGHT; i++)
+			z_buffer[i] = 0.0;
 
 		SDL_UpdateTexture(texture, NULL, pixels, sizeof(uint32_t) * WIDTH);
 

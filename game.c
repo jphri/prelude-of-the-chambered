@@ -187,12 +187,16 @@ draw_wall(vec2 pp1, vec2 pp2)
 		for(int y = y_bottom; y < y_top; y++) {
 			if(y < 0 || y >= HEIGHT) continue;
 
+			if(current_inv_z < z_buffer[x + y * WIDTH])
+				continue;
+
 			float v = (float)(y - y_bottom) / (y_top - y_bottom);
 
 			int tex_x = u * 16;
 			int tex_y = v * 16;
 
 			pixels[x + y * WIDTH] = walls_texture[tex_x + tex_y * 128];
+			z_buffer[x + y * WIDTH] = current_inv_z;
 		}
 	}
 }
