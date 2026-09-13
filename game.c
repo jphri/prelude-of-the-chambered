@@ -124,9 +124,9 @@ draw_walls()
 	//int zz = (int)(sinf(time) * 2 + 3);
 	int zz = 3;
 
-	draw_wall((vec2){ -1.0, 3.0 }, (vec2){ 1.0, 4.0 });
+	draw_wall((vec2){ 0.0, 4.0 }, (vec2){ 1.0, 4.0 });
 	draw_wall((vec2){ 1.0, 4.0 }, (vec2){ 1.0, 5.0 });
-	draw_wall((vec2){ 1.0, 5.0 }, (vec2){ -1.0, 5.0 });
+	draw_wall((vec2){ 1.0, 5.0 }, (vec2){ 0.0, 5.0 });
 }
 
 void
@@ -171,6 +171,8 @@ draw_wall(vec2 pp1, vec2 pp2)
 	}
 	
 	for (int x = screen_x1; x <= screen_x2; x++) {
+		if(x < 0 || x >= WIDTH) continue;
+
 		float t = (float)(x - screen_x1) / (screen_x2 - screen_x1);
 		float current_inv_z = inv_z1 + t * (inv_z2 - inv_z1);
 
@@ -180,10 +182,17 @@ draw_wall(vec2 pp1, vec2 pp2)
 		int y_bottom = (int)((y_bottom_proj * 0.5f + 0.5f) * HEIGHT);
 		int y_top    = (int)((y_top_proj    * 0.5f + 0.5f) * HEIGHT);
 
+		float u = t;
+
 		for(int y = y_bottom; y < y_top; y++) {
-			if(x < 0 || x >= WIDTH) continue;
 			if(y < 0 || y >= HEIGHT) continue;
-			pixels[x + y * WIDTH] = 0xFFFFFF00;
+
+			float v = (float)(y - y_bottom) / (y_top - y_bottom);
+
+			int tex_x = u * 16;
+			int tex_y = v * 16;
+
+			pixels[x + y * WIDTH] = walls_texture[tex_x + tex_y * 128];
 		}
 	}
 }
