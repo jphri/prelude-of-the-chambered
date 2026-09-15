@@ -133,6 +133,8 @@ draw_wall(vec2 pp1, vec2 pp2)
 	vec4 v1_bottom = { pp1[0], -1.0, pp1[1], 1.0 };
 	vec4 v2_bottom = { pp2[0], -1.0, pp2[1], 1.0 };
 
+	float u1 = 0.0, u2 = 1.0;
+
 	vec4 v1, v2;
 	mat4_mul_vec4(v1, view, v1_bottom);
 	mat4_mul_vec4(v2, view, v2_bottom);
@@ -144,6 +146,8 @@ draw_wall(vec2 pp1, vec2 pp2)
 		v1[0] += t * (v2[0] - v1[0]);
 		v1[1] += t * (v2[1] - v1[1]);
 		v1[2] = 0.1;
+
+		u1 += t * (u2 - u1);
 	}
 
 	if(v2[2] < 0.1) {
@@ -151,6 +155,8 @@ draw_wall(vec2 pp1, vec2 pp2)
 		v2[0] += t * (v1[0] - v2[0]);
 		v2[1] += t * (v1[1] - v2[1]);
 		v2[2] = 0.1;
+
+		u2 += t * (u1 - u2);
 	}
 
 	float inv_z1 = 1.0f / v1[2];
@@ -166,21 +172,28 @@ draw_wall(vec2 pp1, vec2 pp2)
 		v2[0] = tmp_v[0]; v2[1] = tmp_v[1]; v2[2] = tmp_v[2]; v2[3] = tmp_v[3];
 		inv_z1 = 1.0f / v1[2];
 		inv_z2 = 1.0f / v2[2];
+		tmp = u1; u1 = u2; u2 = tmp;
 	}
+
+	float inv_u1 = u1 * inv_z1;
+	float inv_u2 = u2 * inv_z2;
+
+	float delta_x = 1.0 / (screen_x2 - screen_x1);
 	
 	for (int x = screen_x1; x <= screen_x2; x++) {
 		if(x < 0 || x >= WIDTH) continue;
 
-		float t = (float)(x - screen_x1) / (screen_x2 - screen_x1);
+		float t = (float)(x - screen_x1) * delta_x;
 		float current_inv_z = inv_z1 + t * (inv_z2 - inv_z1);
+
+		float inv_u = inv_u1 + t * (inv_u2 - inv_u1);
+		float u = inv_u / current_inv_z;
 
 		float y_bottom_proj = -0.5 * current_inv_z;
 		float y_top_proj    =  0.5 * current_inv_z;
 
 		int y_bottom = (int)((y_bottom_proj * 0.5f + 0.5f) * HEIGHT);
 		int y_top    = (int)((y_top_proj    * 0.5f + 0.5f) * HEIGHT);
-
-		float u = t;
 
 		for(int y = y_bottom; y < y_top; y++) {
 			if(y < 0 || y >= HEIGHT) continue;
