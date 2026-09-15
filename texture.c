@@ -3,16 +3,26 @@
 #define STB_IMAGE_IMPLEMENTATION
 #include "stb_image.h"
 
-uint32_t *floors_texture;
-uint32_t *walls_texture;
+#include "vecmath.h"
+#include "inc.h"
+
+Texture floors_texture = {
+	.width = 128,
+	.height = 128,
+};
+
+Texture walls_texture = {
+	.width = 128, 
+	.height = 128
+};
 
 static uint32_t *load_texture(const char *path);
 
 void
 textures_init()
 {
-	floors_texture = load_texture("textures/floors.png");
-	walls_texture = load_texture("textures/walls.png");
+	floors_texture.data = load_texture("textures/floors.png");
+	walls_texture.data = load_texture("textures/walls.png");
 }
 
 uint32_t *
@@ -28,4 +38,20 @@ load_texture(const char *path)
 	}
 
 	return (uint32_t*)tex_data;
+}
+
+uint32_t 
+sample_texture(Texture *texture, vec2 uv)
+{
+	vec2 _uv;
+	unsigned int x, y;
+
+	vec2_dup(_uv, uv);
+	vec2_mul(_uv, _uv, (vec2){ texture->width, texture->height });
+
+	/* this assumes texture size is a power of 2 */
+	x = (unsigned int)_uv[0] & (texture->width - 1);
+	y = (unsigned int)_uv[1] & (texture->height - 1);
+
+	return texture->data[x + y * texture->width];
 }

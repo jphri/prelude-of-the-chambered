@@ -2,17 +2,25 @@
 #define HEIGHT 150
 #define SCALE 4
 
+typedef struct {
+	int       width;
+	int       height;
+	uint32_t *data;
+} Texture;
+
 void textures_init(void);
 
 void update_view(vec3 position, float yaw);
 
 void floorcast(void);
-void draw_wall(vec2 p1, vec2 p2);
+void draw_wall(vec2 p1, vec2 p2, vec2 uv1, vec2 uv2);
+
+uint32_t sample_texture(Texture *texture, vec2 uv);
 
 extern uint32_t pixels[WIDTH * HEIGHT];
 extern float    z_buffer[WIDTH * HEIGHT];
 extern int move_forward, move_backward, turn_left, turn_right, move_left, move_right;
 
-extern uint32_t *floors_texture;
-extern uint32_t *walls_texture;
+extern Texture floors_texture;
+extern Texture walls_texture;
 

@@ -34,7 +34,6 @@ floorcast()
 				tile_coord[0] - tile_index[0],
 				tile_coord[1] - tile_index[1]
 			};
-			vec2_mul(uv, uv, (vec2){ 16, 16 });
 
 			uint32_t t = (uint32_t)tile_index[0] ^ (uint32_t)tile_index[1];
 			t = (t ^ 61) ^ (t >> 16);
@@ -45,22 +44,25 @@ floorcast()
 
 			t %= 4;
 
-			int tile_x = (t % 8) * 16;
-			int tile_y = (t / 8) * 16;
+			float tile_x = (int)(t % 8) * 16.0 / 128;
+			float tile_y = (int)(t / 8) * 16.0 / 128;
 
-			pixels[x + y * WIDTH] = 0xFF000000 | floors_texture[(tile_x + (int)uv[0]) + (tile_y + (int)uv[1]) * 128];
+			vec2_mul(uv, uv, (vec2){ 16.0 / 128.0, 16.0 / 128.0 });
+			vec2_add(uv, uv, (vec2){ tile_x, tile_y });
+
+			pixels[x + y * WIDTH] = 0xFF000000 | sample_texture(&floors_texture, uv);
 		}
 	}
 }
 
 
 void
-draw_wall(vec2 pp1, vec2 pp2)
+draw_wall(vec2 pp1, vec2 pp2, vec2 uv1, vec2 uv2)
 {
 	vec4 v1_bottom = { pp1[0], -1.0, pp1[1], 1.0 };
 	vec4 v2_bottom = { pp2[0], -1.0, pp2[1], 1.0 };
 
-	float u1 = 0.0, u2 = 1.0;
+	float u1 = uv1[0], u2 = uv2[0];
 
 	vec4 v1, v2;
 	mat4_mul_vec4(v1, view, v1_bottom);
@@ -129,11 +131,9 @@ draw_wall(vec2 pp1, vec2 pp2)
 				continue;
 
 			float v = (float)(y - y_bottom) / (y_top - y_bottom);
+			v = uv1[1] + v * (uv2[1] - uv1[1]);
 
-			int tex_x = u * 16;
-			int tex_y = v * 16;
-
-			pixels[x + y * WIDTH] = walls_texture[tex_x + tex_y * 128];
+			pixels[x + y * WIDTH] = sample_texture(&walls_texture, (vec2){ u, v });
 			z_buffer[x + y * WIDTH] = current_inv_z;
 		}
 	}
