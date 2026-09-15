@@ -34,11 +34,11 @@ game_update(float delta)
 	time += delta;
 
 	if(turn_left) {
-		yaw += delta;
+		yaw += delta * 2.0;
 	}
 
 	if(turn_right) {
-		yaw -= delta;
+		yaw -= delta * 2.0;
 	}
 
 	yaw_cosv = cosf(yaw);
@@ -52,10 +52,10 @@ game_update(float delta)
 
 	vec3 left = { -forward[2], 0.0, forward[0] };
 
-	if(move_forward) vec3_add_scaled(camera_pos, camera_pos, forward, delta);	
-	if(move_backward) vec3_sub_scaled(camera_pos, camera_pos, forward, delta);	
-	if(move_left) vec3_add_scaled(camera_pos, camera_pos, left, delta);
-	if(move_right) vec3_sub_scaled(camera_pos, camera_pos, left, delta);
+	if(move_forward) vec3_add_scaled(camera_pos, camera_pos, forward, delta * 2.0);	
+	if(move_backward) vec3_sub_scaled(camera_pos, camera_pos, forward, delta * 2.0);	
+	if(move_left) vec3_add_scaled(camera_pos, camera_pos, left, delta * 2.0);
+	if(move_right) vec3_sub_scaled(camera_pos, camera_pos, left, delta * 2.0);
 
 	update_view();
 	
