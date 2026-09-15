@@ -4,7 +4,8 @@ LDFLAGS=`pkg-config --libs sdl3` -lm
 
 OBJ=main.o\
 	game.o\
-	texture.o
+	texture.o\
+	graphics.o
 
 all: game
 

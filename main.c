@@ -4,6 +4,8 @@
 #include <stdbool.h>
 #include <SDL3/SDL.h>
 
+#include "vecmath.h"
+
 #include "inc.h"
 
 void game_render(void);
