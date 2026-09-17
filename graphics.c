@@ -20,12 +20,20 @@ floorcast()
 		if(zz > 10)
 			continue;
 
-		for(int x = 0; x < WIDTH; x++) {
-			float xx = 2.0 * (x / (float)WIDTH - 0.5);
-			xx *= zz;
+		vec4 p1 = { -zz, yy, zz, 1.0 };
+		vec4 p2 = {  zz, yy, zz, 1.0 };
 
-			vec4 p = { xx, yy, zz, 1.0 };
-			mat4_mul_vec4(p, floorcast_view, p);
+		mat4_mul_vec4(p1, floorcast_view, p1);
+		mat4_mul_vec4(p2, floorcast_view, p2);
+
+		float x_delta = (p2[0] - p1[0]) / WIDTH;
+		float z_delta = (p2[2] - p1[2]) / WIDTH;
+
+		float wx = p1[0];
+		float wz = p1[2];
+
+		for(int x = 0; x < WIDTH; x++) {
+			vec4 p = { wx, yy, wz, 1.0 };
 
 			vec2 tile_coord = { p[0] / 1.0, p[2] / 1.0 };
 			vec2 tile_index = { floorf(tile_coord[0]), floorf(tile_coord[1]) };
@@ -35,14 +43,7 @@ floorcast()
 				tile_coord[1] - tile_index[1]
 			};
 
-			uint32_t t = (uint32_t)tile_index[0] ^ (uint32_t)tile_index[1];
-			t = (t ^ 61) ^ (t >> 16);
-			t *= 0x85ebca6b;
-			t ^= t >> 13;
-			t *= 0xc2b2ae35;
-			t ^= t >> 16;
-
-			t %= 4;
+			int t = 0;
 
 			float tile_x = (int)(t % 8) * 16.0 / 128;
 			float tile_y = (int)(t / 8) * 16.0 / 128;
@@ -51,6 +52,9 @@ floorcast()
 			vec2_add(uv, uv, (vec2){ tile_x, tile_y });
 
 			pixels[x + y * WIDTH] = 0xFF000000 | sample_texture(&floors_texture, uv);
+
+			wx += x_delta;
+			wz += z_delta;
 		}
 	}
 }
