@@ -17,6 +17,7 @@ void draw_wall(vec2 p1, vec2 p2, vec2 uv1, vec2 uv2);
 void draw_sprite(vec2 p, vec2 uv1, vec2 uv2);
 
 uint32_t sample_texture(Texture *texture, vec2 uv);
+uint32_t sample_texture_color(Texture *texture, vec2 uv, uint32_t color);
 
 extern uint32_t pixels[WIDTH * HEIGHT];
 extern float    z_buffer[WIDTH * HEIGHT];

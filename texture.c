@@ -61,3 +61,20 @@ sample_texture(Texture *texture, vec2 uv)
 
 	return texture->data[x + y * texture->width];
 }
+
+uint32_t 
+sample_texture_color(Texture *texture, vec2 uv, uint32_t color)
+{
+	uint32_t sample = sample_texture(texture, uv);
+
+	if(sample == 0xFFFF00FF)
+		return sample;
+
+	sample = 
+		((((sample >> 24) & 0xFF) * ((color >> 24) & 0xFF)) >> 8) << 24 |
+		((((sample >> 16) & 0xFF) * ((color >> 16) & 0xFF)) >> 8) << 16 |
+		((((sample >>  8) & 0xFF) * ((color >>  8) & 0xFF)) >> 8) <<  8 |
+		((((sample >>  0) & 0xFF) * ((color >>  0) & 0xFF)) >> 8) <<  0 ;
+
+	return sample;
+}
