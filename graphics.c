@@ -7,6 +7,8 @@
 static mat4 view;
 static mat4 floorcast_view;
 
+static void draw_quad_2d(float x, float y, float w, float h);
+
 void
 floorcast()
 {
@@ -58,7 +60,6 @@ floorcast()
 		}
 	}
 }
-
 
 void
 draw_wall(vec2 pp1, vec2 pp2, vec2 uv1, vec2 uv2)
@@ -139,6 +140,59 @@ draw_wall(vec2 pp1, vec2 pp2, vec2 uv1, vec2 uv2)
 
 			pixels[x + y * WIDTH] = sample_texture(&walls_texture, (vec2){ u, v });
 			z_buffer[x + y * WIDTH] = current_inv_z;
+		}
+	}
+}
+
+void
+draw_sprite(vec2 position, vec2 uv1, vec2 uv2)
+{
+	vec4 p = { position[0], 0, position[1], 1.0 };
+	mat4_mul_vec4(p, view, p);
+
+	if(p[2] <= 0.1)
+		return;
+
+	float inv_z = 1.0 / p[2];
+
+	p[0] *= inv_z;;
+
+	p[0] = (p[0] * 0.5 + 0.5) * WIDTH;
+	p[1] = (p[1] * 0.5 + 0.5) * HEIGHT;
+
+	const float aspect = (float) WIDTH / HEIGHT;
+
+	float x1 = ((-0.25 * inv_z) * 0.5 + 0.5) * WIDTH;
+	float x2 = (( 0.25 * inv_z) * 0.5 + 0.5) * WIDTH;
+
+	float y1 = ((-0.25 * inv_z) * 0.5 + 0.5) * HEIGHT;
+	float y2 = (( 0.25 * inv_z) * 0.5 + 0.5) * HEIGHT;
+
+	float width = x2 - x1;
+	float height = y2 - y1;
+
+	if(width <= 0 || height <= 0)
+		return;
+
+	float u_delta = (uv2[0] - uv1[0]) / width;
+	float v_delta = (uv2[1] - uv1[1]) / height;
+
+	float u, v;
+	int x, y;
+
+	for(y = p[1] - height, v = uv1[1]; y < p[1] + height; y++, v += v_delta) {
+		if(y < 0 || y >= HEIGHT)
+			continue;
+
+		for(x = p[0] - width, u = uv1[0]; x < p[0] + width; x++, u += u_delta) {
+			if(x < 0 || x >= WIDTH)
+				continue;
+
+			if(z_buffer[x + y * WIDTH] >= inv_z)
+				continue;
+
+			pixels[x + y * WIDTH] = sample_texture(&sprites_texture, (vec2){ u, v });
+			z_buffer[x + y * WIDTH] = inv_z;
 		}
 	}
 }

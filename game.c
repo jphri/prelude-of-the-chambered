@@ -57,6 +57,8 @@ game_render()
 
 	floorcast();
 	draw_walls();
+
+	draw_sprite((vec2){ 0.5, 4.5 }, (vec2){ 0.0, 0.0 }, (vec2){ 8.0 / 128.0, 8.0 / 128.0 });
 }
 
 void
