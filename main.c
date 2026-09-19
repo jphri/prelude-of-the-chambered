@@ -17,6 +17,8 @@ static SDL_Window *window;
 static SDL_Renderer *renderer;
 static bool running;
 static Uint64 old_ticks, new_ticks;
+static float fps_time;
+static int fps;
 
 static SDL_Texture *texture;
 
@@ -73,6 +75,15 @@ main()
 			.h = HEIGHT * SCALE
 		});
 		SDL_RenderPresent(renderer);
+
+		fps_time += delta;
+		fps++;
+
+		if(fps_time > 1.0) {
+			printf("FPS: %d\n", fps);
+			fps_time = 0;
+			fps = 0;
+		}
 	}
 	
 	SDL_DestroyWindow(window);
