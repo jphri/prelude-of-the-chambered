@@ -23,4 +23,4 @@ extern int move_forward, move_backward, turn_left, turn_right, move_left, move_r
 
 extern Texture floors_texture;
 extern Texture walls_texture;
-
+extern Texture sprites_texture;
