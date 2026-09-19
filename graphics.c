@@ -174,8 +174,8 @@ draw_sprite(vec2 position, vec2 uv1, vec2 uv2)
 	if(width <= 0 || height <= 0)
 		return;
 
-	float u_delta = (uv2[0] - uv1[0]) / width;
-	float v_delta = (uv2[1] - uv1[1]) / height;
+	float u_delta = 0.5 * (uv2[0] - uv1[0]) / width;
+	float v_delta = 0.5 * (uv2[1] - uv1[1]) / height;
 
 	float u, v;
 	int x, y;
