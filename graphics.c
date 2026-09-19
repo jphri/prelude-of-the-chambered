@@ -188,11 +188,15 @@ draw_sprite(vec2 position, vec2 uv1, vec2 uv2)
 			if(x < 0 || x >= WIDTH)
 				continue;
 
-			if(z_buffer[x + y * WIDTH] >= inv_z)
+			uint32_t sample = sample_texture(&sprites_texture, (vec2){ u, v });
+			uint32_t mask = 0xFFFFFFFF * (sample != 0xFFFF00FF);
+			float inv_z_mask = inv_z * (sample != 0xFFFF00FF);
+
+			if(z_buffer[x + y * WIDTH] >= inv_z_mask)
 				continue;
 
-			pixels[x + y * WIDTH] = sample_texture(&sprites_texture, (vec2){ u, v });
-			z_buffer[x + y * WIDTH] = inv_z;
+			pixels[x + y * WIDTH] = sample & mask;
+			z_buffer[x + y * WIDTH] = inv_z_mask;
 		}
 	}
 }
