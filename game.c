@@ -55,6 +55,8 @@ game_render()
 {
 	memset(pixels, 0, sizeof(pixels));
 
+	draw_sky();
+
 	floorcast();
 	draw_walls();
 

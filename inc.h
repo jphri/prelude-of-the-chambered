@@ -15,6 +15,7 @@ void update_view(vec3 position, float yaw);
 void floorcast(void);
 void draw_wall(vec2 p1, vec2 p2, vec2 uv1, vec2 uv2);
 void draw_sprite(vec2 p, vec2 uv1, vec2 uv2);
+void draw_sky(void);
 
 uint32_t sample_texture(Texture *texture, vec2 uv);
 uint32_t sample_texture_color(Texture *texture, vec2 uv, uint32_t color);
@@ -26,3 +27,4 @@ extern int move_forward, move_backward, turn_left, turn_right, move_left, move_r
 extern Texture floors_texture;
 extern Texture walls_texture;
 extern Texture sprites_texture;
+extern Texture sky_texture;

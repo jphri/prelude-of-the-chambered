@@ -6,13 +6,31 @@
 
 static mat4 view;
 static mat4 floorcast_view;
+static float camera_yaw;
 
 static void draw_quad_2d(float x, float y, float w, float h);
 
 void
+draw_sky()
+{
+	float v_delta = 2.0 / HEIGHT;
+	float u_delta = 0.25 / WIDTH;
+
+	float v = 0;
+	for(int y = 0; y < HEIGHT / 2; y++) {
+		float u = (-camera_yaw / (M_PI * 2.0));
+		for(int x = 0; x < WIDTH; x++) {
+			pixels[x + y * WIDTH] = sample_texture(&sky_texture, (vec2){ u, v });
+			u += u_delta;
+		}
+		v += v_delta;
+	}
+}
+
+void
 floorcast()
 {
-	for(int y = 0; y < HEIGHT; y++) {
+	for(int y = HEIGHT / 2; y < HEIGHT; y++) {
 		float yy = 2.0f * ((1 - y / (float)HEIGHT) - 0.5);
 		float zz = -(0.5 / yy);
 
@@ -188,7 +206,7 @@ draw_sprite(vec2 position, vec2 uv1, vec2 uv2)
 			if(x < 0 || x >= WIDTH)
 				continue;
 
-			uint32_t sample = sample_texture(&sprites_texture, (vec2){ u, v });
+			uint32_t sample = sample_texture_color(&sprites_texture, (vec2){ u, v }, 0xFFFFFF00);
 			uint32_t mask = 0xFFFFFFFF * (sample != 0xFFFF00FF);
 			float inv_z_mask = inv_z * (sample != 0xFFFF00FF);
 
@@ -223,6 +241,8 @@ update_view(vec3 camera_pos, float yaw)
 	mat4_ident(view);
 	mat4_ident(floorcast_view);
 
+	camera_yaw = yaw;
+
 	const float view_sinv = sinf(-yaw);
 	const float view_cosv = cosf(-yaw);
 	const float floorcast_sinv = -view_sinv;
@@ -256,3 +276,4 @@ update_view(vec3 camera_pos, float yaw)
 		{ 0.0, 0.0, 0.0, 1.0 }
 	});
 }
+

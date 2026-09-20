@@ -21,6 +21,11 @@ Texture sprites_texture = {
 	.height = 128
 };
 
+Texture sky_texture = {
+	.width = 512,
+	.height = 64
+};
+
 static uint32_t *load_texture(const char *path);
 
 void
@@ -29,6 +34,7 @@ textures_init()
 	floors_texture.data = load_texture("textures/floors.png");
 	walls_texture.data = load_texture("textures/walls.png");
 	sprites_texture.data = load_texture("textures/sprites.png");
+	sky_texture.data = load_texture("textures/sky.png");
 }
 
 uint32_t *
