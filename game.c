@@ -12,8 +12,6 @@ static float time;
 static float yaw;
 static vec3 camera_pos;
 
-static mat4 view;
-static mat4 floorcast_view;
 static float yaw_cosv, yaw_sinv;
 
 int move_forward, move_backward, turn_left, turn_right, move_left, move_right;
@@ -60,15 +58,12 @@ game_render()
 	floorcast();
 	draw_walls();
 
-	draw_sprite((vec2){ 0.5, 4.5 }, (vec2){ 0.0, 0.0 }, (vec2){ 8.0 / 128.0, 8.0 / 128.0 });
+	draw_sprite((vec2){ 0.5, 4.5 }, (vec2){ 0 * 16.0 / 128.0 + 0.5 / 128.0, 4 * 16.0 / 128.0 + 0.5 / 128.0 }, (vec2){ 1 * 16.0 / 128 - 0.5 / 128.0, 5 * 16.0 / 128.0 - 0.5 / 128.0 });
 }
 
 void
 draw_walls()
 {
-	//int zz = (int)(sinf(time) * 2 + 3);
-	int zz = 3;
-
 	draw_wall((vec2){ 0.0, 4.0 }, (vec2){ 1.0, 4.0 }, (vec2){ 0.0, 0.0 }, (vec2){ 16.0 / 128.0, 16.0 / 128.0 });
 	draw_wall((vec2){ 1.0, 4.0 }, (vec2){ 1.0, 5.0 }, (vec2){ 16.0 / 128.0, 0.0 }, (vec2){ 32.0 / 128.0, 16.0 / 128.0 });
 	draw_wall((vec2){ 1.0, 5.0 }, (vec2){ 0.0, 5.0 }, (vec2){ 0.0, 0.0 }, (vec2){ 16.0 / 128.0, 16.0 / 128.0 });

@@ -8,8 +8,6 @@ static mat4 view;
 static mat4 floorcast_view;
 static float camera_yaw;
 
-static void draw_quad_2d(float x, float y, float w, float h);
-
 void
 draw_sky()
 {
@@ -181,8 +179,6 @@ draw_sprite(vec2 position, vec2 uv1, vec2 uv2)
 	p[0] = (p[0] * 0.5 + 0.5) * WIDTH;
 	p[1] = (p[1] * 0.5 + 0.5) * HEIGHT;
 
-	const float aspect = (float) WIDTH / HEIGHT;
-
 	float x1 = ((-0.25 * inv_z) * 0.5 + 0.5) * WIDTH;
 	float x2 = (( 0.25 * inv_z) * 0.5 + 0.5) * WIDTH;
 
@@ -218,22 +214,6 @@ draw_sprite(vec2 position, vec2 uv1, vec2 uv2)
 
 			pixels[x + y * WIDTH] = sample & mask;
 			z_buffer[x + y * WIDTH] = inv_z_mask;
-		}
-	}
-}
-
-void
-draw_quad_2d(float xf, float yf, float wf, float hf)
-{
-	for(int y = yf - hf; y < yf + hf; y++) {
-		if(y < 0 || y >= HEIGHT)
-			continue;
-
-		for(int x = xf - wf; x < xf + wf; x++) {
-			if(x < 0 || x >= WIDTH)
-				continue;
-
-			pixels[x + y * WIDTH] = 0xFFFFFF00;
 		}
 	}
 }
