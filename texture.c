@@ -59,11 +59,11 @@ sample_texture(Texture *texture, vec2 uv)
 	unsigned int x, y;
 
 	vec2_dup(_uv, uv);
+	vec2_sub(_uv, _uv, (vec2){ floorf(_uv[0]), floorf(_uv[1]) });
 	vec2_mul(_uv, _uv, (vec2){ texture->width, texture->height });
 
-	/* this assumes texture size is a power of 2 */
-	x = (unsigned int)_uv[0] & (texture->width - 1);
-	y = (unsigned int)_uv[1] & (texture->height - 1);
+	x = _uv[0];
+	y = _uv[1];
 
 	return texture->data[x + y * texture->width];
 }
