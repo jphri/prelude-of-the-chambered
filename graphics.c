@@ -127,6 +127,9 @@ draw_wall(vec2 pp1, vec2 pp2, vec2 uv1, vec2 uv2)
 		tmp = u1; u1 = u2; u2 = tmp;
 	}
 
+	screen_x1 = ceilf(screen_x1);
+	screen_x2 = floorf(screen_x2);
+
 	float inv_u1 = u1 * inv_z1;
 	float inv_u2 = u2 * inv_z2;
 
