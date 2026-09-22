@@ -8,13 +8,15 @@ static mat4 view;
 static mat4 floorcast_view;
 static float camera_yaw;
 
+static float camera_height;
+
 void
 draw_sky()
 {
-	float v_delta = 2.0 / HEIGHT;
+	float v_delta = 1.0 / HEIGHT;
 	float u_delta = 0.25 / WIDTH;
 
-	float v = 0;
+	float v = -camera_height / 32.0;
 	for(int y = 0; y < HEIGHT / 2; y++) {
 		float u = (-camera_yaw / (M_PI * 2.0));
 		for(int x = 0; x < WIDTH; x++) {
@@ -30,7 +32,7 @@ floorcast()
 {
 	for(int y = HEIGHT / 2; y < HEIGHT; y++) {
 		float yy = 2.0f * ((1 - y / (float)HEIGHT) - 0.5);
-		float zz = -(0.5 / yy);
+		float zz = -((camera_height + 0.5) / yy);
 
 		if(zz < 0)
 			zz *= -1.0;
@@ -142,8 +144,8 @@ draw_wall(vec2 pp1, vec2 pp2, vec2 uv1, vec2 uv2)
 		float inv_u = inv_u1 + t * (inv_u2 - inv_u1);
 		float u = inv_u / current_inv_z;
 
-		float y_bottom_proj = -0.5 * current_inv_z;
-		float y_top_proj    =  0.5 * current_inv_z;
+		float y_bottom_proj = (camera_height + -0.5) * current_inv_z;
+		float y_top_proj    = (camera_height +  0.5) * current_inv_z;
 
 		int y_bottom = (int)((y_bottom_proj * 0.5f + 0.5f) * HEIGHT);
 		int y_top    = (int)((y_top_proj    * 0.5f + 0.5f) * HEIGHT);
@@ -166,7 +168,7 @@ draw_wall(vec2 pp1, vec2 pp2, vec2 uv1, vec2 uv2)
 void
 draw_sprite(vec2 position, vec2 uv1, vec2 uv2)
 {
-	vec4 p = { position[0], 0, position[1], 1.0 };
+	vec4 p = { position[0], 0.0, position[1], 1.0 };
 	mat4_mul_vec4(p, view, p);
 
 	if(p[2] <= 0.1)
@@ -174,7 +176,8 @@ draw_sprite(vec2 position, vec2 uv1, vec2 uv2)
 
 	float inv_z = 1.0 / p[2];
 
-	p[0] *= inv_z;;
+	p[0] *= inv_z;
+	p[1] *= inv_z;
 
 	p[0] = (p[0] * 0.5 + 0.5) * WIDTH;
 	p[1] = (p[1] * 0.5 + 0.5) * HEIGHT;
@@ -225,6 +228,7 @@ update_view(vec3 camera_pos, float yaw)
 	mat4_ident(floorcast_view);
 
 	camera_yaw = yaw;
+	camera_height = camera_pos[1];
 
 	const float view_sinv = sinf(-yaw);
 	const float view_cosv = cosf(-yaw);
@@ -240,7 +244,7 @@ update_view(vec3 camera_pos, float yaw)
 
 	mat4_mul(view, view, (mat4) {
 		{ 1.0, 0.0, 0.0, -camera_pos[0], },
-		{ 0.0, 1.0, 0.0, -camera_pos[1], },
+		{ 0.0, 1.0, 0.0,  camera_pos[1], },
 		{ 0.0, 0.0, 1.0, -camera_pos[2], },
 		{ 0.0, 0.0, 0.0, 1.0, },
 	});
