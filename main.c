@@ -8,6 +8,7 @@
 
 #include "inc.h"
 
+void game_init(void);
 void game_render(void);
 void game_update(float delta);
 
@@ -42,6 +43,7 @@ main()
 	SDL_SetTextureScaleMode(texture, SDL_SCALEMODE_NEAREST);
 
 	textures_init();
+	game_init();
 
 	running = true;
 	old_ticks = SDL_GetTicksNS();

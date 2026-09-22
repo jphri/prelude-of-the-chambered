@@ -18,6 +18,14 @@ static float yaw_cosv, yaw_sinv;
 int move_forward, move_backward, turn_left, turn_right, move_left, move_right;
 
 void
+game_init()
+{
+	floor_color = 0xff0270de;
+	ceil_color = 0xff0270de;
+	wall_color = 0xff0270de;
+}
+
+void
 game_update(float delta)
 {
 	int walk = 0;

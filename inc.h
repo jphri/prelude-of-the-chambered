@@ -24,7 +24,12 @@ extern uint32_t pixels[WIDTH * HEIGHT];
 extern float    z_buffer[WIDTH * HEIGHT];
 extern int move_forward, move_backward, turn_left, turn_right, move_left, move_right;
 
+extern uint32_t floor_color;
+extern uint32_t wall_color;
+extern uint32_t ceil_color;
+
 extern Texture floors_texture;
 extern Texture walls_texture;
 extern Texture sprites_texture;
 extern Texture sky_texture;
+

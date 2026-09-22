@@ -7,8 +7,11 @@
 static mat4 view;
 static mat4 floorcast_view;
 static float camera_yaw;
-
 static float camera_height;
+
+uint32_t floor_color;
+uint32_t ceil_color;
+uint32_t wall_color;
 
 void
 draw_sky()
@@ -16,7 +19,7 @@ draw_sky()
 	float v_delta = 1.0 / HEIGHT;
 	float u_delta = 0.25 / WIDTH;
 
-	float v = -camera_height / 32.0;
+	float v = 0.05 + -camera_height / 16.0;
 	for(int y = 0; y < HEIGHT / 2; y++) {
 		float u = (-camera_yaw / (M_PI * 2.0));
 		for(int x = 0; x < WIDTH; x++) {
@@ -71,7 +74,7 @@ floorcast()
 			vec2_mul(uv, uv, (vec2){ 16.0 / 128.0, 16.0 / 128.0 });
 			vec2_add(uv, uv, (vec2){ tile_x, tile_y });
 
-			pixels[x + y * WIDTH] = 0xFF000000 | sample_texture(&floors_texture, uv);
+			pixels[x + y * WIDTH] = 0xFF000000 | sample_texture_color(&floors_texture, uv, floor_color);
 
 			wx += x_delta;
 			wz += z_delta;
@@ -159,7 +162,7 @@ draw_wall(vec2 pp1, vec2 pp2, vec2 uv1, vec2 uv2)
 			float v = (float)(y - y_bottom) / (y_top - y_bottom);
 			v = uv1[1] + v * (uv2[1] - uv1[1]);
 
-			pixels[x + y * WIDTH] = sample_texture(&walls_texture, (vec2){ u, v });
+			pixels[x + y * WIDTH] = sample_texture_color(&walls_texture, (vec2){ u, v }, wall_color);
 			z_buffer[x + y * WIDTH] = current_inv_z;
 		}
 	}
