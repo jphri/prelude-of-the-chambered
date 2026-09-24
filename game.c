@@ -5,8 +5,6 @@
 #include "vecmath.h"
 #include "inc.h"
 
-static void draw_walls(void);
-
 float time;
 
 static float yaw;
@@ -17,12 +15,14 @@ static float walk_time;
 static float yaw_cosv, yaw_sinv;
 int move_forward, move_backward, turn_left, turn_right, move_left, move_right;
 
-uint32_t map_width = 3;
-uint32_t map_height = 3;
+uint32_t map_width = 5;
+uint32_t map_height = 5;
 uint32_t *map_blocks = (uint32_t[]){
-	BLOCK_BARS, BLOCK_BARS, BLOCK_BARS,
-	BLOCK_BARS, BLOCK_WATER, BLOCK_BARS,
-	BLOCK_BARS, BLOCK_BARS, BLOCK_BARS
+	0, 0, 0, 0, 0, 
+	0, BLOCK_WATER, BLOCK_SIMPLE_WALL, BLOCK_WATER, 0,
+	0, BLOCK_SIMPLE_WALL, BLOCK_SIMPLE_WALL, BLOCK_SIMPLE_WALL, 0,
+	0, BLOCK_WATER, BLOCK_SIMPLE_WALL, BLOCK_WATER, 0,
+	0, 0, 0, 0, 0,
 };
 
 void
@@ -88,13 +88,5 @@ game_render()
 	floorcast();
 	draw_walls();
 	draw_sprites();
-}
-
-void
-draw_walls()
-{
-	draw_wall((vec2){ 0.0, 4.0 }, (vec2){ 1.0, 4.0 }, (vec2){ 0.0, 0.0 }, (vec2){ 16.0 / 128.0, 16.0 / 128.0 });
-	draw_wall((vec2){ 1.0, 4.0 }, (vec2){ 1.0, 5.0 }, (vec2){ 16.0 / 128.0, 0.0 }, (vec2){ 32.0 / 128.0, 16.0 / 128.0 });
-	draw_wall((vec2){ 1.0, 5.0 }, (vec2){ 0.0, 5.0 }, (vec2){ 0.0, 0.0 }, (vec2){ 16.0 / 128.0, 16.0 / 128.0 });
 }
 

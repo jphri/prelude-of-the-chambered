@@ -18,6 +18,7 @@ typedef struct BlockInfo BlockInfo;
 enum {
 	BLOCK_FLOOR  = 1 << 0,
 	BLOCK_SPRITE = 1 << 1,
+	BLOCK_WALL   = 1 << 2
 };
 
 struct BlockInfo {
@@ -40,8 +41,65 @@ struct BlockInfo {
 		.n_tiles = 1,
 		.tiles  = (int[]){ 0 },
 		.fps = 5.0
+	},
+	[BLOCK_SIMPLE_WALL] = {
+		.active = BLOCK_WALL,
+		.n_tiles = 1,
+		.tiles = (int[]){ 0 },
 	}
 };
+
+void
+draw_walls()
+{
+	for(int i = 0; i < map_width * map_height; i++) {
+		int x = (i % map_width), y = (i / map_width);
+		BlockInfo *info = &block_info[map_blocks[i]];
+
+		if(info->active & BLOCK_WALL) {
+			int xx, yy;
+
+			#define TEST(DIR_X, DIR_Y) \
+				(xx = x + DIR_X, yy = y + DIR_Y, \
+				 xx >= 0 && yy < map_width && yy >= 0 && yy <= map_height && \
+				 !(block_info[map_blocks[xx + yy * map_width]].active & BLOCK_WALL))
+
+			if(TEST(-1, 0))
+				draw_wall(
+						(vec2){ x, y + 0 }, 
+						(vec2){ x, y + 1 }, 
+						(vec2){ 0.0, 0.0 }, 
+						(vec2){ 16 / 128.0, 16 / 128.0 }
+				);
+
+			if(TEST( 1, 0))
+				draw_wall(
+						(vec2){ x + 1, y + 0 }, 
+						(vec2){ x + 1, y + 1 }, 
+						(vec2){ 0.0, 0.0 }, 
+						(vec2){ 16 / 128.0, 16 / 128.0 }
+				);
+
+			if(TEST(0,-1))
+				draw_wall(
+						(vec2){ x + 0, y }, 
+						(vec2){ x + 1, y }, 
+						(vec2){ 0.0, 0.0 }, 
+						(vec2){ 16 / 128.0, 16 / 128.0 }
+				);
+
+			if(TEST(0, 1))
+				draw_wall(
+						(vec2){ x + 0, y + 1 }, 
+						(vec2){ x + 1, y + 1 }, 
+						(vec2){ 0.0, 0.0 }, 
+						(vec2){ 16 / 128.0, 16 / 128.0 }
+				);
+
+			#undef TEST
+		}
+	}
+}
 
 void
 draw_sprites()
@@ -58,10 +116,6 @@ draw_sprites()
 			};
 			vec2_sub(uv_min, tile, (vec2){ 8.0 / 128.0 });
 			vec2_add(uv_max, tile, (vec2){ 8.0 / 128.0 });
-			printf("%d %d %f %f %f %f\n",
-				x, y,
-				uv_min[0], uv_min[1],
-				uv_max[0], uv_max[1]);
 			draw_sprite((vec2){ x + 0.5, y + 0.5 }, uv_min, uv_max, info->color);
 		}
 	}
@@ -128,7 +182,6 @@ floorcast()
 			if(map_x >= 0 && map_x < map_width && map_y >= 0 && map_y < map_height) {
 				BlockInfo *info = &block_info[map_blocks[map_x + map_y * map_width]];
 				if(info->active & BLOCK_FLOOR) {
-					printf("%d %d\n", map_x, map_y);
 					t = info->tiles[(uint32_t)(time * info->fps) % info->n_tiles];
 					color = info->color;
 				}
