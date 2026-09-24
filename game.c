@@ -17,11 +17,12 @@ static float walk_time;
 static float yaw_cosv, yaw_sinv;
 int move_forward, move_backward, turn_left, turn_right, move_left, move_right;
 
-uint32_t map_width = 2;
-uint32_t map_height = 2;
+uint32_t map_width = 3;
+uint32_t map_height = 3;
 uint32_t *map_blocks = (uint32_t[]){
-	BLOCK_WATER, 0,
-	0, BLOCK_WATER
+	BLOCK_BARS, BLOCK_BARS, BLOCK_BARS,
+	BLOCK_BARS, BLOCK_WATER, BLOCK_BARS,
+	BLOCK_BARS, BLOCK_BARS, BLOCK_BARS
 };
 
 void
@@ -86,8 +87,7 @@ game_render()
 
 	floorcast();
 	draw_walls();
-
-	draw_sprite((vec2){ 0.5, 4.5 }, (vec2){ 0 * 16.0 / 128.0 + 0.5 / 128.0, 4 * 16.0 / 128.0 + 0.5 / 128.0 }, (vec2){ 1 * 16.0 / 128 - 0.5 / 128.0, 5 * 16.0 / 128.0 - 0.5 / 128.0 });
+	draw_sprites();
 }
 
 void

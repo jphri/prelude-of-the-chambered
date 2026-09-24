@@ -15,6 +15,11 @@ uint32_t wall_color;
 
 typedef struct BlockInfo BlockInfo;
 
+enum {
+	BLOCK_FLOOR  = 1 << 0,
+	BLOCK_SPRITE = 1 << 1,
+};
+
 struct BlockInfo {
 	int active;
 	int n_tiles;
@@ -23,13 +28,44 @@ struct BlockInfo {
 	int color;
 } block_info[] = {
 	[BLOCK_WATER] = {
-		.active = 1,
+		.active = BLOCK_FLOOR,
 		.color = 0xFFFF0000,
 		.n_tiles = 2,
 		.tiles  = (int[]){ 9, 10 },
 		.fps = 5.0
+	},
+	[BLOCK_BARS] = {
+		.active = BLOCK_SPRITE,
+		.color = 0xFFDDDDDD,
+		.n_tiles = 1,
+		.tiles  = (int[]){ 0 },
+		.fps = 5.0
 	}
 };
+
+void
+draw_sprites()
+{
+	for(int i = 0; i < map_width * map_height; i++) {
+		int x = (i % map_width), y = (i / map_width);
+		BlockInfo *info = &block_info[map_blocks[i]];
+		if(info->active & BLOCK_SPRITE) {
+			vec2 uv_min, uv_max;
+			int t = info->tiles[(uint32_t)(time * info->fps) % info->n_tiles];
+			vec2 tile = {
+				(int)(t % 8) * 16.0 / 128 + 8.0 / 128.0,
+				(int)(t / 8) * 16.0 / 128 + 8.0 / 128.0,
+			};
+			vec2_sub(uv_min, tile, (vec2){ 8.0 / 128.0 });
+			vec2_add(uv_max, tile, (vec2){ 8.0 / 128.0 });
+			printf("%d %d %f %f %f %f\n",
+				x, y,
+				uv_min[0], uv_min[1],
+				uv_max[0], uv_max[1]);
+			draw_sprite((vec2){ x + 0.5, y + 0.5 }, uv_min, uv_max, info->color);
+		}
+	}
+}
 
 void
 draw_sky()
@@ -76,7 +112,7 @@ floorcast()
 		for(int x = 0; x < WIDTH; x++) {
 			vec4 p = { wx, yy, wz, 1.0 };
 
-			vec2 tile_coord = { p[0] / 1.0, p[2] / 1.0 };
+			vec2 tile_coord = { wx / 1.0, wz / 1.0 };
 			vec2 tile_index = { floorf(tile_coord[0]), floorf(tile_coord[1]) };
 
 			vec2 uv = { 
@@ -90,8 +126,9 @@ floorcast()
 			uint32_t color = floor_color;
 
 			if(map_x >= 0 && map_x < map_width && map_y >= 0 && map_y < map_height) {
-				BlockInfo *info = &block_info[map_x + map_y * map_width];
-				if(info->active) {
+				BlockInfo *info = &block_info[map_blocks[map_x + map_y * map_width]];
+				if(info->active & BLOCK_FLOOR) {
+					printf("%d %d\n", map_x, map_y);
 					t = info->tiles[(uint32_t)(time * info->fps) % info->n_tiles];
 					color = info->color;
 				}
@@ -99,7 +136,6 @@ floorcast()
 
 			float tile_x = (int)(t % 8) * 16.0 / 128;
 			float tile_y = (int)(t / 8) * 16.0 / 128;
-
 			vec2_mul(uv, uv, (vec2){ 16.0 / 128.0, 16.0 / 128.0 });
 			vec2_add(uv, uv, (vec2){ tile_x, tile_y });
 
@@ -198,7 +234,7 @@ draw_wall(vec2 pp1, vec2 pp2, vec2 uv1, vec2 uv2)
 }
 
 void
-draw_sprite(vec2 position, vec2 uv1, vec2 uv2)
+draw_sprite(vec2 position, vec2 uv1, vec2 uv2, uint32_t color)
 {
 	vec4 p = { position[0], 0.0, position[1], 1.0 };
 	mat4_mul_vec4(p, view, p);
@@ -240,7 +276,7 @@ draw_sprite(vec2 position, vec2 uv1, vec2 uv2)
 			if(x < 0 || x >= WIDTH)
 				continue;
 
-			uint32_t sample = sample_texture_color(&sprites_texture, (vec2){ u, v }, 0xFFFFFF00);
+			uint32_t sample = sample_texture_color(&sprites_texture, (vec2){ u, v }, color);
 			uint32_t mask = 0xFFFFFFFF * (sample != 0xFFFF00FF);
 			float inv_z_mask = inv_z * (sample != 0xFFFF00FF);
 
