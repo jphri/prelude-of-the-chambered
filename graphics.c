@@ -13,6 +13,24 @@ uint32_t floor_color;
 uint32_t ceil_color;
 uint32_t wall_color;
 
+typedef struct BlockInfo BlockInfo;
+
+struct BlockInfo {
+	int active;
+	int n_tiles;
+	int *tiles;
+	float fps;
+	int color;
+} block_info[] = {
+	[BLOCK_WATER] = {
+		.active = 1,
+		.color = 0xFFFF0000,
+		.n_tiles = 2,
+		.tiles  = (int[]){ 9, 10 },
+		.fps = 5.0
+	}
+};
+
 void
 draw_sky()
 {
@@ -66,7 +84,18 @@ floorcast()
 				tile_coord[1] - tile_index[1]
 			};
 
+			int map_x = tile_index[0];
+			int map_y = tile_index[1];
 			int t = 0;
+			uint32_t color = floor_color;
+
+			if(map_x >= 0 && map_x < map_width && map_y >= 0 && map_y < map_height) {
+				BlockInfo *info = &block_info[map_x + map_y * map_width];
+				if(info->active) {
+					t = info->tiles[(uint32_t)(time * info->fps) % info->n_tiles];
+					color = info->color;
+				}
+			}
 
 			float tile_x = (int)(t % 8) * 16.0 / 128;
 			float tile_y = (int)(t / 8) * 16.0 / 128;
@@ -74,7 +103,7 @@ floorcast()
 			vec2_mul(uv, uv, (vec2){ 16.0 / 128.0, 16.0 / 128.0 });
 			vec2_add(uv, uv, (vec2){ tile_x, tile_y });
 
-			pixels[x + y * WIDTH] = 0xFF000000 | sample_texture_color(&floors_texture, uv, floor_color);
+			pixels[x + y * WIDTH] = 0xFF000000 | sample_texture_color(&floors_texture, uv, color);
 
 			wx += x_delta;
 			wz += z_delta;

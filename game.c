@@ -7,7 +7,7 @@
 
 static void draw_walls(void);
 
-static float time;
+float time;
 
 static float yaw;
 static vec3 camera_pos;
@@ -16,6 +16,13 @@ static float walk_time;
 
 static float yaw_cosv, yaw_sinv;
 int move_forward, move_backward, turn_left, turn_right, move_left, move_right;
+
+uint32_t map_width = 2;
+uint32_t map_height = 2;
+uint32_t *map_blocks = (uint32_t[]){
+	BLOCK_WATER, 0,
+	0, BLOCK_WATER
+};
 
 void
 game_init()

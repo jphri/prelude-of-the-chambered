@@ -2,6 +2,16 @@
 #define HEIGHT 150
 #define SCALE 4
 
+enum {
+	BLOCK_TYPE_FLOOR = 1 << 0,
+	BLOCK_TYPE_WALL  = 1 << 1
+};
+
+enum {
+	BLOCK_NULL,
+	BLOCK_WATER,
+};
+
 typedef struct {
 	int       width;
 	int       height;
@@ -24,9 +34,15 @@ extern uint32_t pixels[WIDTH * HEIGHT];
 extern float    z_buffer[WIDTH * HEIGHT];
 extern int move_forward, move_backward, turn_left, turn_right, move_left, move_right;
 
+extern uint32_t *map_blocks;
+extern uint32_t  map_width;
+extern uint32_t  map_height;
+
 extern uint32_t floor_color;
 extern uint32_t wall_color;
 extern uint32_t ceil_color;
+
+extern float time;
 
 extern Texture floors_texture;
 extern Texture walls_texture;
