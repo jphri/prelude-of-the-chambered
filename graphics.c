@@ -153,7 +153,7 @@ draw_wall(vec2 pp1, vec2 pp2, vec2 uv1, vec2 uv2)
 		int y_bottom = (int)((y_bottom_proj * 0.5f + 0.5f) * HEIGHT);
 		int y_top    = (int)((y_top_proj    * 0.5f + 0.5f) * HEIGHT);
 
-		for(int y = y_bottom; y < y_top; y++) {
+		for(int y = y_bottom; y <= y_top; y++) {
 			if(y < 0 || y >= HEIGHT) continue;
 
 			if(current_inv_z < z_buffer[x + y * WIDTH])
