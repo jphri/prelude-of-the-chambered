@@ -83,8 +83,8 @@ game_render()
 {
 	memset(pixels, 0, sizeof(pixels));
 
-	draw_sky();
-
+	//draw_sky();
+	ceilcast();
 	floorcast();
 	draw_walls();
 	draw_sprites();

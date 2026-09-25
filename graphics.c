@@ -18,7 +18,8 @@ typedef struct BlockInfo BlockInfo;
 enum {
 	BLOCK_FLOOR  = 1 << 0,
 	BLOCK_SPRITE = 1 << 1,
-	BLOCK_WALL   = 1 << 2
+	BLOCK_WALL   = 1 << 2,
+	BLOCK_CEIL   = 1 << 3,
 };
 
 struct BlockInfo {
@@ -135,6 +136,68 @@ draw_sky()
 			u += u_delta;
 		}
 		v += v_delta;
+	}
+}
+
+void
+ceilcast()
+{
+	for(int y = 0; y < HEIGHT / 2; y++) {
+		float yy = 2.0f * ((1 - y / (float)HEIGHT) - 0.5);
+		float zz = ((-camera_height + 0.5) / yy);
+
+		if(zz < 0)
+			zz *= -1.0;
+
+		if(zz > 10)
+			continue;
+
+		vec4 p1 = { -zz, yy, zz, 1.0 };
+		vec4 p2 = {  zz, yy, zz, 1.0 };
+
+		mat4_mul_vec4(p1, floorcast_view, p1);
+		mat4_mul_vec4(p2, floorcast_view, p2);
+
+		float x_delta = (p2[0] - p1[0]) / WIDTH;
+		float z_delta = (p2[2] - p1[2]) / WIDTH;
+
+		float wx = p1[0];
+		float wz = p1[2];
+
+		for(int x = 0; x < WIDTH; x++) {
+			vec4 p = { wx, yy, wz, 1.0 };
+
+			vec2 tile_coord = { wx / 1.0, wz / 1.0 };
+			vec2 tile_index = { floorf(tile_coord[0]), floorf(tile_coord[1]) };
+
+			vec2 uv = { 
+				tile_coord[0] - tile_index[0],
+				tile_coord[1] - tile_index[1]
+			};
+
+			int map_x = tile_index[0];
+			int map_y = tile_index[1];
+			int t = 0;
+			uint32_t color = ceil_color;
+
+			if(map_x >= 0 && map_x < map_width && map_y >= 0 && map_y < map_height) {
+				BlockInfo *info = &block_info[map_blocks[map_x + map_y * map_width]];
+				if(info->active & BLOCK_CEIL) {
+					t = info->tiles[(uint32_t)(time * info->fps) % info->n_tiles];
+					color = info->color;
+				}
+			}
+
+			float tile_x = (int)(t % 8) * 16.0 / 128;
+			float tile_y = (int)(t / 8) * 16.0 / 128;
+			vec2_mul(uv, uv, (vec2){ 16.0 / 128.0, 16.0 / 128.0 });
+			vec2_add(uv, uv, (vec2){ tile_x, tile_y });
+
+			pixels[x + y * WIDTH] = 0xFF000000 | sample_texture_color(&floors_texture, uv, color);
+
+			wx += x_delta;
+			wz += z_delta;
+		}
 	}
 }
 

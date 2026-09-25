@@ -24,6 +24,7 @@ void textures_init(void);
 
 void update_view(vec3 position, float yaw);
 
+void ceilcast(void);
 void floorcast(void);
 void draw_sprites(void);
 void draw_walls(void);
