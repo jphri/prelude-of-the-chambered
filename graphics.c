@@ -24,29 +24,36 @@ enum {
 
 struct BlockInfo {
 	int active;
-	int n_tiles;
-	int *tiles;
-	float fps;
-	int color;
+	struct {
+		int n_tiles;
+		int *tiles;
+		float fps;
+		uint32_t color;
+	} floor, ceil, wall, sprite;
 } block_info[] = {
 	[BLOCK_WATER] = {
 		.active = BLOCK_FLOOR,
-		.color = 0xFFFF0000,
-		.n_tiles = 2,
-		.tiles  = (int[]){ 9, 10 },
-		.fps = 5.0
+		.floor = {
+			.n_tiles = 2,
+			.tiles = (int[]){ 9, 10 },
+			.fps = 5.0,
+			.color = 0xFFFF0000,
+		},
 	},
 	[BLOCK_BARS] = {
 		.active = BLOCK_SPRITE,
-		.color = 0xFFDDDDDD,
-		.n_tiles = 1,
-		.tiles  = (int[]){ 0 },
-		.fps = 5.0
+		.sprite = {
+			.color = 0xFFDDDDDD,
+			.n_tiles = 1, 
+			.tiles = (int[]){ 0 },
+		}
 	},
 	[BLOCK_SIMPLE_WALL] = {
 		.active = BLOCK_WALL,
-		.n_tiles = 1,
-		.tiles = (int[]){ 0 },
+		.wall = {
+			.n_tiles = 1,
+			.tiles = (int[]){ 0 },
+		}
 	}
 };
 
@@ -110,14 +117,14 @@ draw_sprites()
 		BlockInfo *info = &block_info[map_blocks[i]];
 		if(info->active & BLOCK_SPRITE) {
 			vec2 uv_min, uv_max;
-			int t = info->tiles[(uint32_t)(time * info->fps) % info->n_tiles];
+			int t = info->sprite.tiles[(uint32_t)(time * info->sprite.fps) % info->sprite.n_tiles];
 			vec2 tile = {
 				(int)(t % 8) * 16.0 / 128 + 8.0 / 128.0,
 				(int)(t / 8) * 16.0 / 128 + 8.0 / 128.0,
 			};
 			vec2_sub(uv_min, tile, (vec2){ 8.0 / 128.0 });
 			vec2_add(uv_max, tile, (vec2){ 8.0 / 128.0 });
-			draw_sprite((vec2){ x + 0.5, y + 0.5 }, uv_min, uv_max, info->color);
+			draw_sprite((vec2){ x + 0.5, y + 0.5 }, uv_min, uv_max, info->sprite.color);
 		}
 	}
 }
@@ -183,8 +190,8 @@ ceilcast()
 			if(map_x >= 0 && map_x < map_width && map_y >= 0 && map_y < map_height) {
 				BlockInfo *info = &block_info[map_blocks[map_x + map_y * map_width]];
 				if(info->active & BLOCK_CEIL) {
-					t = info->tiles[(uint32_t)(time * info->fps) % info->n_tiles];
-					color = info->color;
+					t = info->ceil.tiles[(uint32_t)(time * info->ceil.fps) % info->ceil.n_tiles];
+					color = info->ceil.color;
 				}
 			}
 
@@ -245,8 +252,8 @@ floorcast()
 			if(map_x >= 0 && map_x < map_width && map_y >= 0 && map_y < map_height) {
 				BlockInfo *info = &block_info[map_blocks[map_x + map_y * map_width]];
 				if(info->active & BLOCK_FLOOR) {
-					t = info->tiles[(uint32_t)(time * info->fps) % info->n_tiles];
-					color = info->color;
+					t = info->floor.tiles[(uint32_t)(time * info->floor.fps) % info->floor.n_tiles];
+					color = info->floor.color;
 				}
 			}
 
