@@ -4,6 +4,8 @@
 #include <stdbool.h>
 #include <SDL3/SDL.h>
 
+#include <stdlib.h>
+
 #include "vecmath.h"
 
 #include "inc.h"
@@ -23,8 +25,9 @@ static int fps;
 
 static SDL_Texture *texture;
 
-uint32_t pixels[WIDTH * HEIGHT];
-float    z_buffer[WIDTH * HEIGHT];
+uint32_t *pixels;
+float    *z_buffer;
+int       pitch;
 
 int
 main()
@@ -42,6 +45,12 @@ main()
 	texture = SDL_CreateTexture(renderer, SDL_PIXELFORMAT_RGBA32, SDL_TEXTUREACCESS_STREAMING, WIDTH, HEIGHT);
 	SDL_SetTextureScaleMode(texture, SDL_SCALEMODE_NEAREST);
 
+	z_buffer = malloc(sizeof(z_buffer[0]) * WIDTH * HEIGHT);
+	if(!z_buffer) {
+		perror("malloc()\n");
+		return EXIT_FAILURE;
+	}
+
 	textures_init();
 	game_init();
 
@@ -56,12 +65,15 @@ main()
 		old_ticks = new_ticks;
 
 		game_update(delta);
-		game_render();
 
 		for(int i = 0; i < WIDTH * HEIGHT; i++)
 			z_buffer[i] = 0.0;
 
-		SDL_UpdateTexture(texture, NULL, pixels, sizeof(uint32_t) * WIDTH);
+		SDL_LockTexture(texture, NULL, (void**)&pixels, &pitch);
+		memset(pixels, 0, HEIGHT * pitch);
+		game_render();
+		SDL_UnlockTexture(texture);
+
 
 		SDL_SetRenderDrawColor(renderer, 0x00, 0x00, 0x00, 0x00);
 		SDL_RenderClear(renderer);
