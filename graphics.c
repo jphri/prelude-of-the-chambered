@@ -455,3 +455,15 @@ update_view(vec3 camera_pos, float yaw)
 	});
 }
 
+void
+game_render()
+{
+	memset(pixels, 0, sizeof(pixels));
+
+	//draw_sky();
+	ceilcast();
+	floorcast();
+	draw_walls();
+	draw_sprites();
+}
+
