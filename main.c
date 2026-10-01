@@ -74,7 +74,6 @@ main()
 		game_render();
 		SDL_UnlockTexture(texture);
 
-
 		SDL_SetRenderDrawColor(renderer, 0x00, 0x00, 0x00, 0x00);
 		SDL_RenderClear(renderer);
 		SDL_RenderTexture(renderer, texture, &(SDL_FRect) {

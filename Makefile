@@ -1,5 +1,4 @@
-
-CFLAGS=`pkg-config --cflags sdl3` -g
+CFLAGS=`pkg-config --cflags sdl3` -Wall -Wextra -Werror -g
 LDFLAGS=`pkg-config --libs sdl3` -lm
 
 OBJ=main.o\

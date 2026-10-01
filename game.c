@@ -13,8 +13,8 @@ float walk_time;
 
 int move_forward, move_backward, turn_left, turn_right, move_left, move_right;
 
-uint32_t map_width = 5;
-uint32_t map_height = 5;
+int map_width = 5;
+int map_height = 5;
 uint32_t *map_blocks = (uint32_t[]){
 	0, 0, 0, 0, 0, 
 	0, BLOCK_WATER, BLOCK_SIMPLE_WALL, BLOCK_WATER, 0,

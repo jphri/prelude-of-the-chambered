@@ -21,7 +21,6 @@ typedef struct {
 } Texture;
 
 void textures_init(void);
-
 uint32_t sample_texture(Texture *texture, vec2 uv);
 uint32_t sample_texture_color(Texture *texture, vec2 uv, uint32_t color);
 
@@ -35,8 +34,8 @@ extern float player_yaw;
 extern float walk_time;
 
 extern uint32_t *map_blocks;
-extern uint32_t  map_width;
-extern uint32_t  map_height;
+extern int map_width;
+extern int map_height;
 
 extern float time;
 

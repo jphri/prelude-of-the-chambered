@@ -181,8 +181,6 @@ ceilcast()
 		float wz = p1[2];
 
 		for(int x = 0; x < WIDTH; x++) {
-			vec4 p = { wx, yy, wz, 1.0 };
-
 			vec2 tile_coord = { wx / 1.0, wz / 1.0 };
 			vec2 tile_index = { floorf(tile_coord[0]), floorf(tile_coord[1]) };
 
@@ -243,8 +241,6 @@ floorcast()
 		float wz = p1[2];
 
 		for(int x = 0; x < WIDTH; x++) {
-			vec4 p = { wx, yy, wz, 1.0 };
-
 			vec2 tile_coord = { wx / 1.0, wz / 1.0 };
 			vec2 tile_index = { floorf(tile_coord[0]), floorf(tile_coord[1]) };
 
@@ -475,11 +471,11 @@ update_view(void)
 void
 game_render()
 {
-	memset(pixels, 0, sizeof(pixels));
+	memset(pixels, 0, sizeof(pixels[0]) * WIDTH * HEIGHT);
 
 	update_view();
 
-	//draw_sky();
+	draw_sky();
 	ceilcast();
 	floorcast();
 	draw_walls();
