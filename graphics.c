@@ -4,6 +4,15 @@
 
 #include "inc.h"
 
+void ceilcast(void);
+void floorcast(void);
+void draw_sprites(void);
+void draw_walls(void);
+void draw_sky(void);
+
+void draw_wall(vec2 p1, vec2 p2, vec2 uv1, vec2 uv2);
+void draw_sprite(vec2 p, vec2 uv1, vec2 uv2, uint32_t color);
+
 static mat4 view;
 static mat4 floorcast_view;
 static float camera_yaw;
