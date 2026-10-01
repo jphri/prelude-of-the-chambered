@@ -422,16 +422,24 @@ draw_sprite(vec2 position, vec2 uv1, vec2 uv2, uint32_t color)
 }
 
 void
-update_view(vec3 camera_pos, float yaw)
+update_view(void)
 {
+	vec3 actual_camera;
+
 	mat4_ident(view);
 	mat4_ident(floorcast_view);
 
-	camera_yaw = yaw;
-	camera_height = camera_pos[1];
+	vec3 left = { -player_direction[2], 0.0, player_direction[0] };
+	vec3_dup(actual_camera, player_pos);
+	actual_camera[0] += (sinf(walk_time * 1.5f * 2 * M_PI) * 0.025f) * left[0];
+	actual_camera[1]  = fabsf(cosf(walk_time * 1.5f * 2 * M_PI) * 0.05f);
+	actual_camera[2] += (sinf(walk_time * 1.5f * 2 * M_PI) * 0.025f) * left[2];
 
-	const float view_sinv = sinf(-yaw);
-	const float view_cosv = cosf(-yaw);
+	camera_yaw = player_yaw;
+	camera_height = actual_camera[1];
+
+	const float view_sinv = sinf(-player_yaw);
+	const float view_cosv = cosf(-player_yaw);
 	const float floorcast_sinv = -view_sinv;
 	const float floorcast_cosv =  view_cosv;
 
@@ -443,16 +451,16 @@ update_view(vec3 camera_pos, float yaw)
 	});
 
 	mat4_mul(view, view, (mat4) {
-		{ 1.0, 0.0, 0.0, -camera_pos[0], },
-		{ 0.0, 1.0, 0.0,  camera_pos[1], },
-		{ 0.0, 0.0, 1.0, -camera_pos[2], },
+		{ 1.0, 0.0, 0.0, -actual_camera[0], },
+		{ 0.0, 1.0, 0.0,  actual_camera[1], },
+		{ 0.0, 0.0, 1.0, -actual_camera[2], },
 		{ 0.0, 0.0, 0.0, 1.0, },
 	});
 
 	mat4_mul(floorcast_view, floorcast_view, (mat4) {
-		{ 1.0, 0.0, 0.0, camera_pos[0], },
-		{ 0.0, 1.0, 0.0, camera_pos[1], },
-		{ 0.0, 0.0, 1.0, camera_pos[2], },
+		{ 1.0, 0.0, 0.0, actual_camera[0], },
+		{ 0.0, 1.0, 0.0, actual_camera[1], },
+		{ 0.0, 0.0, 1.0, actual_camera[2], },
 		{ 0.0, 0.0, 0.0, 1.0, },
 	});
 
@@ -469,10 +477,11 @@ game_render()
 {
 	memset(pixels, 0, sizeof(pixels));
 
+	update_view();
+
 	//draw_sky();
 	ceilcast();
 	floorcast();
 	draw_walls();
 	draw_sprites();
 }
-

@@ -22,14 +22,17 @@ typedef struct {
 
 void textures_init(void);
 
-void update_view(vec3 position, float yaw);
-
 uint32_t sample_texture(Texture *texture, vec2 uv);
 uint32_t sample_texture_color(Texture *texture, vec2 uv, uint32_t color);
 
 extern uint32_t *pixels;
 extern float    *z_buffer;
 extern int move_forward, move_backward, turn_left, turn_right, move_left, move_right;
+
+extern vec3 player_pos;
+extern vec3 player_direction;
+extern float player_yaw;
+extern float walk_time;
 
 extern uint32_t *map_blocks;
 extern uint32_t  map_width;
