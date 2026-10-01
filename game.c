@@ -28,9 +28,6 @@ uint32_t *map_blocks = (uint32_t[]){
 void
 game_init()
 {
-	floor_color = 0xff0270de;
-	ceil_color = 0xff0270de;
-	wall_color = 0xff0270de;
 }
 
 void

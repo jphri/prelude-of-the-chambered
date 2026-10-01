@@ -9,9 +9,9 @@ static mat4 floorcast_view;
 static float camera_yaw;
 static float camera_height;
 
-uint32_t floor_color;
-uint32_t ceil_color;
-uint32_t wall_color;
+static uint32_t floor_color = 0xff0270de;
+static uint32_t ceil_color = 0xff0270de;
+static uint32_t wall_color = 0xff0270de;
 
 typedef struct BlockInfo BlockInfo;
 

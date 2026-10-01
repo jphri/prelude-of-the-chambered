@@ -44,18 +44,9 @@ extern uint32_t *map_blocks;
 extern uint32_t  map_width;
 extern uint32_t  map_height;
 
-extern uint32_t floor_color;
-extern uint32_t wall_color;
-extern uint32_t ceil_color;
-
 extern float time;
 
 extern Texture floors_texture;
 extern Texture walls_texture;
 extern Texture sprites_texture;
 extern Texture sky_texture;
-
-extern int floor_tex;
-extern int wall_tex;
-extern int ceil_tex;
-
