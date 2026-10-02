@@ -6,6 +6,13 @@
 
 static Map start_map_layout = {
 	.width = 5, .height = 5,
+	.entities = {
+		{
+			.active = 1,
+			.type = ENTITY_BAT,
+			.position = { 2.0, 2.0 }
+		}
+	},
 	.blocks = {
 		[0 + 0 * 5] = { .type = BLOCK_TYPE_WALL },
 		[1 + 0 * 5] = { .type = BLOCK_TYPE_WALL },

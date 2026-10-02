@@ -1,6 +1,7 @@
 #include <stdint.h>
 #include <string.h>
 #include <math.h>
+#include <stdlib.h>
 
 #include "vecmath.h"
 #include "inc.h"
@@ -11,6 +12,15 @@ vec3 player_direction;
 float player_yaw;
 float walk_time;
 Map *current_map;
+
+
+static void player_update(float delta);
+static void entity_update(Entity *e, float delta);
+static void bat_update(Entity *e, float delta);
+
+void (*update_tab[])(Entity *e, float delta) = {
+	[ENTITY_BAT] = bat_update
+};
 
 int move_forward, move_backward, turn_left, turn_right, move_left, move_right;
 
@@ -23,6 +33,19 @@ game_init()
 
 void
 game_update(float delta)
+{
+	player_update(delta);
+	if(current_map)
+		for(int i = 0; i < 2048; i++) {
+			Entity *e = current_map->entities + i;
+			if(!e->active)
+				continue;
+			entity_update(e, delta);
+		}
+}
+
+void
+player_update(float delta)
 {
 	int walk = 0;
 	float yaw_cosv, yaw_sinv;
@@ -58,3 +81,34 @@ game_update(float delta)
 	}
 }
 
+void
+entity_update(Entity *e, float delta)
+{
+	if(!e->active)
+		return;
+	e->time += delta;
+
+	if(update_tab[e->type])
+		update_tab[e->type](e, delta);
+}
+
+void
+bat_update(Entity *e, float delta)
+{
+	e->move_time += delta;
+	if(e->move_time > 1.0) {
+		vec2 d;
+		vec2_sub(d, player_pos, e->position);
+		vec2_normalize(d, d);
+
+		e->move_time = 0;
+		e->speed[0] = rand() - RAND_MAX / 2;
+		e->speed[1] = rand() - RAND_MAX / 2;
+
+		vec2_add_scaled(e->speed, e->speed, d, RAND_MAX * 0.5);
+		vec2_normalize(e->speed, e->speed);
+		vec2_mul(e->speed, e->speed, (vec2){ 0.5, 0.5 });
+	}
+
+	vec2_add_scaled(e->position, e->position, e->speed, delta);
+}

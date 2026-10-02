@@ -9,6 +9,7 @@ static void floorcast(void);
 static void draw_sprites(void);
 static void draw_walls(void);
 static void draw_sky(void);
+static void draw_entities(void);
 
 static void draw_wall(vec2 p1, vec2 p2, vec2 uv1, vec2 uv2);
 static void draw_sprite(vec2 p, vec2 uv1, vec2 uv2, uint32_t color);
@@ -469,6 +470,36 @@ update_view(void)
 }
 
 void
+draw_entities(void)
+{
+	int id;
+	vec2 uv1, uv2;
+	for(int i = 0; i < 2048; i++) {
+		Entity *e = current_map->entities + i;
+		if(!e->active)
+			continue;
+
+		#define MAKE_UV(ID) \
+			uv1[0] = (ID % 8) * 16.0 / 128.0; \
+			uv1[1] = (ID / 8) * 16.0 / 128.0; \
+			uv2[0] = uv1[0] + 16.0 / 128.0; \
+			uv2[1] = uv1[1] + 16.0 / 128.0; \
+			uv1[0] += 0.002; \
+			uv1[1] += 0.002; \
+			uv2[0] -= 0.002; \
+			uv2[1] -= 0.002; \
+
+		switch(e->type) {
+		case ENTITY_BAT:
+			id = 32 + (int)(e->time * 10.0) % 2;
+			MAKE_UV(id);
+			draw_sprite(e->position, uv1, uv2, 0xff003d75);
+			break;
+		}
+	}
+}
+
+void
 game_render()
 {
 	update_view();
@@ -478,4 +509,5 @@ game_render()
 	floorcast();
 	draw_walls();
 	draw_sprites();
+	draw_entities();
 }

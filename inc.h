@@ -12,7 +12,19 @@ typedef struct {
 } Block;
 
 typedef struct {
+	enum {
+		ENTITY_BAT,
+	} type;
+
+	int active;
+	float time;
+	float move_time;
+	vec2 position, speed;
+} Entity;
+
+typedef struct {
 	int width, height;
+	Entity entities[2048];
 	Block blocks[];
 } Map;
 
