@@ -10,22 +10,15 @@ vec3 player_pos;
 vec3 player_direction;
 float player_yaw;
 float walk_time;
+Map *current_map;
 
 int move_forward, move_backward, turn_left, turn_right, move_left, move_right;
-
-int map_width = 5;
-int map_height = 5;
-uint32_t *map_blocks = (uint32_t[]){
-	0, 0, 0, 0, 0, 
-	0, BLOCK_WATER, BLOCK_SIMPLE_WALL, BLOCK_WATER, 0,
-	0, BLOCK_SIMPLE_WALL, BLOCK_SIMPLE_WALL, BLOCK_SIMPLE_WALL, 0,
-	0, BLOCK_WATER, BLOCK_SIMPLE_WALL, BLOCK_WATER, 0,
-	0, 0, 0, 0, 0,
-};
 
 void
 game_init()
 {
+	start_map_init();
+	current_map = &start_map;
 }
 
 void

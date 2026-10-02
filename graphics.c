@@ -40,7 +40,7 @@ struct BlockInfo {
 		uint32_t color;
 	} floor, ceil, wall, sprite;
 } block_info[] = {
-	[BLOCK_WATER] = {
+	[BLOCK_TYPE_WATER] = {
 		.active = BLOCK_FLOOR,
 		.floor = {
 			.n_tiles = 2,
@@ -49,7 +49,7 @@ struct BlockInfo {
 			.color = 0xFFFF0000,
 		},
 	},
-	[BLOCK_BARS] = {
+	[BLOCK_TYPE_BARS] = {
 		.active = BLOCK_SPRITE,
 		.sprite = {
 			.color = 0xFFDDDDDD,
@@ -57,7 +57,7 @@ struct BlockInfo {
 			.tiles = (int[]){ 0 },
 		}
 	},
-	[BLOCK_SIMPLE_WALL] = {
+	[BLOCK_TYPE_WALL] = {
 		.active = BLOCK_WALL,
 		.wall = {
 			.n_tiles = 1,
@@ -69,17 +69,17 @@ struct BlockInfo {
 void
 draw_walls()
 {
-	for(int i = 0; i < map_width * map_height; i++) {
-		int x = (i % map_width), y = (i / map_width);
-		BlockInfo *info = &block_info[map_blocks[i]];
+	for(int i = 0; i < current_map->width * current_map->height; i++) {
+		int x = (i % current_map->width), y = (i / current_map->width);
+		BlockInfo *info = &block_info[current_map->blocks[i].type];
 
 		if(info->active & BLOCK_WALL) {
 			int xx, yy;
 
 			#define TEST(DIR_X, DIR_Y) \
 				(xx = x + DIR_X, yy = y + DIR_Y, \
-				 xx >= 0 && yy < map_width && yy >= 0 && yy <= map_height && \
-				 !(block_info[map_blocks[xx + yy * map_width]].active & BLOCK_WALL))
+				 xx >= 0 && yy < current_map->width && yy >= 0 && yy <= current_map->height && \
+				 !(block_info[current_map->blocks[xx + yy * current_map->width].type].active & BLOCK_WALL))
 
 			if(TEST(-1, 0))
 				draw_wall(
@@ -121,9 +121,9 @@ draw_walls()
 void
 draw_sprites()
 {
-	for(int i = 0; i < map_width * map_height; i++) {
-		int x = (i % map_width), y = (i / map_width);
-		BlockInfo *info = &block_info[map_blocks[i]];
+	for(int i = 0; i < current_map->width * current_map->height; i++) {
+		int x = (i % current_map->width), y = (i / current_map->width);
+		BlockInfo *info = &block_info[current_map->blocks[i].type];
 		if(info->active & BLOCK_SPRITE) {
 			vec2 uv_min, uv_max;
 			int t = info->sprite.tiles[(uint32_t)(time * info->sprite.fps) % info->sprite.n_tiles];
@@ -194,8 +194,8 @@ ceilcast()
 			int t = 0;
 			uint32_t color = ceil_color;
 
-			if(map_x >= 0 && map_x < map_width && map_y >= 0 && map_y < map_height) {
-				BlockInfo *info = &block_info[map_blocks[map_x + map_y * map_width]];
+			if(map_x >= 0 && map_x < current_map->width && map_y >= 0 && map_y < current_map->height) {
+				BlockInfo *info = &block_info[current_map->blocks[map_x + map_y * current_map->width].type];
 				if(info->active & BLOCK_CEIL) {
 					t = info->ceil.tiles[(uint32_t)(time * info->ceil.fps) % info->ceil.n_tiles];
 					color = info->ceil.color;
@@ -254,8 +254,8 @@ floorcast()
 			int t = 0;
 			uint32_t color = floor_color;
 
-			if(map_x >= 0 && map_x < map_width && map_y >= 0 && map_y < map_height) {
-				BlockInfo *info = &block_info[map_blocks[map_x + map_y * map_width]];
+			if(map_x >= 0 && map_x < current_map->width && map_y >= 0 && map_y < current_map->height) {
+				BlockInfo *info = &block_info[current_map->blocks[map_x + map_y * current_map->width].type];
 				if(info->active & BLOCK_FLOOR) {
 					t = info->floor.tiles[(uint32_t)(time * info->floor.fps) % info->floor.n_tiles];
 					color = info->floor.color;
@@ -471,8 +471,6 @@ update_view(void)
 void
 game_render()
 {
-	memset(pixels, 0, sizeof(pixels[0]) * WIDTH * HEIGHT);
-
 	update_view();
 
 	draw_sky();
