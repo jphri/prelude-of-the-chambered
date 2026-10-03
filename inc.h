@@ -27,6 +27,7 @@ typedef struct {
 		BLOCK_TYPE_WIN,
 		LAST_BLOCK_TYPE,
 	} type;
+	vec2 offset;
 } Block;
 
 typedef struct {

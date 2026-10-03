@@ -141,6 +141,7 @@ draw_sprites()
 		BlockInfo *info = &block_info[current_map->blocks[i].type];
 		if(info->active & BLOCK_SPRITE) {
 			vec2 uv_min, uv_max;
+			vec2 p;
 			int t = info->sprite.tiles[(uint32_t)(time * info->sprite.fps) % info->sprite.n_tiles];
 			vec2 tile = {
 				(int)(t % 8) * 16.0 / 128.0 + 8.0 / 128.0,
@@ -149,7 +150,11 @@ draw_sprites()
 			#define INSET 1.0
 			vec2_sub(uv_min, tile, (vec2){ (8.0 - INSET) / 128.0, (8.0 - INSET) / 128.0 });
 			vec2_add(uv_max, tile, (vec2){ (8.0 - INSET) / 128.0, (8.0 - INSET) / 128.0 });
-			draw_sprite((vec2){ x + 0.5, y + 0.5 }, uv_min, uv_max, info->sprite.color);
+
+			p[0] = x + 0.5;
+			p[1] = y + 0.5;
+			vec2_add(p, p, current_map->blocks[i].offset);
+			draw_sprite(p, uv_min, uv_max, info->sprite.color);
 		}
 	}
 }
