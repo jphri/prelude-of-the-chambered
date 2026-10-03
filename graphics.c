@@ -89,7 +89,15 @@ struct BlockInfo {
 			.tiles = (int[]){ 3, 4 },
 			.fps = 10.0
 		}
-	}
+	},
+	[BLOCK_TYPE_VANISH] = {
+		.active = BLOCK_WALL,
+		.wall = {
+			.n_tiles = 1,
+			.tiles = (int[]){ 1 },
+			.fps = 0.0
+		}
+	},
 };
 
 void
