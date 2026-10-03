@@ -25,6 +25,7 @@ typedef struct {
 		BLOCK_TYPE_BLOCK,
 		BLOCK_TYPE_FINAL_UNLOCK,
 		BLOCK_TYPE_WIN,
+		LAST_BLOCK_TYPE,
 	} type;
 } Block;
 

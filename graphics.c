@@ -40,7 +40,7 @@ struct BlockInfo {
 		float fps;
 		uint32_t color;
 	} floor, ceil, wall, sprite;
-} block_info[] = {
+} block_info[LAST_BLOCK_TYPE] = {
 	[BLOCK_TYPE_WATER] = {
 		.active = BLOCK_FLOOR,
 		.floor = {
