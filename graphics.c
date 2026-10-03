@@ -79,6 +79,15 @@ struct BlockInfo {
 			.fps = 1.0
 		}
 	},
+	[BLOCK_TYPE_TORCH] = {
+		.active = BLOCK_SPRITE,
+		.sprite = {
+			.color = 0xff00ffff,
+			.n_tiles = 2,
+			.tiles = (int[]){ 3, 4 },
+			.fps = 10.0
+		}
+	}
 };
 
 void
