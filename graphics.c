@@ -64,7 +64,21 @@ struct BlockInfo {
 			.n_tiles = 1,
 			.tiles = (int[]){ 0 },
 		}
-	}
+	},
+	[BLOCK_TYPE_LADDER] = {
+		.active = BLOCK_FLOOR | BLOCK_SPRITE,
+		.floor = {
+			.color = 0x00000000,
+			.n_tiles = 1,
+			.tiles = (int[]){ 1 },
+		},
+		.sprite = {
+			.color = 0xffdddddd,
+			.n_tiles = 1,
+			.tiles = (int[]){ 11 },
+			.fps = 1.0
+		}
+	},
 };
 
 void
