@@ -5,9 +5,26 @@
 typedef struct {
 	enum {
 		BLOCK_TYPE_EMPTY,
-		BLOCK_TYPE_WATER,
 		BLOCK_TYPE_WALL,
+		BLOCK_TYPE_PIT,
+		BLOCK_TYPE_VANISH,
+		BLOCK_TYPE_CHEST,
+		BLOCK_TYPE_WATER,
+		BLOCK_TYPE_TORCH,
 		BLOCK_TYPE_BARS,
+		BLOCK_TYPE_LADDER,
+		BLOCK_TYPE_LADDER_UPPER,
+		BLOCK_TYPE_LOOT,
+		BLOCK_TYPE_DOOR,
+		BLOCK_TYPE_SWTICH,
+		BLOCK_TYPE_PRESSURE_PLATE,
+		BLOCK_TYPE_ICE,
+		BLOCK_TYPE_LOCKED_DOOR,
+		BLOCK_TYPE_ALTAR,
+		BLOCK_TYPE_SPIRIT_WALL,
+		BLOCK_TYPE_BLOCK,
+		BLOCK_TYPE_FINAL_UNLOCK,
+		BLOCK_TYPE_WIN,
 	} type;
 } Block;
 
@@ -25,7 +42,7 @@ typedef struct {
 typedef struct {
 	int width, height;
 	Entity entities[2048];
-	Block blocks[];
+	Block blocks[64 * 64];
 } Map;
 
 typedef struct {
