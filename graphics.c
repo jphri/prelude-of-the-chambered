@@ -4,6 +4,8 @@
 
 #include "inc.h"
 
+#define INSET 1.0
+
 static void ceilcast(void);
 static void floorcast(void);
 static void draw_sprites(void);
@@ -100,6 +102,15 @@ draw_walls()
 		if(info->active & BLOCK_WALL) {
 			int xx, yy;
 
+			vec2 uv_min, uv_max;
+			int t = info->wall.tiles[(uint32_t)(time * info->wall.fps) % info->wall.n_tiles];
+			vec2 tile = {
+				(int)(t % 8) * 16.0 / 128.0 + 8.0 / 128.0,
+				(int)(t / 8) * 16.0 / 128.0 + 8.0 / 128.0,
+			};
+			vec2_sub(uv_min, tile, (vec2){ (8.0 - INSET) / 128.0, (8.0 - INSET) / 128.0 });
+			vec2_add(uv_max, tile, (vec2){ (8.0 - INSET) / 128.0, (8.0 - INSET) / 128.0 });
+
 			#define TEST(DIR_X, DIR_Y) \
 				(xx = x + DIR_X, yy = y + DIR_Y, \
 				 xx >= 0 && yy < current_map->width && yy >= 0 && yy <= current_map->height && \
@@ -109,32 +120,28 @@ draw_walls()
 				draw_wall(
 						(vec2){ x, y + 0 }, 
 						(vec2){ x, y + 1 }, 
-						(vec2){ 0.0, 0.0 }, 
-						(vec2){ 16 / 128.0, 16 / 128.0 }
+						uv_min, uv_max
 				);
 
 			if(TEST( 1, 0))
 				draw_wall(
 						(vec2){ x + 1, y + 0 }, 
 						(vec2){ x + 1, y + 1 }, 
-						(vec2){ 0.0, 0.0 }, 
-						(vec2){ 16 / 128.0, 16 / 128.0 }
+						uv_min, uv_max
 				);
 
 			if(TEST(0,-1))
 				draw_wall(
 						(vec2){ x + 0, y }, 
 						(vec2){ x + 1, y }, 
-						(vec2){ 0.0, 0.0 }, 
-						(vec2){ 16 / 128.0, 16 / 128.0 }
+						uv_min, uv_max
 				);
 
 			if(TEST(0, 1))
 				draw_wall(
 						(vec2){ x + 0, y + 1 }, 
 						(vec2){ x + 1, y + 1 }, 
-						(vec2){ 0.0, 0.0 }, 
-						(vec2){ 16 / 128.0, 16 / 128.0 }
+						uv_min, uv_max
 				);
 
 			#undef TEST
@@ -156,7 +163,6 @@ draw_sprites()
 				(int)(t % 8) * 16.0 / 128.0 + 8.0 / 128.0,
 				(int)(t / 8) * 16.0 / 128.0 + 8.0 / 128.0,
 			};
-			#define INSET 1.0
 			vec2_sub(uv_min, tile, (vec2){ (8.0 - INSET) / 128.0, (8.0 - INSET) / 128.0 });
 			vec2_add(uv_max, tile, (vec2){ (8.0 - INSET) / 128.0, (8.0 - INSET) / 128.0 });
 
