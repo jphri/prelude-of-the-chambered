@@ -81,6 +81,20 @@ struct BlockInfo {
 			.fps = 1.0
 		}
 	},
+	[BLOCK_TYPE_LADDER_UPPER] = {
+		.active = BLOCK_CEIL | BLOCK_SPRITE,
+		.ceil = {
+			.color = 0x00000000,
+			.n_tiles = 1,
+			.tiles = (int[]){ 1 },
+		},
+		.sprite = {
+			.color = 0xffdddddd,
+			.n_tiles = 1,
+			.tiles = (int[]){ 12 },
+			.fps = 1.0
+		}
+	},
 	[BLOCK_TYPE_TORCH] = {
 		.active = BLOCK_SPRITE,
 		.sprite = {
