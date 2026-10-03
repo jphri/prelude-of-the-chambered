@@ -129,11 +129,12 @@ draw_sprites()
 			vec2 uv_min, uv_max;
 			int t = info->sprite.tiles[(uint32_t)(time * info->sprite.fps) % info->sprite.n_tiles];
 			vec2 tile = {
-				(int)(t % 8) * 16.0 / 128 + 8.0 / 128.0,
-				(int)(t / 8) * 16.0 / 128 + 8.0 / 128.0,
+				(int)(t % 8) * 16.0 / 128.0 + 8.0 / 128.0,
+				(int)(t / 8) * 16.0 / 128.0 + 8.0 / 128.0,
 			};
-			vec2_sub(uv_min, tile, (vec2){ 8.0 / 128.0 });
-			vec2_add(uv_max, tile, (vec2){ 8.0 / 128.0 });
+			#define INSET 1.0
+			vec2_sub(uv_min, tile, (vec2){ (8.0 - INSET) / 128.0, (8.0 - INSET) / 128.0 });
+			vec2_add(uv_max, tile, (vec2){ (8.0 - INSET) / 128.0, (8.0 - INSET) / 128.0 });
 			draw_sprite((vec2){ x + 0.5, y + 0.5 }, uv_min, uv_max, info->sprite.color);
 		}
 	}
