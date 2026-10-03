@@ -13,7 +13,7 @@ static void draw_walls(void);
 static void draw_sky(void);
 static void draw_entities(void);
 
-static void draw_wall(vec2 p1, vec2 p2, vec2 uv1, vec2 uv2);
+static void draw_wall(vec2 p1, vec2 p2, vec2 uv1, vec2 uv2, uint32_t color);
 static void draw_sprite(vec2 p, vec2 uv1, vec2 uv2, uint32_t color);
 
 static mat4 view;
@@ -110,6 +110,12 @@ draw_walls()
 			};
 			vec2_sub(uv_min, tile, (vec2){ (8.0 - INSET) / 128.0, (8.0 - INSET) / 128.0 });
 			vec2_add(uv_max, tile, (vec2){ (8.0 - INSET) / 128.0, (8.0 - INSET) / 128.0 });
+			uint32_t color;
+			
+			if(info->wall.color)
+				color = info->wall.color;
+			else
+				color = wall_color;
 
 			#define TEST(DIR_X, DIR_Y) \
 				(xx = x + DIR_X, yy = y + DIR_Y, \
@@ -120,28 +126,28 @@ draw_walls()
 				draw_wall(
 						(vec2){ x, y + 0 }, 
 						(vec2){ x, y + 1 }, 
-						uv_min, uv_max
+						uv_min, uv_max, color
 				);
 
 			if(TEST( 1, 0))
 				draw_wall(
 						(vec2){ x + 1, y + 0 }, 
 						(vec2){ x + 1, y + 1 }, 
-						uv_min, uv_max
+						uv_min, uv_max, color
 				);
 
 			if(TEST(0,-1))
 				draw_wall(
 						(vec2){ x + 0, y }, 
 						(vec2){ x + 1, y }, 
-						uv_min, uv_max
+						uv_min, uv_max, color
 				);
 
 			if(TEST(0, 1))
 				draw_wall(
 						(vec2){ x + 0, y + 1 }, 
 						(vec2){ x + 1, y + 1 }, 
-						uv_min, uv_max
+						uv_min, uv_max, color
 				);
 
 			#undef TEST
@@ -314,7 +320,7 @@ floorcast()
 }
 
 void
-draw_wall(vec2 pp1, vec2 pp2, vec2 uv1, vec2 uv2)
+draw_wall(vec2 pp1, vec2 pp2, vec2 uv1, vec2 uv2, uint32_t color)
 {
 	vec4 v1_bottom = { pp1[0], -1.0, pp1[1], 1.0 };
 	vec4 v2_bottom = { pp2[0], -1.0, pp2[1], 1.0 };
@@ -393,7 +399,7 @@ draw_wall(vec2 pp1, vec2 pp2, vec2 uv1, vec2 uv2)
 			float v = (float)(y - y_bottom) / (y_top - y_bottom);
 			v = uv1[1] + v * (uv2[1] - uv1[1]);
 
-			pixels[x + y * WIDTH] = sample_texture_color(&walls_texture, (vec2){ u, v }, wall_color);
+			pixels[x + y * WIDTH] = sample_texture_color(&walls_texture, (vec2){ u, v }, color);
 			z_buffer[x + y * WIDTH] = current_inv_z;
 		}
 	}
