@@ -112,6 +112,13 @@ struct BlockInfo {
 			.fps = 0.0
 		}
 	},
+	[BLOCK_TYPE_PIT] = {
+		.active = BLOCK_FLOOR,
+		.floor = {
+			.n_tiles = 1,
+			.tiles = (int[]){ 1 },
+		},
+	},
 };
 
 void
