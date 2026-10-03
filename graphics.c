@@ -166,7 +166,7 @@ ceilcast()
 		if(zz < 0)
 			zz *= -1.0;
 
-		if(zz > 10)
+		if(zz > 20)
 			continue;
 
 		vec4 p1 = { -zz, yy, zz, 1.0 };
@@ -227,7 +227,7 @@ floorcast()
 		if(zz < 0)
 			zz *= -1.0;
 
-		if(zz > 10)
+		if(zz > 20)
 			continue;
 
 		vec4 p1 = { -zz, yy, zz, 1.0 };
