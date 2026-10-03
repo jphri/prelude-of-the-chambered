@@ -13,7 +13,6 @@ float player_yaw;
 float walk_time;
 Map *current_map;
 
-
 static void player_update(float delta);
 static void entity_update(Entity *e, float delta);
 static void bat_update(Entity *e, float delta);
