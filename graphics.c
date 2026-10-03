@@ -199,7 +199,8 @@ ceilcast()
 				BlockInfo *info = &block_info[current_map->blocks[map_x + map_y * current_map->width].type];
 				if(info->active & BLOCK_CEIL) {
 					t = info->ceil.tiles[(uint32_t)(time * info->ceil.fps) % info->ceil.n_tiles];
-					color = info->ceil.color;
+					if(info->floor.color)
+						color = info->floor.color;
 				}
 			}
 
@@ -259,7 +260,8 @@ floorcast()
 				BlockInfo *info = &block_info[current_map->blocks[map_x + map_y * current_map->width].type];
 				if(info->active & BLOCK_FLOOR) {
 					t = info->floor.tiles[(uint32_t)(time * info->floor.fps) % info->floor.n_tiles];
-					color = info->floor.color;
+					if(info->floor.color)
+						color = info->floor.color;
 				}
 			}
 
