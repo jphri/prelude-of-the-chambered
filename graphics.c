@@ -60,6 +60,14 @@ struct BlockInfo {
 			.tiles = (int[]){ 0 },
 		}
 	},
+	[BLOCK_TYPE_BARS_OPEN] = {
+		.active = BLOCK_SPRITE,
+		.sprite = {
+			.color = 0xFFDDDDDD,
+			.n_tiles = 1, 
+			.tiles = (int[]){ 1 },
+		}
+	},
 	[BLOCK_TYPE_WALL] = {
 		.active = BLOCK_WALL,
 		.wall = {

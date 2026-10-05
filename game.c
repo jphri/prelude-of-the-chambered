@@ -246,6 +246,9 @@ interact(Block *block)
 	case BLOCK_TYPE_VANISH:
 		block->type = BLOCK_TYPE_EMPTY;
 		break;
+	case BLOCK_TYPE_BARS:
+		block->type = BLOCK_TYPE_BARS_OPEN;
+		break;
 	default:
 		break;
 	}
