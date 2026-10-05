@@ -26,6 +26,7 @@ typedef struct {
 		BLOCK_TYPE_FINAL_UNLOCK,
 		BLOCK_TYPE_WIN,
 		BLOCK_TYPE_SPAWN,
+		BLOCK_TYPE_SPAWN_BAT,
 		LAST_BLOCK_TYPE,
 	} type;
 	vec2 offset;

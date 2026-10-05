@@ -1,3 +1,4 @@
+#include <assert.h>
 #include <math.h>
 #include <stdint.h>
 
@@ -5,8 +6,9 @@
 #include "inc.h"
 
 extern Map start_level_layout;
-
 Map start_map;
+
+static void create_entity(Map *m, int type, vec2 position);
 
 void
 start_map_init(void)
@@ -46,8 +48,29 @@ start_map_init(void)
 		case BLOCK_TYPE_SPAWN:
 			start_map.spawn[0] = x + 0.5;
 			start_map.spawn[1] = y + 0.5;
+			break;
+		case BLOCK_TYPE_SPAWN_BAT:
+			create_entity(&start_map, ENTITY_BAT, (vec2){ x + 0.5, y + 0.5 });
+			break;
 		default:
 			break;
 		}
 	}
+}
+
+void
+create_entity(Map *m, int type, vec2 position)
+{
+	Entity *e;
+	for(e = m->entities; e < m->entities + 2048; e++) {
+		if(!e->active)
+			break;
+	}
+	assert(e < m->entities + 2048);
+	printf("Created!\n");
+
+	memset(e, 0, sizeof(*e));
+	e->active = 1;
+	vec2_dup(e->position, position);
+	e->type = type;
 }
