@@ -119,6 +119,14 @@ struct BlockInfo {
 			.tiles = (int[]){ 1 },
 		},
 	},
+	[BLOCK_TYPE_LOOT] = {
+		.active = BLOCK_SPRITE,
+		.sprite = {
+			.n_tiles = 1,
+			.tiles = (int[]){ 16 },
+			.color = 0xff00ffff,
+		},
+	}
 };
 
 void
