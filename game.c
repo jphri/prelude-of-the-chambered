@@ -183,37 +183,60 @@ entity_physics(float delta)
 void
 entity_physics_proc(Entity *e, float delta)
 {
+	int steps, i;
+
 	if(!e->active)
 		return;
 
-	for(int i = 0; i < 8; i++) {
-		vec2_add_scaled(e->position, e->position, e->speed, delta / 8);
+	for(i = 0; i < 8; i++) {
+		e->position[0] += e->speed[0] * delta / 8;
 		if(!is_free(e->position)) {
-			vec2_sub_scaled(e->position, e->position, e->speed, delta / 8);
-			goto blocked;
+			e->position[0] -= e->speed[0] * delta / 8;
+			goto blocked_x;
 		}
 	}
+blocked_x:
+	steps = i;
 
-blocked:
-	return;
+	for(i = 0; i < 8; i++) {
+		e->position[1] += e->speed[1] * delta / 8;
+		if(!is_free(e->position)) {
+			e->position[1] -= e->speed[1] * delta / 8;
+			goto blocked_z;
+		}
+	}
+blocked_z:
+	if(i < steps)
+		steps = i;
+
+	//TODO: collision event queue
 }
 
 int 
 is_free(vec2 p)
 {
-	const float r = 0.2;
+	int collision = 0;
+	const float r = 0.4;
+
+	float fx0 = (p[0] - r);
+	float fx1 = (p[0] + r);
+	float fy0 = (p[1] - r);
+	float fy1 = (p[1] + r);
+
+	int x0 = (int)floorf(fx0);
+	int x1 = (int)floorf(fx1);
+	int y0 = (int)floorf(fy0);
+	int y1 = (int)floorf(fy1);
+
+	if(block_info[current_map->blocks[x0 + y0 * current_map->width].type].blocked) collision = 1;
+	if(block_info[current_map->blocks[x1 + y0 * current_map->width].type].blocked) collision = 1;
+	if(block_info[current_map->blocks[x0 + y1 * current_map->width].type].blocked) collision = 1;
+	if(block_info[current_map->blocks[x1 + y1 * current_map->width].type].blocked) collision = 1;
+
+	if(!collision)
+		return 1;
 	
-	int x0 = (int)floorf(p[0] - r);
-	int x1 = (int)floorf(p[0] + r);
-	int y0 = (int)floorf(p[1] - r);
-	int y1 = (int)floorf(p[1] + r);
-
-	if(block_info[current_map->blocks[x0 + y0 * current_map->width].type].blocked) return 0;
-	if(block_info[current_map->blocks[x1 + y0 * current_map->width].type].blocked) return 0;
-	if(block_info[current_map->blocks[x0 + y1 * current_map->width].type].blocked) return 0;
-	if(block_info[current_map->blocks[x1 + y1 * current_map->width].type].blocked) return 0;
-
-	return 1;
+	return 0;
 }
 
 void
