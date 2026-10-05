@@ -49,6 +49,7 @@ def ler_pixels_em_hex(caminho_imagem):
                 if col == 0x1A2108: block = "BLOCK_TYPE_BLOCK"
                 if col == 0x00C2A7: block = "BLOCK_TYPE_FINAL_UNLOCK"
                 if col == 0x000056: block = "BLOCK_TYPE_WIN"
+                if col == 0xFFFF00: block = "BLOCK_TYPE_SPAWN"
 
                 process_block(block, x, y, width)
                 

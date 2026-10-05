@@ -25,6 +25,7 @@ typedef struct {
 		BLOCK_TYPE_BLOCK,
 		BLOCK_TYPE_FINAL_UNLOCK,
 		BLOCK_TYPE_WIN,
+		BLOCK_TYPE_SPAWN,
 		LAST_BLOCK_TYPE,
 	} type;
 	vec2 offset;
@@ -43,6 +44,7 @@ typedef struct {
 
 typedef struct {
 	int width, height;
+	vec2 spawn;
 	Entity entities[2048];
 	Block blocks[64 * 64];
 } Map;

@@ -28,6 +28,9 @@ game_init()
 {
 	start_map_init();
 	current_map = &start_map;
+
+	player_pos[0] = start_map.spawn[0];
+	player_pos[2] = start_map.spawn[1];
 }
 
 void

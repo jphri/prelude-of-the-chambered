@@ -43,6 +43,9 @@ start_map_init(void)
 			}
 			
 			break;
+		case BLOCK_TYPE_SPAWN:
+			start_map.spawn[0] = x + 0.5;
+			start_map.spawn[1] = y + 0.5;
 		default:
 			break;
 		}
