@@ -35,12 +35,14 @@ typedef struct {
 typedef struct {
 	enum {
 		ENTITY_BAT,
+		ENTITY_PLAYER,
 	} type;
 
 	int active;
 	float time;
 	float move_time;
-	vec2 position, speed;
+	vec2 position, speed, direction;
+	float yaw;
 } Entity;
 
 typedef struct {
@@ -69,11 +71,7 @@ extern uint32_t *pixels;
 extern float    *z_buffer;
 extern int move_forward, move_backward, turn_left, turn_right, move_left, move_right, move_inter;
 
-extern vec3 player_pos;
-extern vec3 player_direction;
-extern float player_yaw;
-extern float walk_time;
-
+extern Entity player;
 extern Map *current_map;
 
 extern float time;

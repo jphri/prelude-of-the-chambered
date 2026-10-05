@@ -506,17 +506,19 @@ update_view(void)
 	mat4_ident(view);
 	mat4_ident(floorcast_view);
 
-	vec3 left = { -player_direction[2], 0.0, player_direction[0] };
-	vec3_dup(actual_camera, player_pos);
-	actual_camera[0] += (sinf(walk_time * 1.5f * 2 * M_PI) * 0.025f) * left[0];
-	actual_camera[1]  = fabsf(cosf(walk_time * 1.5f * 2 * M_PI) * 0.05f);
-	actual_camera[2] += (sinf(walk_time * 1.5f * 2 * M_PI) * 0.025f) * left[2];
+	vec3 left = { -player.direction[1], 0.0, player.direction[0] };
+	actual_camera[0] = player.position[0];
+	actual_camera[1] = 0.0;
+	actual_camera[2] = player.position[1];
+	actual_camera[0] += (sinf(player.move_time * 1.5f * 2 * M_PI) * 0.025f) * left[0];
+	actual_camera[1]  = fabsf(cosf(player.move_time * 1.5f * 2 * M_PI) * 0.05f);
+	actual_camera[2] += (sinf(player.move_time * 1.5f * 2 * M_PI) * 0.025f) * left[2];
 
-	camera_yaw = player_yaw;
+	camera_yaw = player.yaw;
 	camera_height = actual_camera[1];
 
-	const float view_sinv = sinf(-player_yaw);
-	const float view_cosv = cosf(-player_yaw);
+	const float view_sinv = sinf(-player.yaw);
+	const float view_cosv = cosf(-player.yaw);
 	const float floorcast_sinv = -view_sinv;
 	const float floorcast_cosv =  view_cosv;
 
@@ -574,6 +576,8 @@ draw_entities(void)
 			id = 32 + (int)(e->time * 10.0) % 2;
 			MAKE_UV(id);
 			draw_sprite(e->position, uv1, uv2, 0xff003d75);
+			break;
+		default:
 			break;
 		}
 	}

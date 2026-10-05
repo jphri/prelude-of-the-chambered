@@ -7,19 +7,17 @@
 #include "inc.h"
 
 float time;
-vec3 player_pos;
-vec3 player_direction;
-float player_yaw;
-float walk_time;
 Map *current_map;
+Entity player;
 
 static void interact(Block *b);
 
-static void player_update(float delta);
 static void entity_update(Entity *e, float delta);
+static void player_update(Entity *e, float delta);
 static void bat_update(Entity *e, float delta);
 
 static void entity_physics(float delta);
+static void entity_physics_proc(Entity *e, float delta);
 static int is_free(vec2 p);
 
 static struct {
@@ -37,7 +35,8 @@ static struct {
 };
 
 void (*update_tab[])(Entity *e, float delta) = {
-	[ENTITY_BAT] = bat_update
+	[ENTITY_BAT] = bat_update,
+	[ENTITY_PLAYER] = player_update,
 };
 
 int move_forward, move_backward, turn_left, turn_right, move_left, move_right, move_inter;
@@ -48,17 +47,20 @@ game_init()
 	start_map_init();
 	current_map = &start_map;
 
-	player_pos[0] = start_map.spawn[0];
-	player_pos[2] = start_map.spawn[1]; 
-
-	player_yaw = M_PI;
+	player.type        = ENTITY_PLAYER;
+	player.active      = 1;
+	player.position[0] = start_map.spawn[0];
+	player.position[1] = start_map.spawn[1]; 
+	player.yaw = M_PI;
 }
 
 void
 game_update(float delta)
 {
+	time += delta;
 	entity_physics(delta);
-	player_update(delta);
+
+	entity_update(&player, delta);
 	if(current_map)
 		for(int i = 0; i < 2048; i++) {
 			Entity *e = current_map->entities + i;
@@ -69,36 +71,33 @@ game_update(float delta)
 }
 
 void
-player_update(float delta)
+player_update(Entity *e, float delta)
 {
 	int walk = 0;
 	float yaw_cosv, yaw_sinv;
-	time += delta;
 
 	if(turn_left) {
-		player_yaw += delta * 2.0;
+		e->yaw += delta * 2.0;
 	}
 
 	if(turn_right) {
-		player_yaw -= delta * 2.0;
+		e->yaw -= delta * 2.0;
 	}
 
-	yaw_cosv = cosf(player_yaw);
-	yaw_sinv = sinf(player_yaw);
+	yaw_cosv = cosf(e->yaw);
+	yaw_sinv = sinf(e->yaw);
 
-	player_direction[0] = 0.0 * yaw_cosv - 1.0 * yaw_sinv;
-	player_direction[1] = 0.0;
-	player_direction[2] = 0.0 * yaw_sinv + 1.0 * yaw_cosv;
-
-	vec3 left = { -player_direction[2], 0.0, player_direction[0] };
+	e->direction[0] = 0.0 * yaw_cosv - 1.0 * yaw_sinv;
+	e->direction[1] = 0.0 * yaw_sinv + 1.0 * yaw_cosv;
+	vec2 left = { -e->direction[1], e->direction[0] };
 
 	if(move_inter) {
-		vec3 p;
-		vec3_add_scaled(p, player_pos, player_direction, 1);
-		vec3_floor(p, p);
+		vec2 p;
+		vec2_add_scaled(p, e->position, e->direction, 1);
+		vec2_floor(p, p);
 
 		int px = p[0];
-		int py = p[2];
+		int py = p[1];
 
 		Block *b = &current_map->blocks[px + py * current_map->width];
 		interact(b);
@@ -106,16 +105,17 @@ player_update(float delta)
 		move_inter = 0;
 	}
 
-	if(move_forward) vec3_add_scaled(player_pos, player_pos, player_direction, delta * 2.0);
-	if(move_backward) vec3_sub_scaled(player_pos, player_pos, player_direction, delta * 2.0);	
-	if(move_left) vec3_add_scaled(player_pos, player_pos, left, delta * 2.0);
-	if(move_right) vec3_sub_scaled(player_pos, player_pos, left, delta * 2.0);
+	vec2_dup(e->speed, (vec2){ 0.0, 0.0 });
+	if(move_forward) vec2_add_scaled(e->speed, e->speed, e->direction, 2.0);
+	if(move_backward) vec2_sub_scaled(e->speed, e->speed, e->direction, 2.0);	
+	if(move_left) vec2_add_scaled(e->speed, e->speed, left, 2.0);
+	if(move_right) vec2_sub_scaled(e->speed, e->speed, left, 2.0);
 
 	walk = move_forward || move_backward || move_left || move_right;
 	if(walk) {
-		walk_time += delta;
+		e->move_time += delta;
 	} else {
-		walk_time = 0;
+		e->move_time = 0;
 	}
 }
 
@@ -124,6 +124,7 @@ entity_update(Entity *e, float delta)
 {
 	if(!e->active)
 		return;
+
 	e->time += delta;
 
 	if(update_tab[e->type])
@@ -172,27 +173,35 @@ void
 entity_physics(float delta)
 {
 	Entity *e;
+
+	entity_physics_proc(&player, delta);
 	for(e = current_map->entities; e < current_map->entities + 2048; e++) {
-		if(!e->active)
-			continue;
-
-		for(int i = 0; i < 8; i++) {
-			vec2_add_scaled(e->position, e->position, e->speed, delta / 8);
-			if(!is_free(e->position)) {
-				vec2_sub_scaled(e->position, e->position, e->speed, delta / 8);
-				goto blocked;
-			}
-		}
-
-	blocked:
-		continue;
+		entity_physics_proc(e, delta);
 	}
+}
+
+void
+entity_physics_proc(Entity *e, float delta)
+{
+	if(!e->active)
+		return;
+
+	for(int i = 0; i < 8; i++) {
+		vec2_add_scaled(e->position, e->position, e->speed, delta / 8);
+		if(!is_free(e->position)) {
+			vec2_sub_scaled(e->position, e->position, e->speed, delta / 8);
+			goto blocked;
+		}
+	}
+
+blocked:
+	return;
 }
 
 int 
 is_free(vec2 p)
 {
-	const float r = 0.4;
+	const float r = 0.2;
 	
 	int x0 = (int)floorf(p[0] - r);
 	int x1 = (int)floorf(p[0] + r);
