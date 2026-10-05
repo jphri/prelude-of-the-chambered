@@ -123,6 +123,7 @@ process_events()
 				if(event.key.scancode == SDL_SCANCODE_D) turn_right    = event.type == SDL_EVENT_KEY_DOWN;
 				if(event.key.scancode == SDL_SCANCODE_Q) move_left     = event.type == SDL_EVENT_KEY_DOWN;
 				if(event.key.scancode == SDL_SCANCODE_E) move_right    = event.type == SDL_EVENT_KEY_DOWN;
+				if(event.key.scancode == SDL_SCANCODE_I) move_inter    = event.type == SDL_EVENT_KEY_DOWN;
 				break;
 				
 		}

@@ -13,6 +13,8 @@ float player_yaw;
 float walk_time;
 Map *current_map;
 
+static void interact(Block *b);
+
 static void player_update(float delta);
 static void entity_update(Entity *e, float delta);
 static void bat_update(Entity *e, float delta);
@@ -29,13 +31,16 @@ static struct {
 	[BLOCK_TYPE_BARS] = {
 		.blocked = 1,
 	},
+	[BLOCK_TYPE_LOOT] = {
+		.blocked = 1,
+	},
 };
 
 void (*update_tab[])(Entity *e, float delta) = {
 	[ENTITY_BAT] = bat_update
 };
 
-int move_forward, move_backward, turn_left, turn_right, move_left, move_right;
+int move_forward, move_backward, turn_left, turn_right, move_left, move_right, move_inter;
 
 void
 game_init()
@@ -53,7 +58,6 @@ void
 game_update(float delta)
 {
 	entity_physics(delta);
-
 	player_update(delta);
 	if(current_map)
 		for(int i = 0; i < 2048; i++) {
@@ -87,6 +91,20 @@ player_update(float delta)
 	player_direction[2] = 0.0 * yaw_sinv + 1.0 * yaw_cosv;
 
 	vec3 left = { -player_direction[2], 0.0, player_direction[0] };
+
+	if(move_inter) {
+		vec3 p;
+		vec3_add_scaled(p, player_pos, player_direction, 1);
+		vec3_floor(p, p);
+
+		int px = p[0];
+		int py = p[2];
+
+		Block *b = &current_map->blocks[px + py * current_map->width];
+		interact(b);
+
+		move_inter = 0;
+	}
 
 	if(move_forward) vec3_add_scaled(player_pos, player_pos, player_direction, delta * 2.0);
 	if(move_backward) vec3_sub_scaled(player_pos, player_pos, player_direction, delta * 2.0);	
@@ -189,3 +207,14 @@ is_free(vec2 p)
 	return 1;
 }
 
+void
+interact(Block *block)
+{
+	switch(block->type) {
+	case BLOCK_TYPE_VANISH:
+		block->type = BLOCK_TYPE_EMPTY;
+		break;
+	default:
+		break;
+	}
+}
