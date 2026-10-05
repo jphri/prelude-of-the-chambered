@@ -17,6 +17,20 @@ static void player_update(float delta);
 static void entity_update(Entity *e, float delta);
 static void bat_update(Entity *e, float delta);
 
+static void entity_physics(float delta);
+static int is_free(vec2 p);
+
+static struct {
+	int blocked;
+} block_info[LAST_BLOCK_TYPE] = {
+	[BLOCK_TYPE_WALL] = {
+		.blocked = 1,
+	},
+	[BLOCK_TYPE_BARS] = {
+		.blocked = 1,
+	},
+};
+
 void (*update_tab[])(Entity *e, float delta) = {
 	[ENTITY_BAT] = bat_update
 };
@@ -30,12 +44,16 @@ game_init()
 	current_map = &start_map;
 
 	player_pos[0] = start_map.spawn[0];
-	player_pos[2] = start_map.spawn[1];
+	player_pos[2] = start_map.spawn[1]; 
+
+	player_yaw = M_PI;
 }
 
 void
 game_update(float delta)
 {
+	entity_physics(delta);
+
 	player_update(delta);
 	if(current_map)
 		for(int i = 0; i < 2048; i++) {
@@ -99,20 +117,14 @@ bat_update(Entity *e, float delta)
 {
 	e->move_time += delta;
 	if(e->move_time > 1.0) {
-		vec2 d;
-		vec2_sub(d, player_pos, e->position);
-		vec2_normalize(d, d);
 
 		e->move_time = 0;
 		e->speed[0] = rand() - RAND_MAX / 2;
 		e->speed[1] = rand() - RAND_MAX / 2;
 
-		vec2_add_scaled(e->speed, e->speed, d, RAND_MAX * 0.5);
 		vec2_normalize(e->speed, e->speed);
 		vec2_mul(e->speed, e->speed, (vec2){ 0.5, 0.5 });
 	}
-
-	vec2_add_scaled(e->position, e->position, e->speed, delta);
 }
 
 Entity *
@@ -137,3 +149,43 @@ remove_entity(Map *m, Entity *e)
 	(void)m;
 	e->active = 0;
 }
+
+void
+entity_physics(float delta)
+{
+	Entity *e;
+	for(e = current_map->entities; e < current_map->entities + 2048; e++) {
+		if(!e->active)
+			continue;
+
+		for(int i = 0; i < 8; i++) {
+			vec2_add_scaled(e->position, e->position, e->speed, delta / 8);
+			if(!is_free(e->position)) {
+				vec2_sub_scaled(e->position, e->position, e->speed, delta / 8);
+				goto blocked;
+			}
+		}
+
+	blocked:
+		continue;
+	}
+}
+
+int 
+is_free(vec2 p)
+{
+	const float r = 0.4;
+	
+	int x0 = (int)floorf(p[0] - r);
+	int x1 = (int)floorf(p[0] + r);
+	int y0 = (int)floorf(p[1] - r);
+	int y1 = (int)floorf(p[1] + r);
+
+	if(block_info[current_map->blocks[x0 + y0 * current_map->width].type].blocked) return 0;
+	if(block_info[current_map->blocks[x1 + y0 * current_map->width].type].blocked) return 0;
+	if(block_info[current_map->blocks[x0 + y1 * current_map->width].type].blocked) return 0;
+	if(block_info[current_map->blocks[x1 + y1 * current_map->width].type].blocked) return 0;
+
+	return 1;
+}
+
