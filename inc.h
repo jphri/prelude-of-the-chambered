@@ -62,6 +62,9 @@ uint32_t sample_texture_color(Texture *texture, vec2 uv, uint32_t color);
 
 void start_map_init(void);
 
+Entity *create_entity(Map *, int type);
+void    remove_entity(Map *, Entity *e);
+
 extern uint32_t *pixels;
 extern float    *z_buffer;
 extern int move_forward, move_backward, turn_left, turn_right, move_left, move_right;

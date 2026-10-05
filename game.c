@@ -114,3 +114,26 @@ bat_update(Entity *e, float delta)
 
 	vec2_add_scaled(e->position, e->position, e->speed, delta);
 }
+
+Entity *
+create_entity(Map *m, int type)
+{
+	Entity *e;
+	for(e = m->entities; e < m->entities + 2048; e++) {
+		if(!e->active)
+			break;
+	}
+	if(e == m->entities + 2048)
+		return NULL;
+	memset(e, 0, sizeof(*e));
+	e->type = type;
+	e->active = 1;
+	return e;
+}
+
+void
+remove_entity(Map *m, Entity *e)
+{
+	(void)m;
+	e->active = 0;
+}
