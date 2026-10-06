@@ -131,7 +131,7 @@ struct BlockInfo {
 		.active = BLOCK_SPRITE,
 		.sprite = {
 			.n_tiles = 1,
-			.tiles = (int[]){ 16 },
+			.tiles = (int[]){ 18 },
 			.color = 0xff00ffff,
 		},
 	}
@@ -296,6 +296,7 @@ ceilcast()
 			vec2_add(uv, uv, (vec2){ tile_x, tile_y });
 
 			pixels[x + y * WIDTH] = 0xFF000000 | sample_texture_color(&floors_texture, uv, color);
+			z_buffer[x + y * WIDTH] = 1.0 / zz;
 
 			wx += x_delta;
 			wz += z_delta;
@@ -357,6 +358,7 @@ floorcast()
 			vec2_add(uv, uv, (vec2){ tile_x, tile_y });
 
 			pixels[x + y * WIDTH] = 0xFF000000 | sample_texture_color(&floors_texture, uv, color);
+			z_buffer[x + y * WIDTH] = 1.0 / zz;
 
 			wx += x_delta;
 			wz += z_delta;
@@ -592,14 +594,65 @@ draw_entities(void)
 }
 
 void
+post_process()
+{
+	static const uint32_t kernel[4][4] = {
+		{ 0,  8,  2, 10},
+		{12,  4, 14,  6},
+		{ 3, 11,  1,  9},
+		{15,  7, 13,  5}
+	};
+
+	for(int y = 0; y < HEIGHT; y++)
+		for(int x = 0; x < WIDTH; x++) {
+			uint32_t pixel = pixels[x + y * WIDTH];
+			uint32_t r = (pixel >> 16) & 0xFF;
+			uint32_t g = (pixel >>  8) & 0xFF;
+			uint32_t b = (pixel >>  0) & 0xFF;
+
+			uint32_t br = z_buffer[x + y * WIDTH] * 0xFF;
+			if(br > 0xFF) 
+				br = 0xFF;
+
+			r = (uint32_t)(r * br) >> 8;
+			g = (uint32_t)(g * br) >> 8;
+			b = (uint32_t)(b * br) >> 8;
+
+			uint32_t threshold = kernel[y % 4][x % 4];
+			r = r + (threshold - 8) * 1;
+			g = g + (threshold - 8) * 1;
+			b = b + (threshold - 8) * 1;
+			
+			if(r > 0xFFFF) r = 0;
+			if(g > 0xFFFF) g = 0;
+			if(b > 0xFFFF) b = 0;
+
+			if(r > 0xFF) r = 0xFF;
+			if(g > 0xFF) g = 0xFF;
+			if(b > 0xFF) b = 0xFF;
+
+			r = (r >> 4) << 4;
+			g = (g >> 4) << 4;
+			b = (b >> 4) << 4;
+
+			pixels[x + y * WIDTH] =
+				0xFF000000
+				| r << 16
+				| g <<  8
+				| b <<  0;
+		}
+}
+
+void
 game_render()
 {
 	update_view();
-
 	draw_sky();
 	ceilcast();
 	floorcast();
 	draw_walls();
 	draw_sprites();
 	draw_entities();
+
+	post_process();
 }
