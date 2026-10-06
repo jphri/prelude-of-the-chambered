@@ -30,8 +30,9 @@ static struct {
 		.blocked = 1,
 	},
 	[BLOCK_TYPE_LOOT] = {
-		.blocked = 1,
+		.blocked = 0,
 	},
+	[BLOCK_TYPE_VANISH] = { .blocked = 1 },
 };
 
 void (*update_tab[])(Entity *e, float delta) = {
@@ -77,11 +78,11 @@ player_update(Entity *e, float delta)
 	float yaw_cosv, yaw_sinv;
 
 	if(turn_left) {
-		e->yaw += delta * 2.0;
+		e->yaw += delta * 3;
 	}
 
 	if(turn_right) {
-		e->yaw -= delta * 2.0;
+		e->yaw -= delta * 3;
 	}
 
 	yaw_cosv = cosf(e->yaw);
