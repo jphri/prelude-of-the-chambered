@@ -2,7 +2,13 @@
 #define HEIGHT 150
 #define SCALE 4
 
-typedef struct {
+typedef struct Map Map;
+typedef struct Block Block;
+typedef struct Entity Entity;
+
+typedef struct Texture Texture;
+
+struct Block {
 	enum {
 		BLOCK_TYPE_EMPTY,
 		BLOCK_TYPE_WALL,
@@ -31,9 +37,9 @@ typedef struct {
 		LAST_BLOCK_TYPE,
 	} type;
 	vec2 offset;
-} Block;
+};
 
-typedef struct {
+struct Entity {
 	enum {
 		ENTITY_BAT,
 		ENTITY_PLAYER,
@@ -44,20 +50,20 @@ typedef struct {
 	float move_time;
 	vec2 position, speed, direction;
 	float yaw;
-} Entity;
+};
 
-typedef struct {
+struct Map {
 	int width, height;
 	vec2 spawn;
 	Entity entities[2048];
 	Block blocks[64 * 64];
-} Map;
+};
 
-typedef struct {
+struct Texture {
 	int       width;
 	int       height;
 	uint32_t *data;
-} Texture;
+};
 
 void textures_init(void);
 uint32_t sample_texture(Texture *texture, vec2 uv);
