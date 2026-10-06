@@ -64,6 +64,7 @@ uint32_t sample_texture(Texture *texture, vec2 uv);
 uint32_t sample_texture_color(Texture *texture, vec2 uv, uint32_t color);
 
 void start_map_init(void);
+void dungeon_map_init(void);
 
 Entity *create_entity(Map *, int type);
 void    remove_entity(Map *, Entity *e);
