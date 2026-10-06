@@ -63,6 +63,8 @@ void textures_init(void);
 uint32_t sample_texture(Texture *texture, vec2 uv);
 uint32_t sample_texture_color(Texture *texture, vec2 uv, uint32_t color);
 
+void decorate_map(Map *);
+
 void start_map_init(void);
 void dungeon_map_init(void);
 

@@ -5,6 +5,7 @@ OBJ=main.o\
 	game.o\
 	texture.o\
 	graphics.o\
+	level.o\
 	start_level.o\
 	dungeon_level.o\
 	start_level_layout.o\
