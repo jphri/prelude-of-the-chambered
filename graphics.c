@@ -27,6 +27,10 @@ static uint32_t floor_color = 0xFFE2CEB3;
 static uint32_t ceil_color = 0xFF9BA09C;
 static uint32_t wall_color = 0xFF9BA09C;
 
+static int wall_texture  = 0;
+static int ceil_texture  = 0;
+static int floor_texture = 0;
+
 typedef struct BlockInfo BlockInfo;
 
 enum {
@@ -151,6 +155,8 @@ draw_walls()
 
 			vec2 uv_min, uv_max;
 			int t = info->wall.tiles[(uint32_t)(time * info->wall.fps) % info->wall.n_tiles];
+			if(t == -1) 
+				t = wall_texture;
 			vec2 tile = {
 				(int)(t % 8) * 16.0 / 128.0 + 8.0 / 128.0,
 				(int)(t / 8) * 16.0 / 128.0 + 8.0 / 128.0,
@@ -281,17 +287,22 @@ ceilcast()
 
 			int map_x = tile_index[0];
 			int map_y = tile_index[1];
-			int t = 0;
+			int t = ceil_texture;
 			uint32_t color = ceil_color;
 
 			if(map_x >= 0 && map_x < current_map->width && map_y >= 0 && map_y < current_map->height) {
 				BlockInfo *info = &block_info[current_map->blocks[map_x + map_y * current_map->width].type];
 				if(info->active & BLOCK_CEIL) {
 					t = info->ceil.tiles[(uint32_t)(time * info->ceil.fps) % info->ceil.n_tiles];
+					if(t == -1)
+						t = ceil_texture;
 					if(info->floor.color)
 						color = info->floor.color;
 				}
 			}
+
+			if(t == -1)
+				continue;
 
 			float tile_x = (int)(t % 8) * 16.0 / 128;
 			float tile_y = (int)(t / 8) * 16.0 / 128;
@@ -343,17 +354,22 @@ floorcast()
 
 			int map_x = tile_index[0];
 			int map_y = tile_index[1];
-			int t = 0;
+			int t = floor_texture;
 			uint32_t color = floor_color;
 
 			if(map_x >= 0 && map_x < current_map->width && map_y >= 0 && map_y < current_map->height) {
 				BlockInfo *info = &block_info[current_map->blocks[map_x + map_y * current_map->width].type];
 				if(info->active & BLOCK_FLOOR) {
 					t = info->floor.tiles[(uint32_t)(time * info->floor.fps) % info->floor.n_tiles];
+					if(t == -1)
+						t = floor_texture;
 					if(info->floor.color)
 						color = info->floor.color;
 				}
 			}
+
+			if(t == -1)
+				continue;
 
 			float tile_x = (int)(t % 8) * 16.0 / 128;
 			float tile_y = (int)(t / 8) * 16.0 / 128;
@@ -649,16 +665,23 @@ post_process()
 void
 update_world_info(void)
 {
-	if(current_map == &overworld_map) {
-		floor_color = 0xFF00FF00;
-		ceil_color = 0x00000000;
-		wall_color = 0xFFA0A0A0;
-		return;
-	}
+	wall_texture  = 0;
+	ceil_texture  = 0;
+	floor_texture = 0;
 
 	floor_color = 0xFFE2CEB3;
 	ceil_color = 0xFF9BA09C;
 	wall_color = 0xFF9BA09C;
+
+	if(current_map == &overworld_map) {
+		floor_color = 0xFF00FF00;
+		ceil_color = 0x00000000;
+		wall_color = 0xFFA0A0A0;
+
+		ceil_texture  = -1;
+		floor_texture = 8 * 3;
+		return;
+	}
 }
 
 void
