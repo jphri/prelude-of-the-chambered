@@ -51,6 +51,7 @@ def ler_pixels_em_hex(caminho_imagem):
                 if col == 0x000056: block = "BLOCK_TYPE_WIN"
                 if col == 0xFFFF00: block = "BLOCK_TYPE_SPAWN"
                 if col == 0xFF0000: block = "BLOCK_TYPE_SPAWN_BAT"
+                if col == 0x653A00: block = "BLOCK_TYPE_WOODEN_PLANK"
 
                 process_block(block, x, y, width)
                 

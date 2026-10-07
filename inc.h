@@ -34,6 +34,7 @@ struct Block {
 		BLOCK_TYPE_WIN,
 		BLOCK_TYPE_SPAWN,
 		BLOCK_TYPE_SPAWN_BAT,
+		BLOCK_TYPE_WOODEN_PLANK,
 		LAST_BLOCK_TYPE,
 	} type;
 	vec2 offset;

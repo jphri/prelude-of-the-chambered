@@ -140,7 +140,15 @@ struct BlockInfo {
 			.tiles = (int[]){ 18 },
 			.color = 0xff00ffff,
 		},
-	}
+	},
+	[BLOCK_TYPE_WOODEN_PLANK] = {
+		.active = BLOCK_FLOOR,
+		.floor = {
+			.n_tiles = 1,
+			.tiles = (int[]){ 25 },
+			.color = 0xFF0066B5,
+		},
+	},
 };
 
 void
