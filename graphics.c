@@ -237,7 +237,8 @@ draw_sky()
 	for(int y = 0; y < HEIGHT / 2; y++) {
 		float u = (-camera_yaw / (M_PI * 2.0));
 		for(int x = 0; x < WIDTH; x++) {
-			pixels[x + y * WIDTH] = sample_texture(&sky_texture, (vec2){ u, v });
+			if(z_buffer[x + y * WIDTH] == 0.0)
+				pixels[x + y * WIDTH] = sample_texture(&sky_texture, (vec2){ u, v });
 			u += u_delta;
 		}
 		v += v_delta;
@@ -664,9 +665,8 @@ void
 game_render()
 {
 	update_world_info();
-
 	update_view();
-	draw_sky();
+
 	ceilcast();
 	floorcast();
 	draw_walls();
@@ -674,4 +674,5 @@ game_render()
 	draw_entities();
 
 	post_process();
+	draw_sky();
 }
