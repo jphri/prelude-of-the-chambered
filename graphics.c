@@ -6,6 +6,8 @@
 
 #define INSET 1.0
 
+static void update_world_info(void);
+
 static void ceilcast(void);
 static void floorcast(void);
 static void draw_sprites(void);
@@ -644,8 +646,25 @@ post_process()
 }
 
 void
+update_world_info(void)
+{
+	if(current_map == &overworld_map) {
+		floor_color = 0xFF00FF00;
+		ceil_color = 0x00000000;
+		wall_color = 0xFFA0A0A0;
+		return;
+	}
+
+	floor_color = 0xFFE2CEB3;
+	ceil_color = 0xFF9BA09C;
+	wall_color = 0xFF9BA09C;
+}
+
+void
 game_render()
 {
+	update_world_info();
+
 	update_view();
 	draw_sky();
 	ceilcast();
