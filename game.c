@@ -47,6 +47,7 @@ game_init()
 {
 	start_map_init();
 	dungeon_map_init();
+	overworld_map_init();
 
 	current_map = &start_map;
 

@@ -80,6 +80,7 @@ void decorate_map(Map *);
 
 void start_map_init(void);
 void dungeon_map_init(void);
+void overworld_map_init(void);
 
 Entity *create_entity(Map *, int type);
 void    remove_entity(Map *, Entity *e);
@@ -100,3 +101,4 @@ extern Texture sky_texture;
 
 extern Map start_map;
 extern Map dungeon_map;
+extern Map overworld_map;

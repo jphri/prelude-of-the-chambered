@@ -19,5 +19,11 @@ start_map_init(void)
 		.position = { 22, 34 },
 		.yaw = 0
 	};
+
+	start_map.blocks[28 + 31 * 64].transp = (struct Transport) {
+		.next_map = &overworld_map,
+		.position = { 27, 18 },
+		.yaw = 0
+	};
 }
 
