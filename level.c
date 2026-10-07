@@ -13,7 +13,7 @@ decorate_map(Map *m)
 		Entity *e;
 
 		const float r = 0.4;
-		switch(start_map.blocks[i].type) {
+		switch(m->blocks[i].type) {
 		case BLOCK_TYPE_TORCH:
 			#define TEST(X, Y) \
 				(xx = x - X, yy = y - Y), xx >= 0 && xx < 64 && yy >= 0 && yy < HEIGHT && m->blocks[xx + yy * 64].type == BLOCK_TYPE_WALL
