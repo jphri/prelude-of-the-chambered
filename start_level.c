@@ -13,5 +13,11 @@ start_map_init(void)
 {
 	start_map = start_level_layout;
 	decorate_map(&start_map);
+
+	start_map.blocks[22 + 34 * 64].transp = (struct Transport) {
+		.next_map = &dungeon_map,
+		.position = { 22, 34 },
+		.yaw = 0
+	};
 }
 

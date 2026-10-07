@@ -71,6 +71,17 @@ game_update(float delta)
 				continue;
 			entity_update(e, delta);
 		}
+	
+	int px, py;
+	px = player.position[0];
+	py = player.position[1];
+
+	Block *b = &current_map->blocks[px + py * 64];
+	if(b->type == BLOCK_TYPE_LADDER || b->type == BLOCK_TYPE_LADDER_UPPER) {
+		vec2_add(player.position, b->transp.position, (vec2){ 0.5, 0.5 });
+		player.yaw = b->transp.yaw;
+		current_map = b->transp.next_map;
+	}
 }
 
 void

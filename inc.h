@@ -37,6 +37,12 @@ struct Block {
 		LAST_BLOCK_TYPE,
 	} type;
 	vec2 offset;
+
+	struct Transport {
+		Map *next_map;
+		vec2 position;
+		float yaw;
+	} transp;
 };
 
 struct Entity {
@@ -55,6 +61,7 @@ struct Entity {
 struct Map {
 	int width, height;
 	vec2 spawn;
+
 	Entity entities[2048];
 	Block blocks[64 * 64];
 };
@@ -92,3 +99,4 @@ extern Texture sprites_texture;
 extern Texture sky_texture;
 
 extern Map start_map;
+extern Map dungeon_map;

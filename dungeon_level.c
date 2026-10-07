@@ -6,12 +6,18 @@
 #include "inc.h"
 
 extern Map dungeon_level_layout;
-Map dungeon_level;
+Map dungeon_map;
 
 void
 dungeon_map_init(void)
 {
-	dungeon_level = dungeon_level_layout;
-	decorate_map(&dungeon_level);
+	dungeon_map = dungeon_level_layout;
+	decorate_map(&dungeon_map);
+
+	dungeon_map.blocks[22 + 32 * 64].transp = (struct Transport) {
+		.next_map = &start_map,
+		.position = { 22, 33 },
+		.yaw = M_PI,
+	};
 }
 
