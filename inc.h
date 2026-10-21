@@ -35,6 +35,7 @@ struct Block {
 		BLOCK_TYPE_SPAWN,
 		BLOCK_TYPE_SPAWN_BAT,
 		BLOCK_TYPE_WOODEN_PLANK,
+		BLOCK_TYPE_SPAWN_BOULDER,
 		LAST_BLOCK_TYPE,
 	} type;
 	vec2 offset;
@@ -50,6 +51,7 @@ struct Entity {
 	enum {
 		ENTITY_BAT,
 		ENTITY_PLAYER,
+		ENTITY_BOULDER,
 	} type;
 
 	int active;

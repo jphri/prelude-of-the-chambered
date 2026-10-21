@@ -614,6 +614,11 @@ draw_entities(void)
 			MAKE_UV(id);
 			draw_sprite(e->position, uv1, uv2, 0xff003d75);
 			break;
+		case ENTITY_BOULDER:
+			id = 8 + (int)(e->time * 10.0) % 2;
+			MAKE_UV(id);
+			draw_sprite(e->position, uv1, uv2, 0xff93A2AF);
+			break;
 		default:
 			break;
 		}

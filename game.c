@@ -35,7 +35,7 @@ static struct {
 	[BLOCK_TYPE_VANISH] = { .blocked = 1 },
 };
 
-void (*update_tab[])(Entity *e, float delta) = {
+void (*update_tab[32])(Entity *e, float delta) = {
 	[ENTITY_BAT] = bat_update,
 	[ENTITY_PLAYER] = player_update,
 };
