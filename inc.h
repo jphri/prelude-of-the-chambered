@@ -36,6 +36,7 @@ struct Block {
 		BLOCK_TYPE_SPAWN_BAT,
 		BLOCK_TYPE_WOODEN_PLANK,
 		BLOCK_TYPE_SPAWN_BOULDER,
+		BLOCK_TYPE_SPAWN_EYE,
 		LAST_BLOCK_TYPE,
 	} type;
 	vec2 offset;
@@ -52,6 +53,7 @@ struct Entity {
 		ENTITY_BAT,
 		ENTITY_PLAYER,
 		ENTITY_BOULDER,
+		ENTITY_EYE,
 	} type;
 
 	int active;

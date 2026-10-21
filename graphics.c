@@ -619,6 +619,11 @@ draw_entities(void)
 			MAKE_UV(id);
 			draw_sprite(e->position, uv1, uv2, 0xff93A2AF);
 			break;
+		case ENTITY_EYE:
+			id = 36 + (int)(e->time * 10.0) % 2;
+			MAKE_UV(id);
+			draw_sprite(e->position, uv1, uv2, 0xffffec84);
+			break;
 		default:
 			break;
 		}

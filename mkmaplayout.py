@@ -53,6 +53,8 @@ def ler_pixels_em_hex(caminho_imagem):
                 if col == 0xFF0000: block = "BLOCK_TYPE_SPAWN_BAT"
                 if col == 0x653A00: block = "BLOCK_TYPE_WOODEN_PLANK"
                 if col == 0xAA5500: block = "BLOCK_TYPE_SPAWN_BOULDER"
+                if col == 0xff0004: block = "BLOCK_TYPE_SPAWN_EYE"
+
 
                 process_block(block, x, y, width)
                 

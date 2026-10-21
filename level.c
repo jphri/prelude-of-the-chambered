@@ -52,6 +52,11 @@ decorate_map(Map *m)
 		case BLOCK_TYPE_SPAWN_BOULDER:
 			e = create_entity(m, ENTITY_BOULDER);
 			vec2_dup(e->position, (vec2){ x + 0.5, y + 0.5 });
+			break;
+		case BLOCK_TYPE_SPAWN_EYE:
+			e = create_entity(m, ENTITY_EYE);
+			vec2_dup(e->position, (vec2){ x + 0.5, y + 0.5 });
+			break;
 		default:
 			break;
 		}
