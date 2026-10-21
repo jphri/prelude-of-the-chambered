@@ -67,11 +67,6 @@ if __name__ == "__main__":
     ler_pixels_em_hex(sys.argv[1],)
     block_string = ','.join(blocks)
     print(f"""
-#include <stdint.h>
-
-#include "vecmath.h"
-#include "inc.h"
-
 Map {sys.argv[2]}_layout = {{
     .width = {width},
     .height = {height},

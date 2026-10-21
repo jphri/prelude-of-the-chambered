@@ -9,22 +9,31 @@ OBJ=main.o\
 	start_level.o\
 	dungeon_level.o\
 	overworld_level.o\
-	start_level_layout.o\
-	dungeon_level_layout.o\
-	overworld_level_layout.o\
+	level_layouts.o
+
+LAYOUTS=level/crypt.png level/dungeon.png level/ice.png level/overworld.png level/start.png level/temple.png
 
 all: game
 
 clean:
 	rm -f game
 	rm -f $(OBJ)
-	rm -f start_level_layout.c dungeon_level_layout.c overworld_level_layout.c
+	rm -f level_layouts.c
 
 game: $(OBJ)
 	$(CC) -o $@ $^ $(LDFLAGS)
 
 %.o: %.c
 	$(CC) -c -o $@ $< $(CFLAGS)
+
+level_layouts.c: mkmaplayout.py $(LAYOUTS)
+	echo '#include <stdint.h>' > $@
+	echo >> $@
+	echo '#include "vecmath.h"' >> $@
+	echo '#include "inc.h"' >> $@
+	for layout in $(LAYOUTS); do \
+		./mkmaplayout.py $$layout $$(echo $$layout | sed -E 's,level/([a-z]+).png,\1,')_level ; \
+	done >> $@
 
 start_level_layout.c: level/start.png
 	./mkmaplayout.py level/start.png start_level > start_level_layout.c
