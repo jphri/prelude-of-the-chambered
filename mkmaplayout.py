@@ -50,10 +50,17 @@ def ler_pixels_em_hex(caminho_imagem):
                 if col == 0x00C2A7: block = "BLOCK_TYPE_FINAL_UNLOCK"
                 if col == 0x000056: block = "BLOCK_TYPE_WIN"
                 if col == 0xFFFF00: block = "BLOCK_TYPE_SPAWN"
-                if col == 0xFF0000: block = "BLOCK_TYPE_SPAWN_BAT"
                 if col == 0x653A00: block = "BLOCK_TYPE_WOODEN_PLANK"
                 if col == 0xAA5500: block = "BLOCK_TYPE_SPAWN_BOULDER"
+                if col == 0xFF0000: block = "BLOCK_TYPE_SPAWN_BAT"
+                if col == 0xFF0001: block = "BLOCK_TYPE_SPAWN_BAT_BOSS"
+                if col == 0xFF0002: block = "BLOCK_TYPE_SPAWN_OGRE"
+                if col == 0xFF0003: block = "BLOCK_TYPE_SPAWN_OGRE_BOSS"
                 if col == 0xff0004: block = "BLOCK_TYPE_SPAWN_EYE"
+                if col == 0xff0005: block = "BLOCK_TYPE_SPAWN_EYE_BOSS"
+                if col == 0xff0006: block = "BLOCK_TYPE_SPAWN_GHOST"
+                if col == 0xff0007: block = "BLOCK_TYPE_SPAWN_GHOST_BOSS"
+
 
 
                 process_block(block, x, y, width)
