@@ -610,9 +610,10 @@ draw_entities(void)
 
 		switch(e->type) {
 		case ENTITY_BAT:
+		case ENTITY_BAT_BOSS:
 			id = 32 + (int)(e->time * 10.0) % 2;
 			MAKE_UV(id);
-			draw_sprite(e->position, uv1, uv2, 0xff003d75);
+			draw_sprite(e->position, uv1, uv2, e->type == ENTITY_BAT ? 0xff003d75 : 0xff00ffff);
 			break;
 		case ENTITY_BOULDER:
 			id = 8 + (int)(e->time * 10.0) % 2;
@@ -620,9 +621,22 @@ draw_entities(void)
 			draw_sprite(e->position, uv1, uv2, 0xff93A2AF);
 			break;
 		case ENTITY_EYE:
+		case ENTITY_EYE_BOSS:
 			id = 36 + (int)(e->time * 10.0) % 2;
 			MAKE_UV(id);
-			draw_sprite(e->position, uv1, uv2, 0xffffec84);
+			draw_sprite(e->position, uv1, uv2, e->type == ENTITY_EYE ? 0xffffec84 : 0xff00ffff);
+			break;
+		case ENTITY_OGRE:
+		case ENTITY_OGRE_BOSS:
+			id = 34 + (int)(e->time * 10.0) % 2;
+			MAKE_UV(id);
+			draw_sprite(e->position, uv1, uv2, e->type == ENTITY_OGRE ? 0xff21A882 : 0xff00ffff);
+			break;
+		case ENTITY_GHOST:
+		case ENTITY_GHOST_BOSS:
+			id = 38 + (int)(e->time * 10.0) % 2;
+			MAKE_UV(id);
+			draw_sprite(e->position, uv1, uv2, e->type == ENTITY_GHOST ? 0xffffffff : 0xff00ffff);
 			break;
 		default:
 			break;

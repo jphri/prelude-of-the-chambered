@@ -49,12 +49,36 @@ decorate_map(Map *m)
 			e = create_entity(m, ENTITY_BAT);
 			vec2_dup(e->position, (vec2){ x + 0.5, y + 0.5 });
 			break;
+		case BLOCK_TYPE_SPAWN_BAT_BOSS:
+			e = create_entity(m, ENTITY_BAT_BOSS);
+			vec2_dup(e->position, (vec2){ x + 0.5, y + 0.5 });
+			break;
 		case BLOCK_TYPE_SPAWN_BOULDER:
 			e = create_entity(m, ENTITY_BOULDER);
 			vec2_dup(e->position, (vec2){ x + 0.5, y + 0.5 });
 			break;
 		case BLOCK_TYPE_SPAWN_EYE:
 			e = create_entity(m, ENTITY_EYE);
+			vec2_dup(e->position, (vec2){ x + 0.5, y + 0.5 });
+			break;
+		case BLOCK_TYPE_SPAWN_OGRE:
+			e = create_entity(m, ENTITY_OGRE);
+			vec2_dup(e->position, (vec2){ x + 0.5, y + 0.5 });
+			break;
+		case BLOCK_TYPE_SPAWN_GHOST:
+			e = create_entity(m, ENTITY_GHOST);
+			vec2_dup(e->position, (vec2){ x + 0.5, y + 0.5 });
+			break;
+		case BLOCK_TYPE_SPAWN_EYE_BOSS:
+			e = create_entity(m, ENTITY_EYE_BOSS);
+			vec2_dup(e->position, (vec2){ x + 0.5, y + 0.5 });
+			break;
+		case BLOCK_TYPE_SPAWN_OGRE_BOSS:
+			e = create_entity(m, ENTITY_OGRE_BOSS);
+			vec2_dup(e->position, (vec2){ x + 0.5, y + 0.5 });
+			break;
+		case BLOCK_TYPE_SPAWN_GHOST_BOSS:
+			e = create_entity(m, ENTITY_GHOST_BOSS);
 			vec2_dup(e->position, (vec2){ x + 0.5, y + 0.5 });
 			break;
 		default:
