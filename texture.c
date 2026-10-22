@@ -1,55 +1,40 @@
 #include <stdint.h>
 
-#define STB_IMAGE_IMPLEMENTATION
-#include "stb_image.h"
-
 #include "vecmath.h"
 #include "inc.h"
+
+extern const uint32_t floors_texture_data[];
+extern const uint32_t walls_texture_data[];
+extern const uint32_t sprites_texture_data[];
+extern const uint32_t sky_texture_data[];
 
 Texture floors_texture = {
 	.width = 128,
 	.height = 128,
+	.data = floors_texture_data,
 };
 
 Texture walls_texture = {
 	.width = 128, 
-	.height = 128
+	.height = 128,
+	.data = walls_texture_data,
 };
 
 Texture sprites_texture = {
 	.width = 128, 
-	.height = 128
+	.height = 128,
+	.data = sprites_texture_data,
 };
 
 Texture sky_texture = {
 	.width = 512,
-	.height = 64
+	.height = 64,
+	.data = sky_texture_data,
 };
-
-static uint32_t *load_texture(const char *path);
 
 void
 textures_init()
 {
-	floors_texture.data = load_texture("textures/floors.png");
-	walls_texture.data = load_texture("textures/walls.png");
-	sprites_texture.data = load_texture("textures/sprites.png");
-	sky_texture.data = load_texture("textures/sky.png");
-}
-
-uint32_t *
-load_texture(const char *path)
-{
-	unsigned char *tex_data;
-	int w, h;
-
-	tex_data = stbi_load(path, &w, &h, NULL, 4);
-	if(!tex_data) {
-		fprintf(stderr, "cannot open file: %s\n", path);
-		exit(EXIT_FAILURE);
-	}
-
-	return (uint32_t*)tex_data;
 }
 
 uint32_t 

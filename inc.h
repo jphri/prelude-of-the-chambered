@@ -86,7 +86,7 @@ struct Map {
 struct Texture {
 	int       width;
 	int       height;
-	uint32_t *data;
+	const uint32_t *data;
 };
 
 void textures_init(void);

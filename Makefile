@@ -5,6 +5,7 @@ OBJ=main.o\
 	game.o\
 	texture.o\
 	graphics.o\
+	textures.o\
 	level.o\
 	start_level.o\
 	dungeon_level.o\
@@ -12,6 +13,7 @@ OBJ=main.o\
 	level_layouts.o
 
 LAYOUTS=level/crypt.png level/dungeon.png level/ice.png level/overworld.png level/start.png level/temple.png
+TEXTURES=textures/floors.png textures/sky.png textures/sprites.png textures/walls.png
 
 all: game
 
@@ -19,6 +21,7 @@ clean:
 	rm -f game
 	rm -f $(OBJ)
 	rm -f level_layouts.c
+	rm -f textures.c
 
 game: $(OBJ)
 	$(CC) -o $@ $^ $(LDFLAGS)
@@ -34,6 +37,13 @@ level_layouts.c: mkmaplayout.py $(LAYOUTS)
 	for layout in $(LAYOUTS); do \
 		./mkmaplayout.py $$layout $$(echo $$layout | sed -E 's,level/([a-z]+).png,\1,')_level ; \
 	done >> $@
+
+textures.c: $(TEXUTRES)
+	for texture in $(TEXTURES); do \
+		echo 'const unsigned char ' $$(echo $$texture | sed -E 's,textures/([a-z]+).png,\1,')_texture_data '[] = {' ; \
+		convert $$texture rgba:- | xxd -i ; \
+		echo '};' ; \
+	done > $@ 
 
 start_level_layout.c: level/start.png
 	./mkmaplayout.py level/start.png start_level > start_level_layout.c
