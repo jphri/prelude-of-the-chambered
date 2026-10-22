@@ -691,6 +691,13 @@ update_world_info(void)
 	ceil_color = 0xFF9BA09C;
 	wall_color = 0xFF9BA09C;
 
+	if(current_map == &dungeon_map) {
+		floor_color = 0xFF514A8E;
+		ceil_color = 0xFF514A8E;
+		wall_color = 0xFF5449C6;
+		return;
+	}
+
 	if(current_map == &overworld_map) {
 		floor_color = 0xFF00FF00;
 		ceil_color = 0x00000000;
