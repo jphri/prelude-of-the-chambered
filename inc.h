@@ -46,6 +46,7 @@ struct Block {
 		LAST_BLOCK_TYPE,
 	} type;
 	vec2 offset;
+	int  id;
 
 	struct Transport {
 		Map *next_map;

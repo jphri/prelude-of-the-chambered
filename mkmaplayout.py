@@ -9,8 +9,8 @@ height = 0
 blocks   = []
 entities = []
 
-def process_block(block, x, y, pitch):
-    blocks.append(f"[{x + y * pitch}] = {{ .type = {block} }}")
+def process_block(block, bid, x, y, pitch):
+    blocks.append(f"[{x + y * pitch}] = {{ .type = {block}, .id = {bid} }}")
 
 def ler_pixels_em_hex(caminho_imagem):
     try:
@@ -61,9 +61,7 @@ def ler_pixels_em_hex(caminho_imagem):
                 if col == 0xff0006: block = "BLOCK_TYPE_SPAWN_GHOST"
                 if col == 0xff0007: block = "BLOCK_TYPE_SPAWN_GHOST_BOSS"
 
-
-
-                process_block(block, x, y, width)
+                process_block(block, 0xFF - a, x, y, width)
                 
     except FileNotFoundError:
         print(f"Erro: O arquivo '{caminho_imagem}' não foi encontrado.")
