@@ -705,29 +705,31 @@ post_process()
 void
 update_world_info(void)
 {
-	wall_texture  = 0;
-	ceil_texture  = 0;
-	floor_texture = 0;
+	static MapConfig *old_map_config;
 
-	floor_color = 0xFFE2CEB3;
-	ceil_color = 0xFF9BA09C;
-	wall_color = 0xFF9BA09C;
+	if(old_map_config != current_map_config) {
+		old_map_config = current_map_config;
 
-	if(current_map == &dungeon_map) {
-		floor_color = 0xFF514A8E;
-		ceil_color = 0xFF514A8E;
-		wall_color = 0xFF5449C6;
-		return;
-	}
+		if(strcmp(current_map_config->name, "dungeon") == 0) {
+			floor_color = 0xFF514A8E;
+			ceil_color = 0xFF514A8E;
+			wall_color = 0xFF5449C6;
+		} else if(strcmp(current_map_config->name, "overworld") == 0) {
+			floor_color = 0xFF00FF00;
+			ceil_color = 0x00000000;
+			wall_color = 0xFFA0A0A0;
 
-	if(current_map == &overworld_map) {
-		floor_color = 0xFF00FF00;
-		ceil_color = 0x00000000;
-		wall_color = 0xFFA0A0A0;
+			ceil_texture  = -1;
+			floor_texture = 8 * 3;
+		} else {
+			wall_texture  = 0;
+			ceil_texture  = 0;
+			floor_texture = 0;
 
-		ceil_texture  = -1;
-		floor_texture = 8 * 3;
-		return;
+			floor_color = 0xFFE2CEB3;
+			ceil_color = 0xFF9BA09C;
+			wall_color = 0xFF9BA09C;
+		}
 	}
 }
 

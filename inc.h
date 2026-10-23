@@ -10,6 +10,7 @@ typedef struct Block Block;
 typedef struct Entity Entity;
 typedef struct Level Level;
 typedef struct Texture Texture;
+typedef struct MapConfig MapConfig;
 
 struct Block {
 	enum {
@@ -85,17 +86,22 @@ struct Map {
 	Entity entities[2048];
 	Block blocks[MAP_WIDTH * MAP_HEIGHT];
 
-	struct {
-		Map *next_map;
-		int   id;
-		float yaw;
-	} transports[32];
 };
 
 struct Texture {
 	int       width;
 	int       height;
 	const uint32_t *data;
+};
+
+struct MapConfig {
+	const char *name;
+	const char *title;
+	MapLayout *layout;
+	struct {
+		const char *to_map;
+		int   id;
+	} transports[32];
 };
 
 void textures_init(void);
@@ -119,6 +125,10 @@ extern int move_forward, move_backward, turn_left, turn_right, move_left, move_r
 extern Entity player;
 extern Map *current_map;
 
+extern MapConfig *current_map_config;
+extern MapConfig *map_config_tab[];
+extern Map map_tab[];
+
 extern float time;
 
 extern Texture floors_texture;
@@ -129,3 +139,4 @@ extern Texture sky_texture;
 extern Map start_map;
 extern Map dungeon_map;
 extern Map overworld_map;
+

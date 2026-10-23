@@ -1,0 +1,22 @@
+#!/bin/sh
+
+echo '#include <stdint.h>'
+echo '#include "vecmath.h"'
+echo '#include "inc.h"'
+
+echo
+
+for LEVEL in $@; do
+	echo "extern MapConfig map_config_${LEVEL};"
+done
+
+echo
+echo 'Map map_tab[' $# '];'
+echo
+
+echo 'MapConfig *map_config_tab[] = {'
+for LEVEL in $@; do
+	echo "	&map_config_${LEVEL},"
+done
+echo '	NULL'
+echo '};'

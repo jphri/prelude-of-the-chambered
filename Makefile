@@ -1,5 +1,5 @@
 CFLAGS=`pkg-config --cflags sdl3` -Wall -Wextra -Werror -O3 -g
-LDFLAGS=`pkg-config --libs sdl3` -lm
+LDFLAGS=`pkg-config --libs sdl3` -lm -O3
 
 OBJ=main.o\
 	game.o\
@@ -10,7 +10,8 @@ OBJ=main.o\
 	start_level.o\
 	dungeon_level.o\
 	overworld_level.o\
-	level_layouts.o
+	level_layouts.o\
+	map_tab.o
 
 LAYOUTS=level/crypt.png level/dungeon.png level/ice.png level/overworld.png level/start.png level/temple.png
 TEXTURES=textures/floors.png textures/sky.png textures/sprites.png textures/walls.png
@@ -22,6 +23,7 @@ clean:
 	rm -f $(OBJ)
 	rm -f level_layouts.c
 	rm -f textures.c
+	rm -f map_tab.c
 
 game: $(OBJ)
 	$(CC) -o $@ $^ $(LDFLAGS)
@@ -44,6 +46,9 @@ textures.c: $(TEXUTRES)
 		convert $$texture rgba:- | xxd -i ; \
 		echo '};' ; \
 	done > $@ 
+
+map_tab.c:
+	./mkmaptab start dungeon overworld > map_tab.c
 
 start_level_layout.c: level/start.png
 	./mkmaplayout.py level/start.png start_level > start_level_layout.c

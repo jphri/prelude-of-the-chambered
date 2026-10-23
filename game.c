@@ -2,13 +2,15 @@
 #include <string.h>
 #include <math.h>
 #include <stdlib.h>
+#include <assert.h>
 
 #include "vecmath.h"
 #include "inc.h"
 
 float time;
-Map *current_map;
 Entity player;
+Map *current_map;
+MapConfig *current_map_config;
 
 static void interact(Block *b);
 
@@ -22,6 +24,10 @@ static int is_free(vec2 p);
 
 static void transport_step_in(Block *block, Entity *e);
 static void transport_step_out(Block *block, Entity *e);
+
+static void init_maps(void);
+static int find_map_config(const char *name);
+static void switch_level(const char *name);
 
 static struct {
 	int blocked;
@@ -52,16 +58,13 @@ int move_forward, move_backward, turn_left, turn_right, move_left, move_right, m
 void
 game_init()
 {
-	start_map_init();
-	dungeon_map_init();
-	overworld_map_init();
-
-	current_map = &start_map;
+	init_maps();
+	switch_level("start");
 
 	player.type        = ENTITY_PLAYER;
 	player.active      = 1;
-	player.position[0] = start_map.spawn[0];
-	player.position[1] = start_map.spawn[1]; 
+	player.position[0] = current_map->spawn[0];
+	player.position[1] = current_map->spawn[1]; 
 	player.yaw = M_PI;
 }
 
@@ -290,16 +293,19 @@ interact(Block *block)
 void
 transport_step_in(Block *b, Entity *e)
 {
+	int x, y;
+
 	if(e->type != ENTITY_PLAYER)
 		return;
 	
 	if(b->wait)
 		return;
 
-	int x, y;
-	if(find_ladder(current_map->transports[b->id - 1].next_map, current_map->transports[b->id - 1].id, &x, &y)) {
+	int to_id = current_map_config->transports[b->id - 1].id;
+
+	switch_level(current_map_config->transports[b->id - 1].to_map);
+	if(find_ladder(current_map, to_id, &x, &y)) {
 		vec2_dup(player.position, (vec2){ x + 0.5, y + 0.5 });
-		current_map = current_map->transports[b->id - 1].next_map;
 		current_map->blocks[x + y * MAP_WIDTH].wait = 1;
 	}
 }
@@ -310,4 +316,51 @@ transport_step_out(Block *block, Entity *e)
 	if(e->type != ENTITY_PLAYER)
 		return;
 	block->wait = 0;
+}
+
+void
+switch_level(const char *name)
+{
+	int mapid;
+
+	assert(name != NULL);
+
+	if((mapid = find_map_config(name)) < 0) {
+		printf("map %s not found!\n", name);
+		abort();
+	}
+
+	current_map_config = map_config_tab[mapid];
+	current_map = &map_tab[mapid];
+}
+
+int
+find_map_config(const char *name)
+{
+	MapConfig **c = map_config_tab;
+	while(*c) {
+		if(strcmp((*c)->name, name) == 0)
+			break;
+		c++;
+	}
+	if(c == NULL)
+		return -1;
+	return c - map_config_tab;
+}
+
+void
+init_maps()
+{
+	MapConfig **c = map_config_tab;
+	while(*c) {
+		MapConfig *cc = *c;
+		int mapid = c - map_config_tab;
+
+		map_tab[mapid] = (Map){0};
+		memcpy(map_tab[mapid].blocks, *cc->layout, sizeof(map_tab[mapid].blocks));
+
+		decorate_map(map_tab + mapid);
+
+		c++;
+	}
 }
