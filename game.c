@@ -110,7 +110,7 @@ player_update(Entity *e, float delta)
 		int px = p[0];
 		int py = p[1];
 
-		Block *b = &current_map->blocks[px + py * current_map->width];
+		Block *b = &current_map->blocks[px + py * 64];
 		interact(b);
 
 		move_inter = 0;
@@ -261,10 +261,10 @@ is_free(vec2 p)
 	int y0 = (int)floorf(fy0);
 	int y1 = (int)floorf(fy1);
 
-	if(block_info[current_map->blocks[x0 + y0 * current_map->width].type].blocked) collision = 1;
-	if(block_info[current_map->blocks[x1 + y0 * current_map->width].type].blocked) collision = 1;
-	if(block_info[current_map->blocks[x0 + y1 * current_map->width].type].blocked) collision = 1;
-	if(block_info[current_map->blocks[x1 + y1 * current_map->width].type].blocked) collision = 1;
+	if(block_info[current_map->blocks[x0 + y0 * MAP_WIDTH].type].blocked) collision = 1;
+	if(block_info[current_map->blocks[x1 + y0 * MAP_WIDTH].type].blocked) collision = 1;
+	if(block_info[current_map->blocks[x0 + y1 * MAP_WIDTH].type].blocked) collision = 1;
+	if(block_info[current_map->blocks[x1 + y1 * MAP_WIDTH].type].blocked) collision = 1;
 
 	if(!collision)
 		return 1;
@@ -300,7 +300,7 @@ transport_step_in(Block *b, Entity *e)
 	if(find_ladder(current_map->transports[b->id - 1].next_map, current_map->transports[b->id - 1].id, &x, &y)) {
 		vec2_dup(player.position, (vec2){ x + 0.5, y + 0.5 });
 		current_map = current_map->transports[b->id - 1].next_map;
-		current_map->blocks[x + y * 64].wait = 1;
+		current_map->blocks[x + y * MAP_WIDTH].wait = 1;
 	}
 }
 
@@ -309,6 +309,5 @@ transport_step_out(Block *block, Entity *e)
 {
 	if(e->type != ENTITY_PLAYER)
 		return;
-
 	block->wait = 0;
 }

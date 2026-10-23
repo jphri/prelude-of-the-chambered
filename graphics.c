@@ -162,8 +162,8 @@ struct BlockInfo {
 void
 draw_walls()
 {
-	for(int i = 0; i < current_map->width * current_map->height; i++) {
-		int x = (i % current_map->width), y = (i / current_map->width);
+	for(int i = 0; i < MAP_WIDTH * MAP_HEIGHT; i++) {
+		int x = (i % MAP_WIDTH), y = (i / MAP_WIDTH);
 		BlockInfo *info = &block_info[current_map->blocks[i].type];
 
 		if(info->active & BLOCK_WALL) {
@@ -188,8 +188,8 @@ draw_walls()
 
 			#define TEST(DIR_X, DIR_Y) \
 				(xx = x + DIR_X, yy = y + DIR_Y, \
-				 xx >= 0 && yy < current_map->width && yy >= 0 && yy <= current_map->height && \
-				 !(block_info[current_map->blocks[xx + yy * current_map->width].type].active & BLOCK_WALL))
+				 xx >= 0 && yy < MAP_WIDTH && yy >= 0 && yy <= MAP_HEIGHT && \
+				 !(block_info[current_map->blocks[xx + yy * MAP_WIDTH].type].active & BLOCK_WALL))
 
 			if(TEST(-1, 0))
 				draw_wall(
@@ -227,8 +227,8 @@ draw_walls()
 void
 draw_sprites()
 {
-	for(int i = 0; i < current_map->width * current_map->height; i++) {
-		int x = (i % current_map->width), y = (i / current_map->width);
+	for(int i = 0; i < MAP_WIDTH * MAP_HEIGHT; i++) {
+		int x = (i % MAP_WIDTH), y = (i / MAP_WIDTH);
 		BlockInfo *info = &block_info[current_map->blocks[i].type];
 		if(info->active & BLOCK_SPRITE) {
 			vec2 uv_min, uv_max;
@@ -306,8 +306,8 @@ ceilcast()
 			int t = ceil_texture;
 			uint32_t color = ceil_color;
 
-			if(map_x >= 0 && map_x < current_map->width && map_y >= 0 && map_y < current_map->height) {
-				BlockInfo *info = &block_info[current_map->blocks[map_x + map_y * current_map->width].type];
+			if(map_x >= 0 && map_x < MAP_WIDTH && map_y >= 0 && map_y < MAP_HEIGHT) {
+				BlockInfo *info = &block_info[current_map->blocks[map_x + map_y * MAP_WIDTH].type];
 				if(info->active & BLOCK_CEIL) {
 					t = info->ceil.tiles[(uint32_t)(time * info->ceil.fps) % info->ceil.n_tiles];
 					if(t == -1)
@@ -373,8 +373,8 @@ floorcast()
 			int t = floor_texture;
 			uint32_t color = floor_color;
 
-			if(map_x >= 0 && map_x < current_map->width && map_y >= 0 && map_y < current_map->height) {
-				BlockInfo *info = &block_info[current_map->blocks[map_x + map_y * current_map->width].type];
+			if(map_x >= 0 && map_x < MAP_WIDTH && map_y >= 0 && map_y < MAP_HEIGHT) {
+				BlockInfo *info = &block_info[current_map->blocks[map_x + map_y * MAP_WIDTH].type];
 				if(info->active & BLOCK_FLOOR) {
 					t = info->floor.tiles[(uint32_t)(time * info->floor.fps) % info->floor.n_tiles];
 					if(t == -1)

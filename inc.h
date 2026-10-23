@@ -2,9 +2,13 @@
 #define HEIGHT 150
 #define SCALE 4
 
+#define MAP_WIDTH 64
+#define MAP_HEIGHT 64
+
 typedef struct Map Map;
 typedef struct Block Block;
 typedef struct Entity Entity;
+typedef struct Level Level;
 
 typedef struct Texture Texture;
 
@@ -75,11 +79,10 @@ struct Entity {
 };
 
 struct Map {
-	int width, height;
 	vec2 spawn;
 
 	Entity entities[2048];
-	Block blocks[64 * 64];
+	Block blocks[MAP_WIDTH * MAP_HEIGHT];
 
 	struct {
 		Map *next_map;

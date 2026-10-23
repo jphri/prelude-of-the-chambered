@@ -74,8 +74,6 @@ if __name__ == "__main__":
     block_string = ',\n'.join(blocks)
     print(f"""
 Map {sys.argv[2]}_layout = {{
-    .width = {width},
-    .height = {height},
     .blocks = {{ {block_string} }}
 }};
     """)
