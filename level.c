@@ -3,6 +3,21 @@
 #include "vecmath.h"
 #include "inc.h"
 
+int
+find_ladder(Map *map, int id, int *xout, int *yout)
+{
+	for(int y = 0; y < 64; y++) 
+		for(int x = 0; x < 64; x++) {
+			Block *b = map->blocks + (x + y * 64);
+			if(b->id == id && (b->type == BLOCK_TYPE_LADDER || b->type == BLOCK_TYPE_LADDER_UPPER)) {
+				*xout = x;
+				*yout = y;
+				return 1;
+			}
+		}
+	return 0;
+}
+
 void
 decorate_map(Map *m)
 {

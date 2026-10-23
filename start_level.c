@@ -14,16 +14,10 @@ start_map_init(void)
 	start_map = start_level_layout;
 	decorate_map(&start_map);
 
-	start_map.blocks[22 + 34 * 64].transp = (struct Transport) {
-		.next_map = &dungeon_map,
-		.position = { 22, 34 },
-		.yaw = 0
-	};
+	start_map.transports[0].next_map = &overworld_map;
+	start_map.transports[0].id       = 1;
 
-	start_map.blocks[28 + 31 * 64].transp = (struct Transport) {
-		.next_map = &overworld_map,
-		.position = { 27, 18 },
-		.yaw = 0
-	};
+	start_map.transports[1].next_map = &dungeon_map;
+	start_map.transports[1].id       = 1;
 }
 

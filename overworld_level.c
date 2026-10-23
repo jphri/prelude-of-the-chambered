@@ -14,10 +14,7 @@ overworld_map_init(void)
 	overworld_map = overworld_level_layout;
 	decorate_map(&overworld_map);
 
-	overworld_map.blocks[27 + 17 * 64].transp = (struct Transport) {
-		.next_map = &start_map,
-		.position = { 28, 30 },
-		.yaw = 0
-	};
+	overworld_map.transports[0].next_map = &start_map;
+	overworld_map.transports[0].id       = 1;
 }
 

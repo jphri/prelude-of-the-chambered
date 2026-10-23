@@ -47,12 +47,7 @@ struct Block {
 	} type;
 	vec2 offset;
 	int  id;
-
-	struct Transport {
-		Map *next_map;
-		vec2 position;
-		float yaw;
-	} transp;
+	int  wait;
 };
 
 struct Entity {
@@ -82,6 +77,12 @@ struct Map {
 
 	Entity entities[2048];
 	Block blocks[64 * 64];
+
+	struct {
+		Map *next_map;
+		int   id;
+		float yaw;
+	} transports[32];
 };
 
 struct Texture {
@@ -95,6 +96,7 @@ uint32_t sample_texture(Texture *texture, vec2 uv);
 uint32_t sample_texture_color(Texture *texture, vec2 uv, uint32_t color);
 
 void decorate_map(Map *);
+int  find_ladder(Map *, int id, int *x, int *y);
 
 void start_map_init(void);
 void dungeon_map_init(void);

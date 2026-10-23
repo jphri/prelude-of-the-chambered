@@ -78,10 +78,13 @@ game_update(float delta)
 	py = player.position[1];
 
 	Block *b = &current_map->blocks[px + py * 64];
-	if(b->type == BLOCK_TYPE_LADDER || b->type == BLOCK_TYPE_LADDER_UPPER) {
-		vec2_add(player.position, b->transp.position, (vec2){ 0.5, 0.5 });
-		player.yaw = b->transp.yaw;
-		current_map = b->transp.next_map;
+	if((b->type == BLOCK_TYPE_LADDER || b->type == BLOCK_TYPE_LADDER_UPPER) && !b->wait) {
+		int x, y;
+		if(find_ladder(current_map->transports[b->id - 1].next_map, current_map->transports[b->id - 1].id, &x, &y)) {
+			vec2_dup(player.position, (vec2){ x + 0.5, y + 0.5 });
+			current_map = current_map->transports[b->id - 1].next_map;
+			current_map->blocks[x + y * 64].wait = 1;
+		}
 	}
 }
 
@@ -268,3 +271,4 @@ interact(Block *block)
 		break;
 	}
 }
+
