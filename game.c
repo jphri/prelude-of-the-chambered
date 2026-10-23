@@ -20,8 +20,13 @@ static void entity_physics(float delta);
 static void entity_physics_proc(Entity *e, float delta);
 static int is_free(vec2 p);
 
+static void transport_step_in(Block *block, Entity *e);
+static void transport_step_out(Block *block, Entity *e);
+
 static struct {
 	int blocked;
+	void (*step_in)(Block *block, Entity *e);
+	void (*step_out)(Block *block, Entity *e);
 } block_info[LAST_BLOCK_TYPE] = {
 	[BLOCK_TYPE_WALL] = {
 		.blocked = 1,
@@ -33,6 +38,8 @@ static struct {
 		.blocked = 0,
 	},
 	[BLOCK_TYPE_VANISH] = { .blocked = 1 },
+	[BLOCK_TYPE_LADDER] = { .step_in = transport_step_in, .step_out = transport_step_out, },
+	[BLOCK_TYPE_LADDER_UPPER] = { .step_in = transport_step_in, .step_out = transport_step_out, },
 };
 
 void (*update_tab[32])(Entity *e, float delta) = {
@@ -72,20 +79,6 @@ game_update(float delta)
 				continue;
 			entity_update(e, delta);
 		}
-	
-	int px, py;
-	px = player.position[0];
-	py = player.position[1];
-
-	Block *b = &current_map->blocks[px + py * 64];
-	if((b->type == BLOCK_TYPE_LADDER || b->type == BLOCK_TYPE_LADDER_UPPER) && !b->wait) {
-		int x, y;
-		if(find_ladder(current_map->transports[b->id - 1].next_map, current_map->transports[b->id - 1].id, &x, &y)) {
-			vec2_dup(player.position, (vec2){ x + 0.5, y + 0.5 });
-			current_map = current_map->transports[b->id - 1].next_map;
-			current_map->blocks[x + y * 64].wait = 1;
-		}
-	}
 }
 
 void
@@ -147,6 +140,28 @@ entity_update(Entity *e, float delta)
 
 	if(update_tab[e->type])
 		update_tab[e->type](e, delta);
+
+	int old, new;
+	old = e->tile_rr;
+	new = (e->tile_rr + 1) & 1;
+
+	e->tile_x[old] = e->tile_x[new];
+	e->tile_y[old] = e->tile_y[new];
+	e->tile_x[new] = e->position[0];
+	e->tile_y[new] = e->position[1];
+
+	if(e->tile_x[old] != e->tile_x[new] ||
+	   e->tile_y[old] != e->tile_y[new])
+	{
+		Block *oldb = &current_map->blocks[e->tile_x[old] + e->tile_y[old] * 64];
+		Block *newb = &current_map->blocks[e->tile_x[new] + e->tile_y[new] * 64];
+
+		if(block_info[oldb->type].step_out)
+			block_info[oldb->type].step_out(oldb, e);
+
+		if(block_info[newb->type].step_in)
+			block_info[newb->type].step_in(newb, e);
+	}
 }
 
 void
@@ -272,3 +287,28 @@ interact(Block *block)
 	}
 }
 
+void
+transport_step_in(Block *b, Entity *e)
+{
+	if(e->type != ENTITY_PLAYER)
+		return;
+	
+	if(b->wait)
+		return;
+
+	int x, y;
+	if(find_ladder(current_map->transports[b->id - 1].next_map, current_map->transports[b->id - 1].id, &x, &y)) {
+		vec2_dup(player.position, (vec2){ x + 0.5, y + 0.5 });
+		current_map = current_map->transports[b->id - 1].next_map;
+		current_map->blocks[x + y * 64].wait = 1;
+	}
+}
+
+void
+transport_step_out(Block *block, Entity *e)
+{
+	if(e->type != ENTITY_PLAYER)
+		return;
+
+	block->wait = 0;
+}
