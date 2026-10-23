@@ -26,7 +26,7 @@ def ler_pixels_em_hex(caminho_imagem):
                 r, g, b, a = pixels[x, y]
                 col = r << 16 | g << 8 | b
 
-                block = 'BLOCK_TYPE_EMPTY'
+                block = None
                 if col == 0x93FF9B: block = "BLOCK_TYPE_WALL"
                 if col == 0x009300: block = "BLOCK_TYPE_PIT"
                 if col == 0xFFFFFF: block = "BLOCK_TYPE_WALL"
@@ -61,7 +61,8 @@ def ler_pixels_em_hex(caminho_imagem):
                 if col == 0xff0006: block = "BLOCK_TYPE_SPAWN_GHOST"
                 if col == 0xff0007: block = "BLOCK_TYPE_SPAWN_GHOST_BOSS"
 
-                process_block(block, 0xFF - a, x, y, width)
+                if block:
+                    process_block(block, 0xFF - a, x, y, width)
                 
     except FileNotFoundError:
         print(f"Erro: O arquivo '{caminho_imagem}' não foi encontrado.")
@@ -70,7 +71,7 @@ def ler_pixels_em_hex(caminho_imagem):
 
 if __name__ == "__main__":
     ler_pixels_em_hex(sys.argv[1],)
-    block_string = ','.join(blocks)
+    block_string = ',\n'.join(blocks)
     print(f"""
 Map {sys.argv[2]}_layout = {{
     .width = {width},
