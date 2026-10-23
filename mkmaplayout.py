@@ -73,7 +73,7 @@ if __name__ == "__main__":
     ler_pixels_em_hex(sys.argv[1],)
     block_string = ',\n'.join(blocks)
     print(f"""
-Map {sys.argv[2]}_layout = {{
-    .blocks = {{ {block_string} }}
+Block {sys.argv[2]}_layout[MAP_WIDTH * MAP_HEIGHT] = {{
+    {block_string}
 }};
     """)

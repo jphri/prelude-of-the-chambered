@@ -9,7 +9,6 @@ typedef struct Map Map;
 typedef struct Block Block;
 typedef struct Entity Entity;
 typedef struct Level Level;
-
 typedef struct Texture Texture;
 
 struct Block {
@@ -53,6 +52,8 @@ struct Block {
 	int  id;
 	int  wait;
 };
+
+typedef Block MapLayout[MAP_WIDTH*MAP_HEIGHT];
 
 struct Entity {
 	enum {
