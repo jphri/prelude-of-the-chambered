@@ -156,7 +156,15 @@ struct BlockInfo {
 			.tiles = (int[]){ 16 },
 			.color = 0xff00ffff,
 		}
-	}
+	},
+	[BLOCK_TYPE_ICE] = {
+		.active = BLOCK_FLOOR,
+		.floor = {
+			.n_tiles = 1,
+			.tiles = (int[]){ 16 },
+			.color = 0xffff8080
+		},
+	},
 };
 
 void
