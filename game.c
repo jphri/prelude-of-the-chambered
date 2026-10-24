@@ -27,7 +27,7 @@ static void transport_step_out(Block *block, Entity *e);
 
 static void init_maps(void);
 static int find_map_config(const char *name);
-static void switch_level(const char *name);
+static void switch_level(int mapid, vec2 position);
 
 static struct {
 	int blocked;
@@ -55,11 +55,20 @@ void (*update_tab[32])(Entity *e, float delta) = {
 
 int move_forward, move_backward, turn_left, turn_right, move_left, move_right, move_inter;
 
+static struct {
+	int mapid;
+	vec2 position;
+} change_map;
+static int change_map_requested;
+
 void
 game_init()
 {
 	init_maps();
-	switch_level("start");
+
+	int mapid = find_map_config("start");
+	current_map_config = map_config_tab[mapid];
+	current_map = &map_tab[mapid];
 
 	player.type        = ENTITY_PLAYER;
 	player.active      = 1;
@@ -82,6 +91,13 @@ game_update(float delta)
 				continue;
 			entity_update(e, delta);
 		}
+
+	if(change_map_requested) {
+		change_map_requested = 0;
+		current_map_config = map_config_tab[change_map.mapid];
+		current_map = &map_tab[change_map.mapid];
+		vec2_dup(player.position, change_map.position);
+	}
 }
 
 void
@@ -301,12 +317,12 @@ transport_step_in(Block *b, Entity *e)
 	if(b->wait)
 		return;
 
+	int mapid = find_map_config(current_map_config->transports[b->id - 1].to_map);
 	int to_id = current_map_config->transports[b->id - 1].id;
 
-	switch_level(current_map_config->transports[b->id - 1].to_map);
-	if(find_ladder(current_map, to_id, &x, &y)) {
-		vec2_dup(player.position, (vec2){ x + 0.5, y + 0.5 });
-		current_map->blocks[x + y * MAP_WIDTH].wait = 1;
+	if(find_ladder(&map_tab[mapid], to_id, &x, &y)) {
+		switch_level(mapid, (vec2){ x + 0.5, y + 0.5 });
+		map_tab[mapid].blocks[x + y * MAP_WIDTH].wait = 1;
 	}
 }
 
@@ -319,19 +335,11 @@ transport_step_out(Block *block, Entity *e)
 }
 
 void
-switch_level(const char *name)
+switch_level(int mapid, vec2 position)
 {
-	int mapid;
-
-	assert(name != NULL);
-
-	if((mapid = find_map_config(name)) < 0) {
-		printf("map %s not found!\n", name);
-		abort();
-	}
-
-	current_map_config = map_config_tab[mapid];
-	current_map = &map_tab[mapid];
+	change_map_requested = 1;
+	change_map.mapid = mapid;
+	vec2_dup(change_map.position, position);
 }
 
 int
