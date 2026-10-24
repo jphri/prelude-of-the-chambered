@@ -165,6 +165,14 @@ struct BlockInfo {
 			.color = 0xffff8080
 		},
 	},
+	[BLOCK_TYPE_ALTAR] = {
+		.active = BLOCK_SPRITE,
+		.sprite = {
+			.n_tiles = 1,
+			.tiles = (int[]){ 16 + 4 },
+			.color = 0xffe4ffe2
+		},
+	},
 };
 
 void
