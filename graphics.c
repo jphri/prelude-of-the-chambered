@@ -261,6 +261,29 @@ draw_sprites()
 			p[1] = y + 0.5;
 			vec2_add(p, p, current_map->blocks[i].offset);
 			draw_sprite(p, uv_min, uv_max, info->sprite.color);
+		} else if(current_map->blocks[i].type == BLOCK_TYPE_SPIRIT_WALL) {
+			uint32_t hash = ((uint32_t)x * 0x1f1f1f1f) ^ (uint32_t)y;
+
+			#define NEXT() \
+				hash *= 0x7AAADEAD; hash ^= (hash >> 16) | (hash << 16)
+
+			for(int i = 0; i < 6; i++) {
+				vec2 uv_min, uv_max;
+				vec2 p;
+				p[0] = (float)hash / UINT32_MAX + x; NEXT();
+				p[1] = (float)hash / UINT32_MAX + y; NEXT();
+
+				int t = 4 * 8 + 6;
+				vec2 tile = {
+					(int)(t % 8) * 16.0 / 128.0 + 8.0 / 128.0,
+					(int)(t / 8) * 16.0 / 128.0 + 8.0 / 128.0,
+				};
+				vec2_sub(uv_min, tile, (vec2){ (8.0 - INSET) / 128.0, (8.0 - INSET) / 128.0 });
+				vec2_add(uv_max, tile, (vec2){ (8.0 - INSET) / 128.0, (8.0 - INSET) / 128.0 });
+
+				vec2_add(p, p, current_map->blocks[i].offset);
+				draw_sprite(p, uv_min, uv_max, 0x202020);
+			}
 		}
 	}
 }
