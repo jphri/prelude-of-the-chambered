@@ -1,5 +1,5 @@
 CFLAGS=`pkg-config --cflags sdl3` -Wall -Wextra -Werror -O3 -g
-LDFLAGS=`pkg-config --libs sdl3` -lm -O3
+LDFLAGS=`pkg-config --libs sdl3` -O3 -lm
 
 OBJ=main.o\
 	game.o\
@@ -10,6 +10,9 @@ OBJ=main.o\
 	start_level.o\
 	dungeon_level.o\
 	overworld_level.o\
+	ice_level.o\
+	crypt_level.o\
+	temple_level.o\
 	level_layouts.o\
 	map_tab.o
 
@@ -48,7 +51,7 @@ textures.c: $(TEXUTRES)
 	done > $@ 
 
 map_tab.c:
-	./mkmaptab start dungeon overworld > map_tab.c
+	./mkmaptab start dungeon overworld ice crypt temple > map_tab.c
 
 start_level_layout.c: level/start.png
 	./mkmaplayout.py level/start.png start_level > start_level_layout.c
