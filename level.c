@@ -56,6 +56,12 @@ decorate_map(Map *m)
 			#undef TEST
 			
 			break;
+		case BLOCK_TYPE_DOOR:
+		case BLOCK_TYPE_LOCKED_DOOR:
+			m->blocks[i].vertical =
+				m->blocks[i - 64].type == BLOCK_TYPE_WALL &&
+				m->blocks[i + 64].type == BLOCK_TYPE_WALL;
+			break;
 		case BLOCK_TYPE_SPAWN:
 			m->spawn[0] = x + 0.5;
 			m->spawn[1] = y + 0.5;

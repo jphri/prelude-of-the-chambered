@@ -281,11 +281,20 @@ draw_doors()
 			vec2_sub(uv_min, tile, (vec2){ (8.0 - INSET) / 128.0, (8.0 - INSET) / 128.0 });
 			vec2_add(uv_max, tile, (vec2){ (8.0 - INSET) / 128.0, (8.0 - INSET) / 128.0 });
 
-			p1[0] = x + 0.5;
-			p1[1] = y + 0.0;
+			if(current_map->blocks[i].vertical) {
+				p1[0] = x + 0.5;
+				p1[1] = y + 0.0;
 
-			p2[0] = x + 0.5;
-			p2[1] = y + 1.0;
+				p2[0] = x + 0.5;
+				p2[1] = y + 1.0;
+			} else {
+				p1[1] = y + 0.5;
+				p1[0] = x + 0.0;
+
+				p2[1] = y + 0.5;
+				p2[0] = x + 1.0;
+			}
+
 			draw_wall(p1, p2, uv_min, uv_max, color);
 		}	
 	}

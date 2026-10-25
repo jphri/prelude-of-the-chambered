@@ -52,6 +52,7 @@ struct Block {
 	vec2 offset;
 	int  id;
 	int  wait;
+	int  vertical;
 };
 
 typedef Block MapLayout[MAP_WIDTH*MAP_HEIGHT];
