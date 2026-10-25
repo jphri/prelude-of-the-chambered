@@ -174,6 +174,20 @@ struct BlockInfo {
 			.color = 0xffe4ffe2
 		},
 	},
+	[BLOCK_TYPE_DOOR] = {
+		.active = BLOCK_DOOR,
+		.door = {
+			.n_tiles = 1,
+			.tiles = (int[]){ 4 },
+		}
+	},
+	[BLOCK_TYPE_LOCKED_DOOR] = {
+		.active = BLOCK_DOOR,
+		.door = {
+			.n_tiles = 1,
+			.tiles = (int[]){ 5 },
+		}
+	}
 };
 
 void
