@@ -38,6 +38,7 @@ enum {
 	BLOCK_SPRITE = 1 << 1,
 	BLOCK_WALL   = 1 << 2,
 	BLOCK_CEIL   = 1 << 3,
+	BLOCK_DOOR   = 1 << 4,
 };
 
 struct BlockInfo {
@@ -47,7 +48,7 @@ struct BlockInfo {
 		int *tiles;
 		float fps;
 		uint32_t color;
-	} floor, ceil, wall, sprite;
+	} floor, ceil, wall, sprite, door;
 } block_info[LAST_BLOCK_TYPE] = {
 	[BLOCK_TYPE_WATER] = {
 		.active = BLOCK_FLOOR,
@@ -237,6 +238,42 @@ draw_walls()
 
 			#undef TEST
 		}
+	}
+}
+
+void
+draw_doors()
+{
+	for(int i = 0; i < MAP_WIDTH * MAP_HEIGHT; i++) {
+		int x = (i % MAP_WIDTH), y = (i / MAP_WIDTH);
+		BlockInfo *info = &block_info[current_map->blocks[i].type];
+		if(info->active & BLOCK_DOOR) {
+			vec2 uv_min, uv_max;
+			vec2 p1, p2;
+			uint32_t color;
+
+			if(info->door.color)
+				color = info->door.color;
+			else
+				color = wall_color;
+
+			int t = info->door.tiles[(uint32_t)(time * info->door.fps) % info->door.n_tiles];
+
+			vec2 tile = {
+				(int)(t % 8) * 16.0 / 128.0 + 8.0 / 128.0,
+				(int)(t / 8) * 16.0 / 128.0 + 8.0 / 128.0,
+			};
+
+			vec2_sub(uv_min, tile, (vec2){ (8.0 - INSET) / 128.0, (8.0 - INSET) / 128.0 });
+			vec2_add(uv_max, tile, (vec2){ (8.0 - INSET) / 128.0, (8.0 - INSET) / 128.0 });
+
+			p1[0] = x + 0.5;
+			p1[1] = y + 0.0;
+
+			p2[0] = x + 0.5;
+			p2[1] = y + 1.0;
+			draw_wall(p1, p2, uv_min, uv_max, color);
+		}	
 	}
 }
 
@@ -781,6 +818,7 @@ game_render()
 	ceilcast();
 	floorcast();
 	draw_walls();
+	draw_doors();
 	draw_sprites();
 	draw_entities();
 
