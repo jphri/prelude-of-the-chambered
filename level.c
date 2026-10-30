@@ -93,6 +93,7 @@ decorate_map(Map *m)
 		case BLOCK_TYPE_SPAWN_EYE_BOSS:
 			e = create_entity(m, ENTITY_EYE_BOSS);
 			vec2_dup(e->position, (vec2){ x + 0.5, y + 0.5 });
+			m->blocks[i].type = BLOCK_TYPE_ICE;
 			break;
 		case BLOCK_TYPE_SPAWN_OGRE_BOSS:
 			e = create_entity(m, ENTITY_OGRE_BOSS);
