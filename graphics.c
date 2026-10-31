@@ -187,6 +187,17 @@ struct BlockInfo {
 			.n_tiles = 1,
 			.tiles = (int[]){ 5 },
 		}
+	},
+	[BLOCK_TYPE_SPIRIT_WALL] = {
+		.active = BLOCK_CEIL | BLOCK_FLOOR,
+		.ceil = {
+			.n_tiles = 1,
+			.tiles = (int[]) { 7 },
+		},
+		.floor = {
+			.n_tiles = 1,
+			.tiles = (int[]) { 7 },
+		},
 	}
 };
 
