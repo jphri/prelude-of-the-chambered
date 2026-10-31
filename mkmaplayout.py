@@ -60,6 +60,7 @@ def ler_pixels_em_hex(caminho_imagem):
                 if col == 0xff0005: block = "BLOCK_TYPE_SPAWN_EYE_BOSS"
                 if col == 0xff0006: block = "BLOCK_TYPE_SPAWN_GHOST"
                 if col == 0xff0007: block = "BLOCK_TYPE_SPAWN_GHOST_BOSS"
+                if col == 0x1A2108: block = "BLOCK_TYPE_VOID"
 
                 if block:
                     process_block(block, 0xFF - a, x, y, width)
