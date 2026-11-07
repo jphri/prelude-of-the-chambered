@@ -216,7 +216,14 @@ struct BlockInfo {
 			.n_tiles = 1,
 			.tiles = (int[]) { 11 },
 		},
-	}
+	},
+	[BLOCK_TYPE_SWITCH] = {
+		.active = BLOCK_WALL,
+		.wall = {
+			.n_tiles = 1,
+			.tiles = (int[]){ 2 },
+		},
+	},
 };
 
 void
