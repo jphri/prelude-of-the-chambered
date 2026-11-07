@@ -209,6 +209,13 @@ struct BlockInfo {
 			.n_tiles = 1,
 			.tiles = (int[]) { 7 },
 		},
+	},
+	[BLOCK_TYPE_FINAL_UNLOCK] = {
+		.active = BLOCK_WALL,
+		.wall = {
+			.n_tiles = 1,
+			.tiles = (int[]) { 11 },
+		},
 	}
 };
 
