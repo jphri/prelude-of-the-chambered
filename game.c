@@ -323,9 +323,26 @@ init_entities()
 	extern EntityDescriptor *entity_descriptor_tab[];
 	EntityDescriptor **ed = entity_descriptor_tab;
 	while(*ed) {
+		int id = ed - entity_descriptor_tab;
+		
 		EntityDescriptor *e = *ed;
-		update_tab[e->type] = e->update;
-
+		update_tab[id] = e->update;
 		ed++;
 	}
+}
+
+int
+entity_name_to_typeid(const char *name)
+{
+	extern EntityDescriptor *entity_descriptor_tab[];
+
+	EntityDescriptor **ed = entity_descriptor_tab;
+	while(*ed) {
+		int id = ed - entity_descriptor_tab;
+		EntityDescriptor *e = *ed;
+		if(strcmp(e->name, name) == 0)
+			return id;
+		ed++;
+	}
+	return -1;
 }

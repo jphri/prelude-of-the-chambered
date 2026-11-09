@@ -75,6 +75,7 @@ enum EntityType {
 
 struct EntityDescriptor {
 	EntityType type;
+	const char *name;
 	void (*update)(Entity *e, float delta);
 };
 
@@ -127,6 +128,8 @@ void overworld_map_init(void);
 
 Entity *create_entity(Map *, int type);
 void    remove_entity(Map *, Entity *e);
+
+int entity_name_to_typeid(const char *name);
 
 void interact(Block *b);
 
