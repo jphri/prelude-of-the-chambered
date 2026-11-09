@@ -51,8 +51,9 @@ main()
 		return EXIT_FAILURE;
 	}
 
-	textures_init();
 	game_init();
+	textures_init();
+	graphics_init();
 
 	running = true;
 	old_ticks = SDL_GetTicksNS();

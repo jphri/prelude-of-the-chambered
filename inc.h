@@ -74,13 +74,13 @@ enum EntityType {
 };
 
 struct EntityDescriptor {
-	EntityType type;
+	int type;
 	const char *name;
 	void (*update)(Entity *e, float delta);
 };
 
 struct Entity {
-	EntityType type;
+	int type;
 
 	int active;
 	float time;
@@ -116,6 +116,7 @@ struct MapConfig {
 };
 
 void textures_init(void);
+void graphics_init(void);
 uint32_t sample_texture(Texture *texture, vec2 uv);
 uint32_t sample_texture_color(Texture *texture, vec2 uv, uint32_t color);
 

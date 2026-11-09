@@ -31,6 +31,20 @@ static int wall_texture  = 0;
 static int ceil_texture  = 0;
 static int floor_texture = 0;
 
+static int entity_type_bat;
+static int entity_type_bat_boss;
+
+static int entity_type_boulder;
+
+static int entity_type_eye;
+static int entity_type_eye_boss;
+
+static int entity_type_ogre;
+static int entity_type_ogre_boss;
+
+static int entity_type_ghost;
+static int entity_type_ghost_boss;
+
 typedef struct BlockInfo BlockInfo;
 
 enum {
@@ -225,6 +239,20 @@ struct BlockInfo {
 		},
 	},
 };
+
+void
+graphics_init()
+{
+	entity_type_bat        = entity_name_to_typeid("bat");
+	entity_type_bat_boss   = entity_name_to_typeid("boss_bat");
+	entity_type_boulder    = entity_name_to_typeid("boulder");
+	entity_type_eye        = entity_name_to_typeid("eye");
+	entity_type_eye_boss   = entity_name_to_typeid("boss_eye");
+	entity_type_ogre       = entity_name_to_typeid("ogre");
+	entity_type_ogre_boss  = entity_name_to_typeid("boss_ogre");
+	entity_type_ghost      = entity_name_to_typeid("ghost");
+	entity_type_ghost_boss = entity_name_to_typeid("boss_ghost");
+}
 
 void
 draw_walls()
@@ -751,38 +779,26 @@ draw_entities(void)
 			uv2[0] -= 0.002; \
 			uv2[1] -= 0.002; \
 
-		switch(e->type) {
-		case ENTITY_BAT:
-		case ENTITY_BAT_BOSS:
+		if(e->type == entity_type_bat || e->type == entity_type_bat_boss) {
 			id = 32 + (int)(e->time * 10.0) % 2;
 			MAKE_UV(id);
-			draw_sprite(e->position, uv1, uv2, e->type == ENTITY_BAT ? 0xff003d75 : 0xff00ffff);
-			break;
-		case ENTITY_BOULDER:
+			draw_sprite(e->position, uv1, uv2, e->type == entity_type_bat ? 0xff003d75 : 0xff00ffff);
+		} else if(e->type == entity_type_boulder) {
 			id = 8 + (int)(e->time * 10.0) % 2;
 			MAKE_UV(id);
 			draw_sprite(e->position, uv1, uv2, 0xff93A2AF);
-			break;
-		case ENTITY_EYE:
-		case ENTITY_EYE_BOSS:
+		} else if(e->type == entity_type_eye || e->type == entity_type_eye_boss) {
 			id = 36 + (int)(e->time * 10.0) % 2;
 			MAKE_UV(id);
-			draw_sprite(e->position, uv1, uv2, e->type == ENTITY_EYE ? 0xffffec84 : 0xff00ffff);
-			break;
-		case ENTITY_OGRE:
-		case ENTITY_OGRE_BOSS:
+			draw_sprite(e->position, uv1, uv2, e->type == entity_type_eye ? 0xffffec84 : 0xff00ffff);
+		} else if(e->type == entity_type_ogre || e->type == entity_type_ogre_boss) {
 			id = 34 + (int)(e->time * 10.0) % 2;
 			MAKE_UV(id);
-			draw_sprite(e->position, uv1, uv2, e->type == ENTITY_OGRE ? 0xff21A882 : 0xff00ffff);
-			break;
-		case ENTITY_GHOST:
-		case ENTITY_GHOST_BOSS:
+			draw_sprite(e->position, uv1, uv2, e->type == entity_type_ogre ? 0xff21A882 : 0xff00ffff);
+		} else if(e->type == entity_type_ghost || e->type == entity_type_ghost_boss) {
 			id = 38 + (int)(e->time * 10.0) % 2;
 			MAKE_UV(id);
-			draw_sprite(e->position, uv1, uv2, e->type == ENTITY_GHOST ? 0xffffffff : 0xff00ffff);
-			break;
-		default:
-			break;
+			draw_sprite(e->position, uv1, uv2, e->type == entity_type_ghost ? 0xffffffff : 0xff00ffff);
 		}
 	}
 }
