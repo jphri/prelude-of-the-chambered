@@ -59,8 +59,8 @@ static int change_map_requested;
 void
 game_init()
 {
-	init_maps();
 	init_entities();
+	init_maps();
 
 	int mapid = find_map_config("start");
 	current_map_config = map_config_tab[mapid];
@@ -134,6 +134,9 @@ Entity *
 create_entity(Map *m, int type)
 {
 	Entity *e;
+	if(type < 0)
+		return NULL;
+
 	for(e = m->entities; e < m->entities + 2048; e++) {
 		if(!e->active)
 			break;
