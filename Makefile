@@ -1,6 +1,10 @@
 CFLAGS=`pkg-config --cflags sdl3` -Wall -Wextra -Werror -O3 -g
 LDFLAGS=`pkg-config --libs sdl3` -O3 -lm
 
+ENTITIES=\
+	bat\
+	player
+
 OBJ=main.o\
 	game.o\
 	texture.o\
@@ -14,7 +18,9 @@ OBJ=main.o\
 	crypt_level.o\
 	temple_level.o\
 	level_layouts.o\
-	map_tab.o
+	map_tab.o\
+	entity_tab.o\
+	$(addsuffix .o,$(ENTITIES)) 
 
 LAYOUTS=level/crypt.png level/dungeon.png level/ice.png level/overworld.png level/start.png level/temple.png
 TEXTURES=textures/floors.png textures/sky.png textures/sprites.png textures/walls.png
@@ -27,6 +33,7 @@ clean:
 	rm -f level_layouts.c
 	rm -f textures.c
 	rm -f map_tab.c
+	rm -f entity_tab.c
 
 game: $(OBJ)
 	$(CC) -o $@ $^ $(LDFLAGS)
@@ -52,6 +59,9 @@ textures.c: $(TEXUTRES)
 
 map_tab.c:
 	./mkmaptab start dungeon overworld ice crypt temple > map_tab.c
+
+entity_tab.c:
+	./mkenttab $(ENTITIES) > entity_tab.c
 
 start_level_layout.c: level/start.png
 	./mkmaplayout.py level/start.png start_level > start_level_layout.c

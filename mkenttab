@@ -1,0 +1,19 @@
+#!/bin/sh
+
+echo '#include <stdint.h>'
+echo '#include "vecmath.h"'
+echo '#include "inc.h"'
+
+echo
+
+for ENTITY in $@; do
+	echo "extern EntityDescriptor entity_descriptor_${ENTITY};"
+done
+
+echo 'EntityDescriptor *entity_descriptor_tab[] = {'
+for LEVEL in $@; do
+	echo "	&entity_descriptor_${LEVEL},"
+done
+echo '	NULL'
+echo '};'
+

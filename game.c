@@ -12,11 +12,7 @@ Entity player;
 Map *current_map;
 MapConfig *current_map_config;
 
-static void interact(Block *b);
-
 static void entity_update(Entity *e, float delta);
-static void player_update(Entity *e, float delta);
-static void bat_update(Entity *e, float delta);
 
 static void entity_physics(float delta);
 static void entity_physics_proc(Entity *e, float delta);
@@ -25,6 +21,7 @@ static int is_free(vec2 p);
 static void transport_step_in(Block *block, Entity *e);
 static void transport_step_out(Block *block, Entity *e);
 
+static void init_entities(void);
 static void init_maps(void);
 static int find_map_config(const char *name);
 static void switch_level(int mapid, vec2 position);
@@ -49,8 +46,6 @@ static struct {
 };
 
 void (*update_tab[32])(Entity *e, float delta) = {
-	[ENTITY_BAT] = bat_update,
-	[ENTITY_PLAYER] = player_update,
 };
 
 int move_forward, move_backward, turn_left, turn_right, move_left, move_right, move_inter;
@@ -65,6 +60,7 @@ void
 game_init()
 {
 	init_maps();
+	init_entities();
 
 	int mapid = find_map_config("start");
 	current_map_config = map_config_tab[mapid];
@@ -101,55 +97,6 @@ game_update(float delta)
 }
 
 void
-player_update(Entity *e, float delta)
-{
-	int walk = 0;
-	float yaw_cosv, yaw_sinv;
-
-	if(turn_left) {
-		e->yaw += delta * 3;
-	}
-
-	if(turn_right) {
-		e->yaw -= delta * 3;
-	}
-
-	yaw_cosv = cosf(e->yaw);
-	yaw_sinv = sinf(e->yaw);
-
-	e->direction[0] = 0.0 * yaw_cosv - 1.0 * yaw_sinv;
-	e->direction[1] = 0.0 * yaw_sinv + 1.0 * yaw_cosv;
-	vec2 left = { -e->direction[1], e->direction[0] };
-
-	if(move_inter) {
-		vec2 p;
-		vec2_add_scaled(p, e->position, e->direction, 1);
-		vec2_floor(p, p);
-
-		int px = p[0];
-		int py = p[1];
-
-		Block *b = &current_map->blocks[px + py * 64];
-		interact(b);
-
-		move_inter = 0;
-	}
-
-	vec2_dup(e->speed, (vec2){ 0.0, 0.0 });
-	if(move_forward) vec2_add_scaled(e->speed, e->speed, e->direction, 2.0);
-	if(move_backward) vec2_sub_scaled(e->speed, e->speed, e->direction, 2.0);	
-	if(move_left) vec2_add_scaled(e->speed, e->speed, left, 2.0);
-	if(move_right) vec2_sub_scaled(e->speed, e->speed, left, 2.0);
-
-	walk = move_forward || move_backward || move_left || move_right;
-	if(walk) {
-		e->move_time += delta;
-	} else {
-		e->move_time = 0;
-	}
-}
-
-void
 entity_update(Entity *e, float delta)
 {
 	if(!e->active)
@@ -180,21 +127,6 @@ entity_update(Entity *e, float delta)
 
 		if(block_info[newb->type].step_in)
 			block_info[newb->type].step_in(newb, e);
-	}
-}
-
-void
-bat_update(Entity *e, float delta)
-{
-	e->move_time += delta;
-	if(e->move_time > 1.0) {
-
-		e->move_time = 0;
-		e->speed[0] = rand() - RAND_MAX / 2;
-		e->speed[1] = rand() - RAND_MAX / 2;
-
-		vec2_normalize(e->speed, e->speed);
-		vec2_mul(e->speed, e->speed, (vec2){ 0.5, 0.5 });
 	}
 }
 
@@ -285,10 +217,7 @@ is_free(vec2 p)
 	if(block_info[current_map->blocks[x0 + y1 * MAP_WIDTH].type].blocked) collision = 1;
 	if(block_info[current_map->blocks[x1 + y1 * MAP_WIDTH].type].blocked) collision = 1;
 
-	if(!collision)
-		return 1;
-	
-	return 0;
+	return !collision;
 }
 
 void
@@ -370,5 +299,33 @@ init_maps()
 		decorate_map(map_tab + mapid);
 
 		c++;
+	}
+}
+
+void 
+bat_update(Entity *e, float delta)
+{
+	e->move_time += delta;
+	if(e->move_time > 1.0) {
+
+		e->move_time = 0;
+		e->speed[0] = rand() - RAND_MAX / 2;
+		e->speed[1] = rand() - RAND_MAX / 2;
+
+		vec2_normalize(e->speed, e->speed);
+		vec2_mul(e->speed, e->speed, (vec2){ 0.5, 0.5 });
+	}
+}
+
+void 
+init_entities()
+{
+	extern EntityDescriptor *entity_descriptor_tab[];
+	EntityDescriptor **ed = entity_descriptor_tab;
+	while(*ed) {
+		EntityDescriptor *e = *ed;
+		update_tab[e->type] = e->update;
+
+		ed++;
 	}
 }

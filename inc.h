@@ -11,6 +11,8 @@ typedef struct Entity Entity;
 typedef struct Level Level;
 typedef struct Texture Texture;
 typedef struct MapConfig MapConfig;
+typedef enum EntityType EntityType;
+typedef struct EntityDescriptor EntityDescriptor;
 
 struct Block {
 	enum {
@@ -58,19 +60,26 @@ struct Block {
 
 typedef Block MapLayout[MAP_WIDTH*MAP_HEIGHT];
 
+enum EntityType {
+	ENTITY_BAT,
+	ENTITY_PLAYER,
+	ENTITY_BOULDER,
+	ENTITY_EYE,
+	ENTITY_OGRE,
+	ENTITY_GHOST,
+	ENTITY_BAT_BOSS,
+	ENTITY_OGRE_BOSS,
+	ENTITY_EYE_BOSS,
+	ENTITY_GHOST_BOSS,
+};
+
+struct EntityDescriptor {
+	EntityType type;
+	void (*update)(Entity *e, float delta);
+};
+
 struct Entity {
-	enum {
-		ENTITY_BAT,
-		ENTITY_PLAYER,
-		ENTITY_BOULDER,
-		ENTITY_EYE,
-		ENTITY_OGRE,
-		ENTITY_GHOST,
-		ENTITY_BAT_BOSS,
-		ENTITY_OGRE_BOSS,
-		ENTITY_EYE_BOSS,
-		ENTITY_GHOST_BOSS,
-	} type;
+	EntityType type;
 
 	int active;
 	float time;
@@ -87,7 +96,6 @@ struct Map {
 
 	Entity entities[2048];
 	Block blocks[MAP_WIDTH * MAP_HEIGHT];
-
 };
 
 struct Texture {
@@ -119,6 +127,8 @@ void overworld_map_init(void);
 
 Entity *create_entity(Map *, int type);
 void    remove_entity(Map *, Entity *e);
+
+void interact(Block *b);
 
 extern uint32_t *pixels;
 extern float    *z_buffer;
