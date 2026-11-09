@@ -3,6 +3,18 @@
 #include "vecmath.h"
 #include "inc.h"
 
+static int entity_type_bat;
+static int entity_type_bat_boss;
+static int entity_type_boulder;
+static int entity_type_eye;
+static int entity_type_eye_boss;
+static int entity_type_ogre;
+static int entity_type_ogre_boss;
+static int entity_type_ghost;
+static int entity_type_ghost_boss;
+
+static int init_types;
+
 int
 find_ladder(Map *map, int id, int *xout, int *yout)
 {
@@ -21,6 +33,20 @@ find_ladder(Map *map, int id, int *xout, int *yout)
 void
 decorate_map(Map *m)
 {
+	if(!init_types) {
+		init_types = 1;
+
+		entity_type_bat        = entity_name_to_typeid("bat");
+		entity_type_bat_boss   = entity_name_to_typeid("boss_bat");
+		entity_type_boulder    = entity_name_to_typeid("boulder");
+		entity_type_eye        = entity_name_to_typeid("eye");
+		entity_type_eye_boss   = entity_name_to_typeid("boss_eye");
+		entity_type_ogre       = entity_name_to_typeid("ogre");
+		entity_type_ogre_boss  = entity_name_to_typeid("boss_ogre");
+		entity_type_ghost      = entity_name_to_typeid("ghost");
+		entity_type_ghost_boss = entity_name_to_typeid("boss_ghost");
+	}
+
 	for(int i = 0; i < 64 * 64; i++) {
 		int x = i % 64;
 		int y = i / 64;
@@ -67,40 +93,40 @@ decorate_map(Map *m)
 			m->spawn[1] = y + 0.5;
 			break;
 		case BLOCK_TYPE_SPAWN_BAT:
-			e = create_entity(m, ENTITY_BAT);
+			e = create_entity(m, entity_type_bat);
 			vec2_dup(e->position, (vec2){ x + 0.5, y + 0.5 });
 			break;
 		case BLOCK_TYPE_SPAWN_BAT_BOSS:
-			e = create_entity(m, ENTITY_BAT_BOSS);
+			e = create_entity(m, entity_type_bat_boss);
 			vec2_dup(e->position, (vec2){ x + 0.5, y + 0.5 });
 			break;
 		case BLOCK_TYPE_SPAWN_BOULDER:
-			e = create_entity(m, ENTITY_BOULDER);
+			e = create_entity(m, entity_type_boulder);
 			vec2_dup(e->position, (vec2){ x + 0.5, y + 0.5 });
 			break;
 		case BLOCK_TYPE_SPAWN_EYE:
-			e = create_entity(m, ENTITY_EYE);
+			e = create_entity(m, entity_type_eye);
 			vec2_dup(e->position, (vec2){ x + 0.5, y + 0.5 });
 			break;
 		case BLOCK_TYPE_SPAWN_OGRE:
-			e = create_entity(m, ENTITY_OGRE);
+			e = create_entity(m, entity_type_ogre);
 			vec2_dup(e->position, (vec2){ x + 0.5, y + 0.5 });
 			break;
 		case BLOCK_TYPE_SPAWN_GHOST:
-			e = create_entity(m, ENTITY_GHOST);
+			e = create_entity(m, entity_type_ogre);
 			vec2_dup(e->position, (vec2){ x + 0.5, y + 0.5 });
 			break;
 		case BLOCK_TYPE_SPAWN_EYE_BOSS:
-			e = create_entity(m, ENTITY_EYE_BOSS);
+			e = create_entity(m, entity_type_eye_boss);
 			vec2_dup(e->position, (vec2){ x + 0.5, y + 0.5 });
 			m->blocks[i].type = BLOCK_TYPE_ICE;
 			break;
 		case BLOCK_TYPE_SPAWN_OGRE_BOSS:
-			e = create_entity(m, ENTITY_OGRE_BOSS);
+			e = create_entity(m, entity_type_ogre_boss);
 			vec2_dup(e->position, (vec2){ x + 0.5, y + 0.5 });
 			break;
 		case BLOCK_TYPE_SPAWN_GHOST_BOSS:
-			e = create_entity(m, ENTITY_GHOST_BOSS);
+			e = create_entity(m, entity_type_ghost_boss);
 			vec2_dup(e->position, (vec2){ x + 0.5, y + 0.5 });
 			break;
 		default:
