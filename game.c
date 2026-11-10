@@ -26,6 +26,8 @@ static void init_maps(void);
 static int find_map_config(const char *name);
 static void switch_level(int mapid, vec2 position);
 
+static int entity_type_player;
+
 static struct {
 	int blocked;
 	void (*step_in)(Block *block, Entity *e);
@@ -66,7 +68,9 @@ game_init()
 	current_map_config = map_config_tab[mapid];
 	current_map = &map_tab[mapid];
 
-	player.type        = ENTITY_PLAYER;
+	entity_type_player = entity_name_to_typeid("player");
+
+	player.type        = entity_type_player;
 	player.active      = 1;
 	player.position[0] = current_map->spawn[0];
 	player.position[1] = current_map->spawn[1]; 
@@ -243,7 +247,7 @@ transport_step_in(Block *b, Entity *e)
 {
 	int x, y;
 
-	if(e->type != ENTITY_PLAYER)
+	if(e->type != entity_type_player)
 		return;
 	
 	if(b->wait)
@@ -261,7 +265,7 @@ transport_step_in(Block *b, Entity *e)
 void
 transport_step_out(Block *block, Entity *e)
 {
-	if(e->type != ENTITY_PLAYER)
+	if(e->type != entity_type_player)
 		return;
 	block->wait = 0;
 }
