@@ -6,6 +6,10 @@
 
 #define INSET 1.0
 
+#define MIN_VIEW_Z (0.1)
+#define MAX_VIEW_Z (3.5)
+#define INV_MIN_VIEW_Z (1.0 / MIN_VIEW_Z)
+
 static void update_world_info(void);
 
 static void ceilcast(void);
@@ -440,7 +444,7 @@ ceilcast()
 		if(zz < 0)
 			zz *= -1.0;
 
-		if(zz > 20)
+		if(zz > MAX_VIEW_Z)
 			continue;
 
 		vec4 p1 = { -zz, yy, zz, 1.0 };
@@ -507,7 +511,7 @@ floorcast()
 		if(zz < 0)
 			zz *= -1.0;
 
-		if(zz > 20)
+		if(zz > MAX_VIEW_Z)
 			continue;
 
 		vec4 p1 = { -zz, yy, zz, 1.0 };
@@ -575,6 +579,8 @@ draw_wall(vec2 pp1, vec2 pp2, vec2 uv1, vec2 uv2, uint32_t color)
 	vec4 v1, v2;
 	mat4_mul_vec4(v1, view, v1_bottom);
 	mat4_mul_vec4(v2, view, v2_bottom);
+
+	if(v1[2] >= MAX_VIEW_Z && v2[2] >= MAX_VIEW_Z) return;
 
 	if (v1[2] <= 0.1f && v2[2] <= 0.1f) return;
 
@@ -657,6 +663,9 @@ draw_sprite(vec2 position, vec2 uv1, vec2 uv2, uint32_t color)
 	mat4_mul_vec4(p, view, p);
 
 	if(p[2] <= 0.1)
+		return;
+	
+	if(p[2] >= MAX_VIEW_Z)
 		return;
 
 	float inv_z = 1.0 / p[2];
@@ -813,6 +822,8 @@ post_process()
 		{15,  7, 13,  5}
 	};
 
+	const float slope = (1.0) / (MIN_VIEW_Z - MAX_VIEW_Z);
+
 	for(int y = 0; y < HEIGHT; y++)
 		for(int x = 0; x < WIDTH; x++) {
 			uint32_t pixel = pixels[x + y * WIDTH];
@@ -820,13 +831,18 @@ post_process()
 			int32_t g = (pixel >>  8) & 0xFF;
 			int32_t b = (pixel >>  0) & 0xFF;
 
-			int32_t br = z_buffer[x + y * WIDTH] * 0xFF;
+			float z = 1.0 / z_buffer[x + y * WIDTH];
+			float sl = slope * (z - MAX_VIEW_Z);
+
+			int32_t br = (sl) * 0xFF;
 			if(br > 0xFF) 
 				br = 0xFF;
 
 			r = (int32_t)(r * br) >> 8;
 			g = (int32_t)(g * br) >> 8;
 			b = (int32_t)(b * br) >> 8;
+
+			(void)kernel;
 
 			int32_t threshold = kernel[y % 4][x % 4];
 			r = r + (threshold - 8) * 1;
