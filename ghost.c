@@ -7,6 +7,5 @@
 #include "inc.h"
 
 EntityDescriptor entity_descriptor_ghost = {
-	.type = ENTITY_BAT,
 	.name = "ghost",
 };

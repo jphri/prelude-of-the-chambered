@@ -56,7 +56,6 @@ player_update(Entity *e, float delta)
 }
 
 EntityDescriptor entity_descriptor_player = {
-	.type = ENTITY_PLAYER,
 	.name = "player",
 	.update = player_update,
 };

@@ -11,7 +11,6 @@ typedef struct Entity Entity;
 typedef struct Level Level;
 typedef struct Texture Texture;
 typedef struct MapConfig MapConfig;
-typedef enum EntityType EntityType;
 typedef struct EntityDescriptor EntityDescriptor;
 
 struct Block {
@@ -60,28 +59,13 @@ struct Block {
 
 typedef Block MapLayout[MAP_WIDTH*MAP_HEIGHT];
 
-enum EntityType {
-	ENTITY_BAT,
-	ENTITY_PLAYER,
-	ENTITY_BOULDER,
-	ENTITY_EYE,
-	ENTITY_OGRE,
-	ENTITY_GHOST,
-	ENTITY_BAT_BOSS,
-	ENTITY_OGRE_BOSS,
-	ENTITY_EYE_BOSS,
-	ENTITY_GHOST_BOSS,
-};
-
 struct EntityDescriptor {
-	int type;
 	const char *name;
 	void (*update)(Entity *e, float delta);
 };
 
 struct Entity {
 	int type;
-
 	int active;
 	float time;
 	float move_time;

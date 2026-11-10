@@ -46,7 +46,7 @@ clean:
 game: $(OBJ)
 	$(CC) -o $@ $^ $(LDFLAGS)
 
-%.o: %.c
+%.o: %.c inc.h
 	$(CC) -c -o $@ $< $(CFLAGS)
 
 level_layouts.c: mkmaplayout.py $(LAYOUTS)

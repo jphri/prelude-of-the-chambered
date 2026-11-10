@@ -22,7 +22,6 @@ bat_update(Entity *e, float delta)
 }
 
 EntityDescriptor entity_descriptor_bat = {
-	.type = ENTITY_BAT,
 	.name = "bat",
 	.update = bat_update,
 };
