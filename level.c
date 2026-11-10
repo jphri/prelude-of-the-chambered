@@ -113,7 +113,7 @@ decorate_map(Map *m)
 				vec2_dup(e->position, (vec2){ x + 0.5, y + 0.5 });
 			break;
 		case BLOCK_TYPE_SPAWN_GHOST:
-			if((e = create_entity(m, entity_type_ogre)))
+			if((e = create_entity(m, entity_type_ghost)))
 				vec2_dup(e->position, (vec2){ x + 0.5, y + 0.5 });
 			break;
 		case BLOCK_TYPE_SPAWN_EYE_BOSS:
