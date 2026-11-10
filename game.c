@@ -28,6 +28,8 @@ static void switch_level(int mapid, vec2 position);
 
 static int entity_type_player;
 
+extern EntityDescriptor *entity_descriptor_tab[];
+
 static struct {
 	int blocked;
 	void (*step_in)(Block *block, Entity *e);
@@ -45,9 +47,6 @@ static struct {
 	[BLOCK_TYPE_VANISH] = { .blocked = 1 },
 	[BLOCK_TYPE_LADDER] = { .step_in = transport_step_in, .step_out = transport_step_out, },
 	[BLOCK_TYPE_LADDER_UPPER] = { .step_in = transport_step_in, .step_out = transport_step_out, },
-};
-
-void (*update_tab[32])(Entity *e, float delta) = {
 };
 
 int move_forward, move_backward, turn_left, turn_right, move_left, move_right, move_inter;
@@ -108,8 +107,8 @@ entity_update(Entity *e, float delta)
 
 	e->time += delta;
 
-	if(update_tab[e->type])
-		update_tab[e->type](e, delta);
+	if(entity_descriptor_tab[e->type]->update)
+		entity_descriptor_tab[e->type]->update(e, delta);
 
 	int old, new;
 	old = e->tile_rr;
@@ -327,15 +326,6 @@ bat_update(Entity *e, float delta)
 void 
 init_entities()
 {
-	extern EntityDescriptor *entity_descriptor_tab[];
-	EntityDescriptor **ed = entity_descriptor_tab;
-	while(*ed) {
-		int id = ed - entity_descriptor_tab;
-		
-		EntityDescriptor *e = *ed;
-		update_tab[id] = e->update;
-		ed++;
-	}
 }
 
 int
