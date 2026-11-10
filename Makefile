@@ -2,8 +2,16 @@ CFLAGS=`pkg-config --cflags sdl3` -Wall -Wextra -Werror -O3 -g
 LDFLAGS=`pkg-config --libs sdl3` -O3 -lm
 
 ENTITIES=\
-	bat\
-	player
+	bat \
+	eye \
+	ogre \
+	ghost \
+	boss_bat \
+	boss_eye \
+	boss_ogre \
+	boss_ghost \
+	player \
+	boulder \
 
 OBJ=main.o\
 	game.o\
