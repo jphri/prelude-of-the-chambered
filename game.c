@@ -80,7 +80,7 @@ game_update(float delta)
 
 	for(int i = 0; i < 2048; i++) {
 		Entity *e = entity_list + i;
-		if(!e->active || e->map_id != player->map_id)
+		if(!e->active)
 			continue;
 		entity_update(e, delta);
 	}
