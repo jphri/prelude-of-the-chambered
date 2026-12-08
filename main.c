@@ -94,7 +94,8 @@ main()
 		fps++;
 
 		if(fps_time > 1.0) {
-			printf("FPS: %d\n", fps);
+			extern int __debug_entity_count;
+			printf("FPS: %d | entity count: %d\n", fps, __debug_entity_count);
 			fps_time = 0;
 			fps = 0;
 		}

@@ -6,6 +6,7 @@
 #include "inc.h"
 
 Entity entity_list[2048];
+int    __debug_entity_count;
 
 Entity *
 create_entity(int type)
@@ -21,6 +22,7 @@ create_entity(int type)
 	Entity *e = entity_list + i;
 	e->active = 1;
 	e->type = type;
+	__debug_entity_count++;
 	return e;
 }
 
@@ -29,4 +31,5 @@ remove_entity(Entity *e)
 {
 	assert(e->active != 0);
 	e->active = 0;
+	__debug_entity_count--;
 }
