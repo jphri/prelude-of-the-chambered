@@ -74,6 +74,7 @@ game_init()
 	player.position[0] = current_map->spawn[0];
 	player.position[1] = current_map->spawn[1]; 
 	player.yaw = M_PI;
+	player.map_id = mapid;
 }
 
 void
@@ -95,6 +96,7 @@ game_update(float delta)
 		change_map_requested = 0;
 		current_map_config = map_config_tab[change_map.mapid];
 		current_map = &map_tab[change_map.mapid];
+		player.map_id = change_map.mapid;
 		vec2_dup(player.position, change_map.position);
 	}
 }
