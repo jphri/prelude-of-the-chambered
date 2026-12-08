@@ -1,0 +1,32 @@
+#include <assert.h>
+#include <stdint.h>
+
+#include "vecmath.h"
+
+#include "inc.h"
+
+Entity entity_list[2048];
+
+Entity *
+create_entity(int type)
+{
+	int i;
+	for(i = 0; i < 2048; i++) {
+		if(!entity_list[i].active)
+			break;
+	}
+	if(i == 2048)
+		return NULL;
+
+	Entity *e = entity_list + i;
+	e->active = 1;
+	e->type = type;
+	return e;
+}
+
+void
+remove_entity(Entity *e)
+{
+	assert(e->active != 0);
+	e->active = 0;
+}

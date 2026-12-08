@@ -783,11 +783,10 @@ draw_entities(void)
 {
 	int id;
 	vec2 uv1, uv2;
-	Map *current_map = map_tab + player.map_id;
 
 	for(int i = 0; i < 2048; i++) {
-		Entity *e = current_map->entities + i;
-		if(!e->active)
+		Entity *e = entity_list + i;
+		if(!e->active || e->map_id != player.map_id)
 			continue;
 
 		#define MAKE_UV(ID) \

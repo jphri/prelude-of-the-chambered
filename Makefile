@@ -28,6 +28,7 @@ OBJ=main.o\
 	level_layouts.o\
 	map_tab.o\
 	entity_tab.o\
+	entity.o\
 	$(addsuffix .o,$(ENTITIES)) 
 
 LAYOUTS=level/crypt.png level/dungeon.png level/ice.png level/overworld.png level/start.png level/temple.png

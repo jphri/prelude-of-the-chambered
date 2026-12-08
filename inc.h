@@ -79,8 +79,6 @@ struct Entity {
 
 struct Map {
 	vec2 spawn;
-
-	Entity entities[2048];
 	Block blocks[MAP_WIDTH * MAP_HEIGHT];
 };
 
@@ -112,8 +110,8 @@ void start_map_init(void);
 void dungeon_map_init(void);
 void overworld_map_init(void);
 
-Entity *create_entity(Map *, int type);
-void    remove_entity(Map *, Entity *e);
+Entity *create_entity(int type);
+void    remove_entity(Entity *);
 
 int entity_name_to_typeid(const char *name);
 
@@ -123,6 +121,7 @@ extern uint32_t *pixels;
 extern float    *z_buffer;
 extern int move_forward, move_backward, turn_left, turn_right, move_left, move_right, move_inter;
 
+extern Entity entity_list[2048];
 extern Entity player;
 
 extern MapConfig *map_config_tab[];

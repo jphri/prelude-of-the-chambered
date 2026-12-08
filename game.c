@@ -82,11 +82,9 @@ game_update(float delta)
 	entity_physics(delta);
 
 	entity_update(&player, delta);
-	Map *current_map = map_tab + player.map_id;
-
 	for(int i = 0; i < 2048; i++) {
-		Entity *e = current_map->entities + i;
-		if(!e->active)
+		Entity *e = entity_list + i;
+		if(!e->active || e->map_id != player.map_id)
 			continue;
 		entity_update(e, delta);
 	}
@@ -134,40 +132,13 @@ entity_update(Entity *e, float delta)
 	}
 }
 
-Entity *
-create_entity(Map *m, int type)
-{
-	Entity *e;
-	if(type < 0)
-		return NULL;
-
-	for(e = m->entities; e < m->entities + 2048; e++) {
-		if(!e->active)
-			break;
-	}
-	if(e == m->entities + 2048)
-		return NULL;
-	memset(e, 0, sizeof(*e));
-	e->type = type;
-	e->active = 1;
-	return e;
-}
-
-void
-remove_entity(Map *m, Entity *e)
-{
-	(void)m;
-	e->active = 0;
-}
-
 void
 entity_physics(float delta)
 {
 	Entity *e;
 
 	entity_physics_proc(&player, delta);
-	Map *current_map = map_tab + player.map_id;
-	for(e = current_map->entities; e < current_map->entities + 2048; e++) {
+	for(e = entity_list; e < entity_list + 2048; e++) {
 		entity_physics_proc(e, delta);
 	}
 }
