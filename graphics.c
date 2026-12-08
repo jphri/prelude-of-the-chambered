@@ -261,6 +261,8 @@ graphics_init()
 void
 draw_walls()
 {
+	Map *current_map = map_tab + player->map_id;
+
 	for(int i = 0; i < MAP_WIDTH * MAP_HEIGHT; i++) {
 		int x = (i % MAP_WIDTH), y = (i / MAP_WIDTH);
 		BlockInfo *info = &block_info[current_map->blocks[i].type];
@@ -326,6 +328,8 @@ draw_walls()
 void
 draw_doors()
 {
+	Map *current_map = map_tab + player->map_id;
+
 	for(int i = 0; i < MAP_WIDTH * MAP_HEIGHT; i++) {
 		int x = (i % MAP_WIDTH), y = (i / MAP_WIDTH);
 		BlockInfo *info = &block_info[current_map->blocks[i].type];
@@ -371,6 +375,8 @@ draw_doors()
 void
 draw_sprites()
 {
+	Map *current_map = map_tab + player->map_id;
+
 	for(int i = 0; i < MAP_WIDTH * MAP_HEIGHT; i++) {
 		int x = (i % MAP_WIDTH), y = (i / MAP_WIDTH);
 		BlockInfo *info = &block_info[current_map->blocks[i].type];
@@ -437,6 +443,8 @@ draw_sky()
 void
 ceilcast()
 {
+	Map *current_map = map_tab + player->map_id;
+
 	for(int y = 0; y < HEIGHT / 2; y++) {
 		float yy = 2.0f * ((1 - y / (float)HEIGHT) - 0.5);
 		float zz = ((-camera_height + 0.5) / yy);
@@ -504,6 +512,8 @@ ceilcast()
 void
 floorcast()
 {
+	Map *current_map = map_tab + player->map_id;
+
 	for(int y = HEIGHT / 2; y < HEIGHT; y++) {
 		float yy = 2.0f * ((1 - y / (float)HEIGHT) - 0.5);
 		float zz = -((camera_height + 0.5) / yy);
@@ -723,19 +733,19 @@ update_view(void)
 	mat4_ident(view);
 	mat4_ident(floorcast_view);
 
-	vec3 left = { -player.direction[1], 0.0, player.direction[0] };
-	actual_camera[0] = player.position[0];
+	vec3 left = { -player->direction[1], 0.0, player->direction[0] };
+	actual_camera[0] = player->position[0];
 	actual_camera[1] = 0.0;
-	actual_camera[2] = player.position[1];
-	actual_camera[0] += (sinf(player.move_time * 1.5f * 2 * M_PI) * 0.025f) * left[0];
-	actual_camera[1]  = fabsf(cosf(player.move_time * 1.5f * 2 * M_PI) * 0.05f);
-	actual_camera[2] += (sinf(player.move_time * 1.5f * 2 * M_PI) * 0.025f) * left[2];
+	actual_camera[2] = player->position[1];
+	actual_camera[0] += (sinf(player->move_time * 1.5f * 2 * M_PI) * 0.025f) * left[0];
+	actual_camera[1]  = fabsf(cosf(player->move_time * 1.5f * 2 * M_PI) * 0.05f);
+	actual_camera[2] += (sinf(player->move_time * 1.5f * 2 * M_PI) * 0.025f) * left[2];
 
-	camera_yaw = player.yaw;
+	camera_yaw = player->yaw;
 	camera_height = actual_camera[1];
 
-	const float view_sinv = sinf(-player.yaw);
-	const float view_cosv = cosf(-player.yaw);
+	const float view_sinv = sinf(-player->yaw);
+	const float view_cosv = cosf(-player->yaw);
 	const float floorcast_sinv = -view_sinv;
 	const float floorcast_cosv =  view_cosv;
 
@@ -773,9 +783,10 @@ draw_entities(void)
 {
 	int id;
 	vec2 uv1, uv2;
+
 	for(int i = 0; i < 2048; i++) {
-		Entity *e = current_map->entities + i;
-		if(!e->active)
+		Entity *e = entity_list + i;
+		if(!e->active || e->map_id != player->map_id)
 			continue;
 
 		#define MAKE_UV(ID) \
@@ -873,6 +884,8 @@ void
 update_world_info(void)
 {
 	static MapConfig *old_map_config;
+
+	MapConfig *current_map_config = map_config_tab[player->map_id];
 
 	if(old_map_config != current_map_config) {
 		old_map_config = current_map_config;

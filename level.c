@@ -93,41 +93,59 @@ decorate_map(Map *m)
 			m->spawn[1] = y + 0.5;
 			break;
 		case BLOCK_TYPE_SPAWN_BAT:
-			if((e = create_entity(m, entity_type_bat)))
+			if((e = create_entity(entity_type_bat))) {
+				e->map_id = m - map_tab;
 				vec2_dup(e->position, (vec2){ x + 0.5, y + 0.5 });
+			}
 			break;
 		case BLOCK_TYPE_SPAWN_BAT_BOSS:
-			if((e = create_entity(m, entity_type_bat_boss)))
+			if((e = create_entity(entity_type_bat_boss))) {
+				e->map_id = m - map_tab;
 				vec2_dup(e->position, (vec2){ x + 0.5, y + 0.5 });
+			}
 			break;
 		case BLOCK_TYPE_SPAWN_BOULDER:
-			if((e = create_entity(m, entity_type_boulder)))
+			if((e = create_entity(entity_type_boulder))) {
+				e->map_id = m - map_tab;
 				vec2_dup(e->position, (vec2){ x + 0.5, y + 0.5 });
+			}
 			break;
 		case BLOCK_TYPE_SPAWN_EYE:
-			if((e = create_entity(m, entity_type_eye)))
+			if((e = create_entity(entity_type_eye))) {
+				e->map_id = m - map_tab;
 				vec2_dup(e->position, (vec2){ x + 0.5, y + 0.5 });
+			}
 			break;
 		case BLOCK_TYPE_SPAWN_OGRE:
-			if((e = create_entity(m, entity_type_ogre)))
+			if((e = create_entity(entity_type_ogre))) {
+				e->map_id = m - map_tab;
 				vec2_dup(e->position, (vec2){ x + 0.5, y + 0.5 });
+			}
 			break;
 		case BLOCK_TYPE_SPAWN_GHOST:
-			if((e = create_entity(m, entity_type_ghost)))
+			if((e = create_entity(entity_type_ghost))) {
+				e->map_id = m - map_tab;
 				vec2_dup(e->position, (vec2){ x + 0.5, y + 0.5 });
+			}
 			break;
 		case BLOCK_TYPE_SPAWN_EYE_BOSS:
-			if((e = create_entity(m, entity_type_eye_boss)))
+			if((e = create_entity(entity_type_eye_boss))) {
+				e->map_id = m - map_tab;
 				vec2_dup(e->position, (vec2){ x + 0.5, y + 0.5 });
+			}
 			m->blocks[i].type = BLOCK_TYPE_ICE;
 			break;
 		case BLOCK_TYPE_SPAWN_OGRE_BOSS:
-			if(((e = create_entity(m, entity_type_ogre_boss))))
+			if(((e = create_entity(entity_type_ogre_boss)))) {
+				e->map_id = m - map_tab;
 				vec2_dup(e->position, (vec2){ x + 0.5, y + 0.5 });
+			}
 			break;
 		case BLOCK_TYPE_SPAWN_GHOST_BOSS:
-			if(((e = create_entity(m, entity_type_ghost_boss))))
+			if(((e = create_entity(entity_type_ghost_boss)))) {
+				e->map_id = m - map_tab;
 				vec2_dup(e->position, (vec2){ x + 0.5, y + 0.5 });
+			}
 			break;
 		default:
 			break;

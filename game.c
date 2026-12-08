@@ -8,15 +8,13 @@
 #include "inc.h"
 
 float time;
-Entity player;
-Map *current_map;
-MapConfig *current_map_config;
+Entity *player;
 
 static void entity_update(Entity *e, float delta);
 
 static void entity_physics(float delta);
 static void entity_physics_proc(Entity *e, float delta);
-static int is_free(vec2 p);
+static int is_free(Map *map, vec2 p);
 
 static void transport_step_in(Block *block, Entity *e);
 static void transport_step_out(Block *block, Entity *e);
@@ -64,16 +62,14 @@ game_init()
 	init_maps();
 
 	int mapid = find_map_config("start");
-	current_map_config = map_config_tab[mapid];
-	current_map = &map_tab[mapid];
-
 	entity_type_player = entity_name_to_typeid("player");
 
-	player.type        = entity_type_player;
-	player.active      = 1;
-	player.position[0] = current_map->spawn[0];
-	player.position[1] = current_map->spawn[1]; 
-	player.yaw = M_PI;
+	Map *map = map_tab + mapid;
+
+	player = create_entity(entity_type_player);
+	player->map_id = mapid;
+	vec2_dup(player->position, map->spawn);
+	player->yaw = M_PI;
 }
 
 void
@@ -82,20 +78,17 @@ game_update(float delta)
 	time += delta;
 	entity_physics(delta);
 
-	entity_update(&player, delta);
-	if(current_map)
-		for(int i = 0; i < 2048; i++) {
-			Entity *e = current_map->entities + i;
-			if(!e->active)
-				continue;
-			entity_update(e, delta);
-		}
+	for(int i = 0; i < 2048; i++) {
+		Entity *e = entity_list + i;
+		if(!e->active)
+			continue;
+		entity_update(e, delta);
+	}
 
 	if(change_map_requested) {
 		change_map_requested = 0;
-		current_map_config = map_config_tab[change_map.mapid];
-		current_map = &map_tab[change_map.mapid];
-		vec2_dup(player.position, change_map.position);
+		player->map_id = change_map.mapid;
+		vec2_dup(player->position, change_map.position);
 	}
 }
 
@@ -122,6 +115,8 @@ entity_update(Entity *e, float delta)
 	if(e->tile_x[old] != e->tile_x[new] ||
 	   e->tile_y[old] != e->tile_y[new])
 	{
+		Map *current_map = map_tab + e->map_id;
+
 		Block *oldb = &current_map->blocks[e->tile_x[old] + e->tile_y[old] * 64];
 		Block *newb = &current_map->blocks[e->tile_x[new] + e->tile_y[new] * 64];
 
@@ -133,39 +128,12 @@ entity_update(Entity *e, float delta)
 	}
 }
 
-Entity *
-create_entity(Map *m, int type)
-{
-	Entity *e;
-	if(type < 0)
-		return NULL;
-
-	for(e = m->entities; e < m->entities + 2048; e++) {
-		if(!e->active)
-			break;
-	}
-	if(e == m->entities + 2048)
-		return NULL;
-	memset(e, 0, sizeof(*e));
-	e->type = type;
-	e->active = 1;
-	return e;
-}
-
-void
-remove_entity(Map *m, Entity *e)
-{
-	(void)m;
-	e->active = 0;
-}
-
 void
 entity_physics(float delta)
 {
 	Entity *e;
 
-	entity_physics_proc(&player, delta);
-	for(e = current_map->entities; e < current_map->entities + 2048; e++) {
+	for(e = entity_list; e < entity_list + 2048; e++) {
 		entity_physics_proc(e, delta);
 	}
 }
@@ -180,7 +148,7 @@ entity_physics_proc(Entity *e, float delta)
 
 	for(i = 0; i < 8; i++) {
 		e->position[0] += e->speed[0] * delta / 8;
-		if(!is_free(e->position)) {
+		if(!is_free(map_tab + e->map_id, e->position)) {
 			e->position[0] -= e->speed[0] * delta / 8;
 			goto blocked_x;
 		}
@@ -190,7 +158,7 @@ blocked_x:
 
 	for(i = 0; i < 8; i++) {
 		e->position[1] += e->speed[1] * delta / 8;
-		if(!is_free(e->position)) {
+		if(!is_free(map_tab + e->map_id, e->position)) {
 			e->position[1] -= e->speed[1] * delta / 8;
 			goto blocked_z;
 		}
@@ -203,7 +171,7 @@ blocked_z:
 }
 
 int 
-is_free(vec2 p)
+is_free(Map *current_map, vec2 p)
 {
 	int collision = 0;
 	const float r = 0.4;
@@ -250,6 +218,10 @@ transport_step_in(Block *b, Entity *e)
 		return;
 	
 	if(b->wait)
+		return;
+
+	MapConfig *current_map_config = map_config_tab[e->map_id];
+	if(!current_map_config)
 		return;
 
 	int mapid = find_map_config(current_map_config->transports[b->id - 1].to_map);
