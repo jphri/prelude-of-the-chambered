@@ -8,7 +8,7 @@
 #include "inc.h"
 
 float time;
-Entity player;
+Entity *player;
 
 static void entity_update(Entity *e, float delta);
 
@@ -62,17 +62,14 @@ game_init()
 	init_maps();
 
 	int mapid = find_map_config("start");
+	entity_type_player = entity_name_to_typeid("player");
 
 	Map *map = map_tab + mapid;
 
-	entity_type_player = entity_name_to_typeid("player");
-
-	player.type        = entity_type_player;
-	player.active      = 1;
-	player.position[0] = map->spawn[0];
-	player.position[1] = map->spawn[1]; 
-	player.yaw = M_PI;
-	player.map_id = mapid;
+	player = create_entity(entity_type_player);
+	player->map_id = mapid;
+	vec2_dup(player->position, map->spawn);
+	player->yaw = M_PI;
 }
 
 void
@@ -81,18 +78,17 @@ game_update(float delta)
 	time += delta;
 	entity_physics(delta);
 
-	entity_update(&player, delta);
 	for(int i = 0; i < 2048; i++) {
 		Entity *e = entity_list + i;
-		if(!e->active || e->map_id != player.map_id)
+		if(!e->active || e->map_id != player->map_id)
 			continue;
 		entity_update(e, delta);
 	}
 
 	if(change_map_requested) {
 		change_map_requested = 0;
-		player.map_id = change_map.mapid;
-		vec2_dup(player.position, change_map.position);
+		player->map_id = change_map.mapid;
+		vec2_dup(player->position, change_map.position);
 	}
 }
 
@@ -137,7 +133,6 @@ entity_physics(float delta)
 {
 	Entity *e;
 
-	entity_physics_proc(&player, delta);
 	for(e = entity_list; e < entity_list + 2048; e++) {
 		entity_physics_proc(e, delta);
 	}

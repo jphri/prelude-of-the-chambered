@@ -122,7 +122,7 @@ extern float    *z_buffer;
 extern int move_forward, move_backward, turn_left, turn_right, move_left, move_right, move_inter;
 
 extern Entity entity_list[2048];
-extern Entity player;
+extern Entity *player;
 
 extern MapConfig *map_config_tab[];
 extern Map map_tab[];
