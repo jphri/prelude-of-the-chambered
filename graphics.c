@@ -261,6 +261,8 @@ graphics_init()
 void
 draw_walls()
 {
+	Map *current_map = map_tab + player.map_id;
+
 	for(int i = 0; i < MAP_WIDTH * MAP_HEIGHT; i++) {
 		int x = (i % MAP_WIDTH), y = (i / MAP_WIDTH);
 		BlockInfo *info = &block_info[current_map->blocks[i].type];
@@ -326,6 +328,8 @@ draw_walls()
 void
 draw_doors()
 {
+	Map *current_map = map_tab + player.map_id;
+
 	for(int i = 0; i < MAP_WIDTH * MAP_HEIGHT; i++) {
 		int x = (i % MAP_WIDTH), y = (i / MAP_WIDTH);
 		BlockInfo *info = &block_info[current_map->blocks[i].type];
@@ -371,6 +375,8 @@ draw_doors()
 void
 draw_sprites()
 {
+	Map *current_map = map_tab + player.map_id;
+
 	for(int i = 0; i < MAP_WIDTH * MAP_HEIGHT; i++) {
 		int x = (i % MAP_WIDTH), y = (i / MAP_WIDTH);
 		BlockInfo *info = &block_info[current_map->blocks[i].type];
@@ -437,6 +443,8 @@ draw_sky()
 void
 ceilcast()
 {
+	Map *current_map = map_tab + player.map_id;
+
 	for(int y = 0; y < HEIGHT / 2; y++) {
 		float yy = 2.0f * ((1 - y / (float)HEIGHT) - 0.5);
 		float zz = ((-camera_height + 0.5) / yy);
@@ -504,6 +512,8 @@ ceilcast()
 void
 floorcast()
 {
+	Map *current_map = map_tab + player.map_id;
+
 	for(int y = HEIGHT / 2; y < HEIGHT; y++) {
 		float yy = 2.0f * ((1 - y / (float)HEIGHT) - 0.5);
 		float zz = -((camera_height + 0.5) / yy);
@@ -773,6 +783,8 @@ draw_entities(void)
 {
 	int id;
 	vec2 uv1, uv2;
+	Map *current_map = map_tab + player.map_id;
+
 	for(int i = 0; i < 2048; i++) {
 		Entity *e = current_map->entities + i;
 		if(!e->active)
@@ -873,6 +885,8 @@ void
 update_world_info(void)
 {
 	static MapConfig *old_map_config;
+
+	MapConfig *current_map_config = map_config_tab[player.map_id];
 
 	if(old_map_config != current_map_config) {
 		old_map_config = current_map_config;
