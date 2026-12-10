@@ -3,8 +3,8 @@
 #include <stdint.h>
 #include <string.h>
 
-#include "vecmath.h"
-#include "inc.h"
+#include "../vecmath.h"
+#include "../inc.h"
 
 extern MapLayout ice_level_layout;
 

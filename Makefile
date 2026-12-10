@@ -9,10 +9,8 @@ OBJ=main.o\
 	level.o\
 	entity.o\
 	config.o\
-	$(shell ./mkobj < config)\
-	level_layouts.o
+	$(shell ./mkobj < config)
 
-LAYOUTS=level/crypt.png level/dungeon.png level/ice.png level/overworld.png level/start.png level/temple.png
 TEXTURES=textures/floors.png textures/sky.png textures/sprites.png textures/walls.png
 
 all: game
@@ -24,6 +22,7 @@ clean:
 	rm -f textures.c
 	rm -f map_tab.c
 	rm -f entity_tab.c
+	rm -f config.c
 
 game: $(OBJ)
 	$(CC) -o $@ $^ $(LDFLAGS)
@@ -39,6 +38,16 @@ config.c: config mkconfigc
 
 %.o: entity/%.c inc.h
 	$(CC) -c -o $@ $< $(CFLAGS)
+
+%.o: level/%.c inc.h
+	$(CC) -c -o $@ $< $(CFLAGS)
+
+%_layout.c: level/%.png
+	echo '#include <stdint.h>' > $@
+	echo >> $@
+	echo '#include "vecmath.h"' >> $@
+	echo '#include "inc.h"' >> $@
+	./mkmaplayout.py $< $*_level >> $@
 
 level_layouts.c: mkmaplayout.py $(LAYOUTS)
 	echo '#include <stdint.h>' > $@

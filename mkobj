@@ -21,6 +21,7 @@ END {
 		print deps["entity", i] ".o"
 	
 	for(i = 1; i <= ncollect["map"]; i++) {
+		print deps["map", i] "_layout.o"
 		print deps["map", i] "_level.o"
 	}
 }
