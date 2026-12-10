@@ -1,28 +1,15 @@
 CFLAGS=`pkg-config --cflags sdl3` -Wall -Wextra -Werror -O3 -g
 LDFLAGS=`pkg-config --libs sdl3` -O3 -lm
 
-ENTITIES=\
-	bat \
-	eye \
-	ogre \
-	ghost \
-	boss_bat \
-	boss_eye \
-	boss_ogre \
-	boss_ghost \
-	player \
-	boulder \
-
 OBJ=main.o\
 	game.o\
 	texture.o\
 	graphics.o\
 	textures.o\
 	level.o\
-	map_tab.o\
-	$(shell ./mkobj < config)\
 	entity.o\
-	entity_tab.o\
+	config.o\
+	$(shell ./mkobj < config)\
 	level_layouts.o
 
 LAYOUTS=level/crypt.png level/dungeon.png level/ice.png level/overworld.png level/start.png level/temple.png
@@ -40,6 +27,12 @@ clean:
 
 game: $(OBJ)
 	$(CC) -o $@ $^ $(LDFLAGS)
+
+config.o: config.c inc.h
+	$(CC) -c -o $@ $< $(CFLAGS)
+
+config.c: config mkconfigc
+	./mkconfigc < config > config.c
 
 %.o: %.c inc.h
 	$(CC) -c -o $@ $< $(CFLAGS)
@@ -60,19 +53,6 @@ textures.c: $(TEXUTRES)
 		echo '};' ; \
 	done > $@ 
 
-map_tab.c:
-	./mkmaptab start dungeon overworld ice crypt temple > map_tab.c
-
-entity_tab.c:
-	./mkenttab $(ENTITIES) > entity_tab.c
-
-start_level_layout.c: level/start.png
-	./mkmaplayout.py level/start.png start_level > start_level_layout.c
-
-dungeon_level_layout.c: level/dungeon.png
-	./mkmaplayout.py level/dungeon.png dungeon_level > dungeon_level_layout.c
-
-overworld_level_layout.c: level/overworld.png
-	./mkmaplayout.py level/overworld.png overworld_level > overworld_level_layout.c
 
 .PHONY: all clean
+.SUFFIXES:
