@@ -19,17 +19,11 @@ OBJ=main.o\
 	graphics.o\
 	textures.o\
 	level.o\
-	start_level.o\
-	dungeon_level.o\
-	overworld_level.o\
-	ice_level.o\
-	crypt_level.o\
-	temple_level.o\
-	level_layouts.o\
 	map_tab.o\
-	entity_tab.o\
+	$(shell ./mkobj < config)\
 	entity.o\
-	$(addsuffix .o,$(ENTITIES)) 
+	entity_tab.o\
+	level_layouts.o
 
 LAYOUTS=level/crypt.png level/dungeon.png level/ice.png level/overworld.png level/start.png level/temple.png
 TEXTURES=textures/floors.png textures/sky.png textures/sprites.png textures/walls.png

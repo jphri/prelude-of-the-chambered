@@ -1,0 +1,26 @@
+#!/bin/awk -f 
+
+/^[a-z]/ {
+	collect = $1
+	ncollect[collect] = 0
+	next
+}
+
+/^$/ && collect {
+	collect = 0
+	next
+}
+
+collect {
+	for(i = 1; i <= NF; i++)
+		deps[collect, ++ncollect[collect]] = $i
+}
+
+END {
+	for(i = 1; i <= ncollect["entity"]; i++)
+		print deps["entity", i] ".o"
+	
+	for(i = 1; i <= ncollect["map"]; i++) {
+		print deps["map", i] "_level.o"
+	}
+}
