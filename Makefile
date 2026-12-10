@@ -37,6 +37,9 @@ config.c: config mkconfigc
 %.o: %.c inc.h
 	$(CC) -c -o $@ $< $(CFLAGS)
 
+%.o: entity/%.c inc.h
+	$(CC) -c -o $@ $< $(CFLAGS)
+
 level_layouts.c: mkmaplayout.py $(LAYOUTS)
 	echo '#include <stdint.h>' > $@
 	echo >> $@
@@ -52,7 +55,6 @@ textures.c: $(TEXUTRES)
 		convert $$texture rgba:- | xxd -i ; \
 		echo '};' ; \
 	done > $@ 
-
 
 .PHONY: all clean
 .SUFFIXES:
