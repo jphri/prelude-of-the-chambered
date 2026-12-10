@@ -225,6 +225,9 @@ transport_step_in(Block *b, Entity *e)
 		return;
 
 	int mapid = find_map_config(current_map_config->transports[b->id - 1].to_map);
+	if(mapid < 0)
+		return;
+
 	int to_id = current_map_config->transports[b->id - 1].id;
 
 	if(find_ladder(&map_tab[mapid], to_id, &x, &y)) {
@@ -258,7 +261,7 @@ find_map_config(const char *name)
 			break;
 		c++;
 	}
-	if(c == NULL)
+	if(*c == NULL)
 		return -1;
 	return c - map_config_tab;
 }
