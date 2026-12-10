@@ -18,10 +18,7 @@ all: game
 clean:
 	rm -f game
 	rm -f $(OBJ)
-	rm -f level_layouts.c
 	rm -f textures.c
-	rm -f map_tab.c
-	rm -f entity_tab.c
 	rm -f config.c
 
 game: $(OBJ)
@@ -48,15 +45,6 @@ config.c: config mkconfigc
 	echo '#include "vecmath.h"' >> $@
 	echo '#include "inc.h"' >> $@
 	./mkmaplayout.py $< $*_level >> $@
-
-level_layouts.c: mkmaplayout.py $(LAYOUTS)
-	echo '#include <stdint.h>' > $@
-	echo >> $@
-	echo '#include "vecmath.h"' >> $@
-	echo '#include "inc.h"' >> $@
-	for layout in $(LAYOUTS); do \
-		./mkmaplayout.py $$layout $$(echo $$layout | sed -E 's,level/([a-z]+).png,\1,')_level ; \
-	done >> $@
 
 textures.c: $(TEXUTRES)
 	for texture in $(TEXTURES); do \
