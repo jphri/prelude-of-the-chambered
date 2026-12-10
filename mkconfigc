@@ -1,0 +1,56 @@
+#!/bin/awk -f
+
+/^[a-z]/ {
+	collect = $1
+	ncollect[collect] = 0
+	next
+}
+
+/^$/ && collect {
+	collect = 0
+	next
+}
+
+collect {
+	deps[collect, ++ncollect[collect]] = $1
+}
+
+END {
+	print "#include <stdint.h>"
+	print "#include \"vecmath.h\""
+	print "#include \"inc.h\""
+
+	print ""
+
+	for(i = 1; i <= ncollect["entity"]; i++) {
+		print "extern EntityDescriptor entity_descriptor_" deps["entity", i] ";"
+	}
+
+	print ""
+	print "EntityDescriptor *entity_descriptor_tab[] = {"
+	for(i = 1; i <= ncollect["entity"]; i++) {
+		print "\t&entity_descriptor_" deps["entity", i] ","
+	}
+	print "\tNULL"
+	print "};"
+
+	print ""
+
+	print "Map map_tab[" ncollect["map"] "];"
+
+	print ""
+
+	for(i = 1; i <= ncollect["map"]; i++) {
+		print "extern MapConfig map_config_" deps["map", i] ";"
+	}
+
+	print ""
+
+	print "MapConfig *map_config_tab[] = {"
+	for(i = 1; i <= ncollect["map"]; i++) {
+		print "\t&map_config_" deps["map", i] ","
+	}
+	print "\tNULL"
+	print "};"
+
+}

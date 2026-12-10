@@ -2,9 +2,9 @@
 #include <stdint.h>
 #include <math.h>
 
-#include "vecmath.h"
+#include "../vecmath.h"
 
-#include "inc.h"
+#include "../inc.h"
 
 void
 player_update(Entity *e, float delta)

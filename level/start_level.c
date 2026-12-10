@@ -2,8 +2,8 @@
 #include <math.h>
 #include <stdint.h>
 
-#include "vecmath.h"
-#include "inc.h"
+#include "../vecmath.h"
+#include "../inc.h"
 
 extern MapLayout start_level_layout;
 

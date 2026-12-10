@@ -2,9 +2,9 @@
 #include <stdint.h>
 #include <math.h>
 
-#include "vecmath.h"
+#include "../vecmath.h"
 
-#include "inc.h"
+#include "../inc.h"
 
 static void 
 bat_update(Entity *e, float delta)
@@ -21,7 +21,7 @@ bat_update(Entity *e, float delta)
 	}
 }
 
-EntityDescriptor entity_descriptor_bat = {
-	.name = "bat",
+EntityDescriptor entity_descriptor_boss_eye = {
+	.name = "boss_eye",
 	.update = bat_update,
 };
