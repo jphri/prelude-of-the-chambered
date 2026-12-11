@@ -63,6 +63,7 @@ typedef Block MapLayout[MAP_WIDTH*MAP_HEIGHT];
 
 struct EntityDescriptor {
 	const char *name;
+	void (*create)(Entity *);
 	void (*update)(Entity *e, float delta);
 	void (*use)(Entity *target, Entity *source);
 };

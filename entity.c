@@ -8,6 +8,8 @@
 Entity entity_list[2048];
 int    __debug_entity_count;
 
+extern EntityDescriptor *entity_descriptor_tab[];
+
 Entity *
 create_entity(int type)
 {
@@ -19,9 +21,15 @@ create_entity(int type)
 	if(i == 2048)
 		return NULL;
 
+	EntityDescriptor *d = entity_descriptor_tab[type];
+
 	Entity *e = entity_list + i;
 	e->active = 1;
 	e->type = type;
+
+	if(d->create)
+		d->create(e);
+	
 	__debug_entity_count++;
 	return e;
 }
