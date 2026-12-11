@@ -56,7 +56,7 @@ struct Block {
 	uint_least8_t id;
 	uint_least8_t wait;
 	uint_least8_t vertical;
-	vec2 offset;
+	int_least8_t offset[2];
 };
 
 typedef Block MapLayout[MAP_WIDTH*MAP_HEIGHT];
