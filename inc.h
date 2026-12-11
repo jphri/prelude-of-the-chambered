@@ -75,6 +75,7 @@ struct Entity {
 	float move_time;
 	int map_id;
 	vec2 position, speed, direction;
+	float bounce;
 	float yaw;
 
 	int tile_x[2], tile_y[2];

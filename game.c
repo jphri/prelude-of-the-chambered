@@ -152,6 +152,7 @@ entity_physics_proc(Entity *e, float delta)
 		e->position[0] += e->speed[0] * delta / 8;
 		if(!is_free(map_tab + e->map_id, e->position)) {
 			e->position[0] -= e->speed[0] * delta / 8;
+			e->speed[0] = -e->speed[0] * e->bounce;
 			goto blocked_x;
 		}
 	}
@@ -162,6 +163,7 @@ blocked_x:
 		e->position[1] += e->speed[1] * delta / 8;
 		if(!is_free(map_tab + e->map_id, e->position)) {
 			e->position[1] -= e->speed[1] * delta / 8;
+			e->speed[1] = -e->speed[1] * e->bounce;
 			goto blocked_z;
 		}
 	}

@@ -10,6 +10,12 @@ static int entity_player_type;
 static int init;
 
 static void
+create(Entity *e)
+{
+	e->bounce = 0.3;
+}
+
+static void
 update(Entity *e, float delta)
 {
 	(void)delta;
@@ -32,5 +38,6 @@ use(Entity *target, Entity *source)
 EntityDescriptor entity_descriptor_boulder = {
 	.name = "boulder",
 	.use = use,
-	.update = update
+	.update = update,
+	.create = create,
 };
