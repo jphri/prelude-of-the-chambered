@@ -24,6 +24,8 @@ static void init_maps(void);
 static int find_map_config(const char *name);
 static void switch_level(int mapid, vec2 position);
 
+static void use(Entity *source, Entity *target);
+
 static int entity_type_player;
 
 extern EntityDescriptor *entity_descriptor_tab[];
@@ -210,6 +212,21 @@ interact(Block *block)
 }
 
 void
+interact2(Entity *source, int mapid, int x, int y)
+{
+	for(int i = 0; i < 2048; i++) {
+		Entity *e = entity_list + i;
+		if(e->map_id == mapid && e->tile_x[e->tile_rr] == x && e->tile_y[e->tile_rr] == y) {
+			use(source, e);
+			return;
+		}
+	}
+
+	Map *map = map_tab + mapid;
+	interact(map->blocks + (x + y * MAP_WIDTH));
+}
+
+void
 transport_step_in(Block *b, Entity *e)
 {
 	int x, y;
@@ -283,6 +300,14 @@ init_maps()
 	}
 }
 
+void
+use(Entity *source, Entity *target)
+{
+	EntityDescriptor *d = entity_descriptor_tab[target->type];
+	if(d->use)
+		d->use(target, source);
+}
+
 void 
 bat_update(Entity *e, float delta)
 {
@@ -301,6 +326,7 @@ bat_update(Entity *e, float delta)
 void 
 init_entities()
 {
+	(void)use;
 }
 
 int

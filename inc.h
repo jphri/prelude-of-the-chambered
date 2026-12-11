@@ -64,6 +64,7 @@ typedef Block MapLayout[MAP_WIDTH*MAP_HEIGHT];
 struct EntityDescriptor {
 	const char *name;
 	void (*update)(Entity *e, float delta);
+	void (*use)(Entity *target, Entity *source);
 };
 
 struct Entity {
@@ -118,6 +119,7 @@ void    remove_entity(Entity *);
 int entity_name_to_typeid(const char *name);
 
 void interact(Block *b);
+void interact2(Entity *source, int mapid, int map_x, int map_y);
 
 extern uint32_t *pixels;
 extern float    *z_buffer;

@@ -35,11 +35,7 @@ player_update(Entity *e, float delta)
 		int px = p[0];
 		int py = p[1];
 
-		Map *current_map = map_tab + e->map_id;
-
-		Block *b = &current_map->blocks[px + py * 64];
-		interact(b);
-
+		interact2(e, e->map_id, px, py);
 		move_inter = 0;
 	}
 
