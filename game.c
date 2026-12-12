@@ -102,7 +102,7 @@ entity_update(Entity *e, float delta)
 
 	e->time += delta;
 
-	if(entity_descriptor_tab[e->type]->update)
+	if(e->type >= 0 && entity_descriptor_tab[e->type]->update)
 		entity_descriptor_tab[e->type]->update(e, delta);
 
 	int old, new;

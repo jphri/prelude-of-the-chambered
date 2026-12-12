@@ -21,14 +21,15 @@ create_entity(int type)
 	if(i == 2048)
 		return NULL;
 
-	EntityDescriptor *d = entity_descriptor_tab[type];
-
 	Entity *e = entity_list + i;
 	e->active = 1;
 	e->type = type;
 
-	if(d->create)
-		d->create(e);
+	if(e->type >= 0) {
+		EntityDescriptor *d = entity_descriptor_tab[type];
+		if(d->create)
+			d->create(e);
+	}
 	
 	__debug_entity_count++;
 	return e;
