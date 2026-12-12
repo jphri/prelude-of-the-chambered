@@ -81,6 +81,9 @@ struct Entity {
 
 	int tile_x[2], tile_y[2];
 	int tile_rr;
+
+	int health;
+	float hurt_time;
 };
 
 struct Map {

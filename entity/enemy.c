@@ -6,12 +6,15 @@
 
 static int entity_type_player;
 
+static void hurt(Entity *self);
+
 void
 enemy_init()
 {
 	static int init;
 	if(init)
 		return;
+	init = 1;
 
 	entity_type_player = entity_name_to_typeid("player");
 }
@@ -20,6 +23,7 @@ void
 enemy_update_speed(Entity *e, float delta, float speed)
 {
 	e->move_time += delta;
+	e->hurt_time -= delta;
 	if(e->move_time > 1.0) {
 
 		e->move_time = 0;
@@ -42,5 +46,18 @@ enemy_use(Entity *target, Entity *source)
 {
 	if(source->type != entity_type_player)
 		return;
-	remove_entity(target);
+	hurt(target);
 }
+
+void
+hurt(Entity *self)
+{
+	if(self->hurt_time > 0)
+		return;
+
+	self->health --;
+	self->hurt_time += 2.0;
+	if(self->health <= 0)
+		remove_entity(self);
+}
+

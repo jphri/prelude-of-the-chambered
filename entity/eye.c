@@ -7,6 +7,12 @@
 
 #include "enemy.h"
 
+static void
+eye_create(Entity *e)
+{
+	e->health = 4;
+}
+
 static void 
 eye_update(Entity *e, float delta)
 {
@@ -18,4 +24,5 @@ EntityDescriptor entity_descriptor_eye = {
 	.update = eye_update,
 	.use = enemy_use, 
 	.init = enemy_init,
+	.create = eye_create,
 };
