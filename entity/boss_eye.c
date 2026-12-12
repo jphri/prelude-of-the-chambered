@@ -3,8 +3,9 @@
 #include <math.h>
 
 #include "../vecmath.h"
-
 #include "../inc.h"
+
+#include "enemy.h"
 
 static void 
 bat_update(Entity *e, float delta)

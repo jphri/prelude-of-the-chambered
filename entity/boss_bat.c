@@ -3,8 +3,9 @@
 #include <math.h>
 
 #include "../vecmath.h"
-
 #include "../inc.h"
+
+#include "enemy.h"
 
 static void 
 bat_update(Entity *e, float delta)
@@ -24,4 +25,6 @@ bat_update(Entity *e, float delta)
 EntityDescriptor entity_descriptor_boss_bat = {
 	.name = "boss_bat",
 	.update = bat_update,
+	.use = enemy_use,
+	.init = enemy_init,
 };

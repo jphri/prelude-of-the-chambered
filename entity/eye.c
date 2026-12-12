@@ -3,8 +3,9 @@
 #include <math.h>
 
 #include "../vecmath.h"
-
 #include "../inc.h"
+
+#include "enemy.h"
 
 #define SPEED 2.0
 
@@ -26,4 +27,6 @@ eye_update(Entity *e, float delta)
 EntityDescriptor entity_descriptor_eye = {
 	.name = "eye",
 	.update = eye_update,
+	.use = enemy_use, 
+	.init = enemy_init,
 };
