@@ -218,6 +218,9 @@ interact2(Entity *source, int mapid, int x, int y)
 {
 	for(int i = 0; i < 2048; i++) {
 		Entity *e = entity_list + i;
+		if(!e->active)
+			continue;
+
 		if(e->map_id == mapid && e->tile_x[e->tile_rr] == x && e->tile_y[e->tile_rr] == y) {
 			use(source, e);
 			return;
