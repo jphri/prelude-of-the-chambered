@@ -9,6 +9,44 @@ height = 0
 blocks   = []
 entities = []
 
+block_map = dict([
+    (0x93FF9B, "BLOCK_TYPE_WALL"),
+    (0x009300, "BLOCK_TYPE_PIT"),
+    (0xFFFFFF, "BLOCK_TYPE_WALL"),
+    (0x00FFFF, "BLOCK_TYPE_VANISH"),
+    (0xFFFF64, "BLOCK_TYPE_CHEST"),
+    (0x0000FF, "BLOCK_TYPE_WATER"),
+    (0xFF3A02, "BLOCK_TYPE_TORCH"),
+    (0x4C4C4C, "BLOCK_TYPE_BARS"),
+    (0xFF66FF, "BLOCK_TYPE_LADDER_UPPER"),
+    (0x9E009E, "BLOCK_TYPE_LADDER"),
+    (0xC1C14D, "BLOCK_TYPE_LOOT"),
+    (0xC6C6C6, "BLOCK_TYPE_DOOR"),
+    (0x00FFA7, "BLOCK_TYPE_SWTICH"),
+    (0x009380, "BLOCK_TYPE_PRESSURE_PLATE"),
+    (0xff0005, "BLOCK_TYPE_ICE"),
+    (0x3F3F60, "BLOCK_TYPE_ICE"),
+    (0xC6C697, "BLOCK_TYPE_LOCKED_DOOR"),
+    (0xFFBA02, "BLOCK_TYPE_ALTAR"),
+    (0x749327, "BLOCK_TYPE_SPIRIT_WALL"),
+    (0x1A2108, "BLOCK_TYPE_BLOCK"),
+    (0x00C2A7, "BLOCK_TYPE_FINAL_UNLOCK"),
+    (0x000056, "BLOCK_TYPE_WIN"),
+    (0xFFFF00, "BLOCK_TYPE_SPAWN"),
+    (0x653A00, "BLOCK_TYPE_WOODEN_PLANK"),
+    (0xAA5500, "BLOCK_TYPE_SPAWN_BOULDER"),
+    (0xFF0000, "BLOCK_TYPE_SPAWN_BAT"),
+    (0xFF0001, "BLOCK_TYPE_SPAWN_BAT_BOSS"),
+    (0xFF0002, "BLOCK_TYPE_SPAWN_OGRE"),
+    (0xFF0003, "BLOCK_TYPE_SPAWN_OGRE_BOSS"),
+    (0xff0004, "BLOCK_TYPE_SPAWN_EYE"),
+    (0xff0005, "BLOCK_TYPE_SPAWN_EYE_BOSS"),
+    (0xff0006, "BLOCK_TYPE_SPAWN_GHOST"),
+    (0xff0007, "BLOCK_TYPE_SPAWN_GHOST_BOSS"),
+    (0x1A2108, "BLOCK_TYPE_VOID"),
+    (0x00FFA7, "BLOCK_TYPE_SWITCH")
+])
+
 def process_block(block, bid, x, y, pitch):
     blocks.append(f"[{x + y * pitch}] = {{ .type = {block}, .id = {bid} }}")
 
@@ -26,45 +64,8 @@ def ler_pixels_em_hex(caminho_imagem):
                 r, g, b, a = pixels[x, y]
                 col = r << 16 | g << 8 | b
 
-                block = None
-                if col == 0x93FF9B: block = "BLOCK_TYPE_WALL"
-                if col == 0x009300: block = "BLOCK_TYPE_PIT"
-                if col == 0xFFFFFF: block = "BLOCK_TYPE_WALL"
-                if col == 0x00FFFF: block = "BLOCK_TYPE_VANISH"
-                if col == 0xFFFF64: block = "BLOCK_TYPE_CHEST"
-                if col == 0x0000FF: block = "BLOCK_TYPE_WATER"
-                if col == 0xFF3A02: block = "BLOCK_TYPE_TORCH"
-                if col == 0x4C4C4C: block = "BLOCK_TYPE_BARS"
-                if col == 0xFF66FF: block = "BLOCK_TYPE_LADDER_UPPER"
-                if col == 0x9E009E: block = "BLOCK_TYPE_LADDER"
-                if col == 0xC1C14D: block = "BLOCK_TYPE_LOOT"
-                if col == 0xC6C6C6: block = "BLOCK_TYPE_DOOR"
-                if col == 0x00FFA7: block = "BLOCK_TYPE_SWTICH"
-                if col == 0x009380: block = "BLOCK_TYPE_PRESSURE_PLATE"
-                if col == 0xff0005: block = "BLOCK_TYPE_ICE"
-                if col == 0x3F3F60: block = "BLOCK_TYPE_ICE"
-                if col == 0xC6C697: block = "BLOCK_TYPE_LOCKED_DOOR"
-                if col == 0xFFBA02: block = "BLOCK_TYPE_ALTAR"
-                if col == 0x749327: block = "BLOCK_TYPE_SPIRIT_WALL"
-                if col == 0x1A2108: block = "BLOCK_TYPE_BLOCK"
-                if col == 0x00C2A7: block = "BLOCK_TYPE_FINAL_UNLOCK"
-                if col == 0x000056: block = "BLOCK_TYPE_WIN"
-                if col == 0xFFFF00: block = "BLOCK_TYPE_SPAWN"
-                if col == 0x653A00: block = "BLOCK_TYPE_WOODEN_PLANK"
-                if col == 0xAA5500: block = "BLOCK_TYPE_SPAWN_BOULDER"
-                if col == 0xFF0000: block = "BLOCK_TYPE_SPAWN_BAT"
-                if col == 0xFF0001: block = "BLOCK_TYPE_SPAWN_BAT_BOSS"
-                if col == 0xFF0002: block = "BLOCK_TYPE_SPAWN_OGRE"
-                if col == 0xFF0003: block = "BLOCK_TYPE_SPAWN_OGRE_BOSS"
-                if col == 0xff0004: block = "BLOCK_TYPE_SPAWN_EYE"
-                if col == 0xff0005: block = "BLOCK_TYPE_SPAWN_EYE_BOSS"
-                if col == 0xff0006: block = "BLOCK_TYPE_SPAWN_GHOST"
-                if col == 0xff0007: block = "BLOCK_TYPE_SPAWN_GHOST_BOSS"
-                if col == 0x1A2108: block = "BLOCK_TYPE_VOID"
-                if col == 0x00FFA7: block = "BLOCK_TYPE_SWITCH"
-
-                if block:
-                    process_block(block, 0xFF - a, x, y, width)
+                if col in block_map:
+                    process_block(block_map[col], 0xFF - a, x, y, width)
                 
     except FileNotFoundError:
         print(f"Erro: O arquivo '{caminho_imagem}' não foi encontrado.")
