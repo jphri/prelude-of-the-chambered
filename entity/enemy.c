@@ -23,7 +23,9 @@ void
 enemy_update_speed(Entity *e, float delta, float speed)
 {
 	e->move_time += delta;
-	e->hurt_time -= delta;
+	if(e->hurt_time > 0)
+		e->hurt_time -= delta;
+
 	if(e->move_time > 1.0) {
 
 		e->move_time = 0;
@@ -56,7 +58,7 @@ hurt(Entity *self)
 		return;
 
 	self->health --;
-	self->hurt_time += 2.0;
+	self->hurt_time += 0.25;
 	if(self->health <= 0)
 		remove_entity(self);
 }
