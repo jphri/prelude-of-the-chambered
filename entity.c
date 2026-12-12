@@ -22,6 +22,7 @@ create_entity(int type)
 		return NULL;
 
 	Entity *e = entity_list + i;
+	*e = (Entity){0};
 	e->active = 1;
 	e->type = type;
 
