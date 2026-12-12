@@ -28,7 +28,8 @@ color == "4C4C4C" { block = "BLOCK_TYPE_BARS" ; variant = 0 }
 color == "FFFF64" { block = "BLOCK_TYPE_CHEST" ; variant = 0 }
 color == "C6C6C6" { block = "BLOCK_TYPE_DOOR" ; variant = 0 }
 color == "00C2A7" { block = "BLOCK_TYPE_FINAL_UNLOCK" ; variant = 0 }
-color == "FF0005" { block = "BLOCK_TYPE_ICE, 0x3F3F60" ; variant = 0 }
+color == "FF0005" { block = "BLOCK_TYPE_ICE" ; variant = 0 }
+color == "3F3F60" { block = "BLOCK_TYPE_ICE" ; variant = 1 }
 color == "9E009E" { block = "BLOCK_TYPE_LADDER" ; variant = 0 }
 color == "FF66FF" { block = "BLOCK_TYPE_LADDER_UPPER" ; variant = 0 }
 color == "C6C697" { block = "BLOCK_TYPE_LOCKED_DOOR" ; variant = 0 }
