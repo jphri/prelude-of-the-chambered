@@ -44,7 +44,7 @@ config.c: config mkconfigc
 	echo >> $@
 	echo '#include "vecmath.h"' >> $@
 	echo '#include "inc.h"' >> $@
-	./mkmaplayout.py $< $*_level >> $@
+	convert $< txt:- | ./mkmaplayout $*_level >> $@
 
 textures.c: $(TEXTURES)
 	for texture in $(TEXTURES); do \

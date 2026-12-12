@@ -1,0 +1,67 @@
+#!/bin/sh
+
+awk -v "name=$1" '
+
+BEGIN {
+	printf "Block %s_layout[MAP_WIDTH * MAP_HEIGHT] = {\n", name
+}
+
+{
+	coord = $1
+	gsub(/:$/, "", coord)
+	split(coord, xy, ",")
+
+	hex = $3
+	color = substr(hex, 2, 6)
+
+	rgba = $2
+	gsub(/[()[[:space:]]]/, "", rgba)
+	split(rgba, c, ",")
+
+	id = 255 - (c[4]+0)
+
+	block = 0
+}
+
+color == "FFBA02" { block = "BLOCK_TYPE_ALTAR" ; variant = 0 }
+color == "4C4C4C" { block = "BLOCK_TYPE_BARS" ; variant = 0 }
+color == "FFFF64" { block = "BLOCK_TYPE_CHEST" ; variant = 0 }
+color == "C6C6C6" { block = "BLOCK_TYPE_DOOR" ; variant = 0 }
+color == "00C2A7" { block = "BLOCK_TYPE_FINAL_UNLOCK" ; variant = 0 }
+color == "FF0005" { block = "BLOCK_TYPE_ICE, 0x3F3F60" ; variant = 0 }
+color == "9E009E" { block = "BLOCK_TYPE_LADDER" ; variant = 0 }
+color == "FF66FF" { block = "BLOCK_TYPE_LADDER_UPPER" ; variant = 0 }
+color == "C6C697" { block = "BLOCK_TYPE_LOCKED_DOOR" ; variant = 0 }
+color == "C1C14D" { block = "BLOCK_TYPE_LOOT" ; variant = 0 }
+color == "009300" { block = "BLOCK_TYPE_PIT" ; variant = 0 }
+color == "009380" { block = "BLOCK_TYPE_PRESSURE_PLATE" ; variant = 0 }
+color == "FFFF00" { block = "BLOCK_TYPE_SPAWN" ; variant = 0 }
+color == "FF0000" { block = "BLOCK_TYPE_SPAWN_BAT" ; variant = 0 }
+color == "FF0001" { block = "BLOCK_TYPE_SPAWN_BAT_BOSS" ; variant = 0 }
+color == "AA5500" { block = "BLOCK_TYPE_SPAWN_BOULDER" ; variant = 0 }
+color == "FF0004" { block = "BLOCK_TYPE_SPAWN_EYE" ; variant = 0 }
+color == "FF0005" { block = "BLOCK_TYPE_SPAWN_EYE_BOSS" ; variant = 0 }
+color == "FF0006" { block = "BLOCK_TYPE_SPAWN_GHOST" ; variant = 0 }
+color == "FF0007" { block = "BLOCK_TYPE_SPAWN_GHOST_BOSS" ; variant = 0 }
+color == "FF0002" { block = "BLOCK_TYPE_SPAWN_OGRE" ; variant = 0 }
+color == "FF0003" { block = "BLOCK_TYPE_SPAWN_OGRE_BOSS" ; variant = 0 }
+color == "749327" { block = "BLOCK_TYPE_SPIRIT_WALL" ; variant = 0 }
+color == "00FFA7" { block = "BLOCK_TYPE_SWITCH" ; variant = 0 }
+color == "FF3A02" { block = "BLOCK_TYPE_TORCH" ; variant = 0 }
+color == "00FFFF" { block = "BLOCK_TYPE_VANISH" ; variant = 0 }
+color == "1A2108" { block = "BLOCK_TYPE_VOID" ; variant = 0 }
+color == "93FF9B" { block = "BLOCK_TYPE_WALL" ; variant = 0 }
+color == "FFFFFF" { block = "BLOCK_TYPE_WALL" ; variant = 1 }
+color == "0000FF" { block = "BLOCK_TYPE_WATER" ; variant = 0 }
+color == "000056" { block = "BLOCK_TYPE_WIN" ; variant = 0 }
+color == "653A00" { block = "BLOCK_TYPE_WOODEN_PLANK" ; variant = 0 }
+
+block != 0 {
+	printf "[%d + %d * MAP_WIDTH] = { .type = %s, .variant = %d, .id = %d },\n", xy[1], xy[2], block, variant, id
+}
+
+END {
+	printf "};\n"
+}
+
+'
