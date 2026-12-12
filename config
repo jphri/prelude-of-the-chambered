@@ -1,14 +1,14 @@
 entity
 	player
 	boulder
-	bat
-	eye
-	ogre
-	ghost
-	boss_bat
-	boss_eye
-	boss_ogre
-	boss_ghost
+	bat enemy
+	eye enemy
+	ogre enemy
+	ghost enemy
+	boss_bat enemy
+	boss_eye enemy
+	boss_ogre enemy
+	boss_ghost enemy
 
 map
 	start

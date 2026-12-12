@@ -5,23 +5,18 @@
 #include "../vecmath.h"
 
 #include "../inc.h"
+#include "enemy.h"
 
-static void 
-bat_update(Entity *e, float delta)
+static void
+bat_create(Entity *self)
 {
-	e->move_time += delta;
-	if(e->move_time > 1.0) {
-
-		e->move_time = 0;
-		e->speed[0] = rand() - RAND_MAX / 2;
-		e->speed[1] = rand() - RAND_MAX / 2;
-
-		vec2_normalize(e->speed, e->speed);
-		vec2_mul(e->speed, e->speed, (vec2){ 0.5, 0.5 });
-	}
+	self->health = 2;
 }
 
 EntityDescriptor entity_descriptor_bat = {
 	.name = "bat",
-	.update = bat_update,
+	.create = bat_create,
+	.update = enemy_update,
+	.use = enemy_use,
+	.init = enemy_init,
 };

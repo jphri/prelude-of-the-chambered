@@ -3,7 +3,6 @@
 #include <math.h>
 
 #include "../vecmath.h"
-
 #include "../inc.h"
 
 static int entity_player_type;
