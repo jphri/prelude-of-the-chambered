@@ -47,7 +47,7 @@ add_to_list('BLOCK_TYPE_WIN', 0x000056)
 add_to_list('BLOCK_TYPE_WOODEN_PLANK', 0x653A00)
 
 def process_block(block, bid, x, y, pitch):
-    blocks.append(f"[{x + y * pitch}] = {{ .type = {block}, .id = {bid} }}")
+    blocks.append(f"[{x + y * pitch}] = {{ .type = {block['name']}, .variant = {block['variant']}, .id = {bid} }}")
 
 def ler_pixels_em_hex(caminho_imagem):
     try:
@@ -64,7 +64,7 @@ def ler_pixels_em_hex(caminho_imagem):
                 col = r << 16 | g << 8 | b
 
                 if col in block_map:
-                    process_block(block_map[col]['name'], 0xFF - a, x, y, width)
+                    process_block(block_map[col], 0xFF - a, x, y, width)
                 
     except FileNotFoundError:
         print(f"Erro: O arquivo '{caminho_imagem}' não foi encontrado.")

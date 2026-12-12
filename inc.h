@@ -53,6 +53,7 @@ enum BlockType {
 
 struct Block {
 	int_least8_t type;
+	uint_least8_t variant;
 	uint_least8_t id;
 	uint_least8_t wait;
 	uint_least8_t vertical;
