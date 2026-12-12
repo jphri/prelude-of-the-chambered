@@ -809,7 +809,7 @@ draw_entities(void)
 		if(e->type == entity_type_bat || e->type == entity_type_bat_boss) {
 			id = 32 + (int)(e->time * 10.0) % 2;
 			MAKE_UV(id);
-			draw_sprite(e->position, uv1, uv2, e->type == entity_type_bat ? 0xff003d75 : 0xff00ffff);
+			draw_sprite(e->position, uv1, uv2, e->hurt_time <= 0 ? (e->type == entity_type_bat ? 0xff003d75 : 0xff00ffff) : 0xff0000ff);
 		} else if(e->type == entity_type_boulder) {
 			id = 8 + (int)(e->time * 10.0) % 2;
 			MAKE_UV(id);
@@ -817,15 +817,15 @@ draw_entities(void)
 		} else if(e->type == entity_type_eye || e->type == entity_type_eye_boss) {
 			id = 36 + (int)(e->time * 10.0) % 2;
 			MAKE_UV(id);
-			draw_sprite(e->position, uv1, uv2, e->type == entity_type_eye ? 0xffffec84 : 0xff00ffff);
+			draw_sprite(e->position, uv1, uv2, e->hurt_time <= 0 ? (e->type == entity_type_eye ? 0xffffec84 : 0xff00ffff) : 0xff0000ff);
 		} else if(e->type == entity_type_ogre || e->type == entity_type_ogre_boss) {
 			id = 34 + (int)(e->time * 10.0) % 2;
 			MAKE_UV(id);
-			draw_sprite(e->position, uv1, uv2, e->type == entity_type_ogre ? 0xff21A882 : 0xff00ffff);
+			draw_sprite(e->position, uv1, uv2, e->hurt_time <= 0 ? (e->type == entity_type_ogre ? 0xff21A882 : 0xff00ffff) : 0xff0000ff);
 		} else if(e->type == entity_type_ghost || e->type == entity_type_ghost_boss) {
 			id = 38 + (int)(e->time * 10.0) % 2;
 			MAKE_UV(id);
-			draw_sprite(e->position, uv1, uv2, e->type == entity_type_ghost ? 0xffffffff : 0xff00ffff);
+			draw_sprite(e->position, uv1, uv2, e->hurt_time <= 0 ? (e->type == entity_type_ghost ? 0xffffffff : 0xff00ffff) : 0xff0000ff);
 		}
 	}
 }
