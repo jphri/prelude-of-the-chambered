@@ -7,12 +7,17 @@
 #include "../inc.h"
 
 static int entity_player_type;
-static int init;
 
 static void
 create(Entity *e)
 {
 	e->bounce = 0.3;
+}
+
+static void
+init(void)
+{
+	entity_player_type = entity_name_to_typeid("player");
 }
 
 static void
@@ -25,11 +30,6 @@ update(Entity *e, float delta)
 static void
 use(Entity *target, Entity *source)
 {
-	if(!init) {
-		entity_player_type = entity_name_to_typeid("player");
-		init = 1;
-	}
-
 	if(source->type == entity_player_type) {
 		vec2_mul(target->speed, source->direction, (vec2){ 5.0, 5.0 });
 	}
@@ -40,4 +40,5 @@ EntityDescriptor entity_descriptor_boulder = {
 	.use = use,
 	.update = update,
 	.create = create,
+	.init   = init,
 };

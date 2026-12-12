@@ -1,6 +1,6 @@
 #define WIDTH 200
 #define HEIGHT 150
-#define SCALE 4
+#define SCALE 5
 
 #define MAP_WIDTH 64
 #define MAP_HEIGHT 64
@@ -66,6 +66,7 @@ struct EntityDescriptor {
 	void (*create)(Entity *);
 	void (*update)(Entity *e, float delta);
 	void (*use)(Entity *target, Entity *source);
+	void (*init)(void);
 };
 
 struct Entity {

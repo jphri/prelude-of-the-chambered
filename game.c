@@ -328,7 +328,12 @@ bat_update(Entity *e, float delta)
 void 
 init_entities()
 {
-	(void)use;
+	EntityDescriptor **ed = entity_descriptor_tab;
+	while(*ed) {
+		if((*ed)->init)
+			(*ed)->init();
+		ed++;
+	}
 }
 
 int
