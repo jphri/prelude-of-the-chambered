@@ -24,5 +24,4 @@ EntityDescriptor entity_descriptor_boss_eye = {
 	.create = boss_eye_create,
 	.update = eye_update,
 	.use = enemy_use,
-	.init = enemy_init,
 };

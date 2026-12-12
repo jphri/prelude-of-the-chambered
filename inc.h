@@ -107,6 +107,8 @@ struct MapConfig {
 	} transports[32];
 };
 
+void init_links(void);
+
 void textures_init(void);
 void graphics_init(void);
 uint32_t sample_texture(Texture *texture, vec2 uv);

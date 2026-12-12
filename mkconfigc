@@ -53,4 +53,18 @@ END {
 	print "\tNULL"
 	print "};"
 
+
+	print ""
+
+	for(i = 1; i <= ncollect["link"]; i++) {
+		printf "void %s_link();\n", deps["link", i]
+	}
+
+	print ""
+
+	print "void\ninit_links()\n{"
+	for(i = 1; i <= ncollect["link"]; i++) {
+		printf "\t%s_link();\n", deps["link", i]
+	}
+	print "}"
 }

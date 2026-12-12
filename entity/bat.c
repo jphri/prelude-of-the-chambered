@@ -18,5 +18,4 @@ EntityDescriptor entity_descriptor_bat = {
 	.create = bat_create,
 	.update = enemy_update,
 	.use = enemy_use,
-	.init = enemy_init,
 };

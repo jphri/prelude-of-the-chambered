@@ -52,6 +52,7 @@ main()
 	}
 
 	game_init();
+	init_links();
 	textures_init();
 	graphics_init();
 

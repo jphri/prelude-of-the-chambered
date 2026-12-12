@@ -23,6 +23,5 @@ EntityDescriptor entity_descriptor_eye = {
 	.name = "eye",
 	.update = eye_update,
 	.use = enemy_use, 
-	.init = enemy_init,
 	.create = eye_create,
 };

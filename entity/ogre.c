@@ -16,7 +16,6 @@ ogre_create(Entity *e)
 EntityDescriptor entity_descriptor_ogre = {
 	.name = "ogre",
 	.use = enemy_use,
-	.init = enemy_init,
 	.update = enemy_update,
 	.create = ogre_create,
 };

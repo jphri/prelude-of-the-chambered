@@ -9,13 +9,8 @@ static int entity_type_player;
 static void hurt(Entity *self);
 
 void
-enemy_init()
+enemy_link()
 {
-	static int init;
-	if(init)
-		return;
-	init = 1;
-
 	entity_type_player = entity_name_to_typeid("player");
 }
 
