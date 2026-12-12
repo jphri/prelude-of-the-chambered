@@ -7,22 +7,15 @@
 
 #include "enemy.h"
 
-static void 
-bat_update(Entity *e, float delta)
+static void
+eye_update(Entity *e, float delta)
 {
-	e->move_time += delta;
-	if(e->move_time > 1.0) {
-
-		e->move_time = 0;
-		e->speed[0] = rand() - RAND_MAX / 2;
-		e->speed[1] = rand() - RAND_MAX / 2;
-
-		vec2_normalize(e->speed, e->speed);
-		vec2_mul(e->speed, e->speed, (vec2){ 0.5, 0.5 });
-	}
+	enemy_update_speed(e, delta, 2.0);
 }
 
 EntityDescriptor entity_descriptor_boss_eye = {
 	.name = "boss_eye",
-	.update = bat_update,
+	.update = eye_update,
+	.use = enemy_use,
+	.init = enemy_init,
 };
