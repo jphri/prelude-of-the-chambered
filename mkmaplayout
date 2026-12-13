@@ -86,16 +86,16 @@ color == "0000FF" { place_block("BLOCK_TYPE_WATER", 0) }
 color == "000056" { place_block("BLOCK_TYPE_WIN", 0) }
 color == "653A00" { place_block("BLOCK_TYPE_WOODEN_PLANK", 0) }
 
-color == "FFFF00" { spawn_entity("player") }
+color == "AA5500" { spawn_entity("boulder") }
 color == "FF0000" { spawn_entity("bat") }
 color == "FF0001" { spawn_entity("bat_boss") }
-color == "AA5500" { spawn_entity("boulder") }
+color == "FF0002" { spawn_entity("ogre") }
+color == "FF0003" { spawn_entity("ogre_boss") }
 color == "FF0004" { spawn_entity("eye") }
 color == "FF0005" { spawn_entity("eye_boss") }
 color == "FF0006" { spawn_entity("ghost") }
 color == "FF0007" { spawn_entity("ghost_boss") }
-color == "FF0002" { spawn_entity("ogre") }
-color == "FF0003" { spawn_entity("ogre_boss") }
+color == "FFFF00" { spawn_entity("player") }
 
 END {
 	printf "Block %s_level_layout[MAP_WIDTH * MAP_HEIGHT] = {\n", name
@@ -106,7 +106,7 @@ END {
 		if(block[i, "name"] == "BLOCK_TYPE_DOOR")
 			pre_process_door(i, block[i, "x"], block[i, "y"])
 
-		if(block[i, "name"] == "BLOCK_TYPE_LOCKED")
+		if(block[i, "name"] == "BLOCK_TYPE_LOCKED_DOOR")
 			pre_process_door(i, block[i, "x"], block[i, "y"])
 
 		printf("[%d + %d * MAP_WIDTH] = { .type = %s, .variant = %d, .id = %d, .offset = { %d, %d }, .vertical = %d },\n", 
