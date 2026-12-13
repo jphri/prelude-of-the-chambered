@@ -23,12 +23,12 @@ function place_block(name, variant) {
 
 function pre_process_torch(nblock, x, y) {
 	if(block[bpos[x-1, y], "name"] == "BLOCK_TYPE_WALL") {
-		block[nblock, "offset_x"] = -0.4 * 127;
+		block[nblock, "offset_x"] =  0.4 * 127;
 		return
 	}
 
 	if(block[bpos[x+1, y], "name"] == "BLOCK_TYPE_WALL") {
-		block[nblock, "offset_x"] =  0.4 * 127;
+		block[nblock, "offset_x"] = -0.4 * 127;
 		return
 	}
 
@@ -110,7 +110,7 @@ END {
 			pre_process_door(i, block[i, "x"], block[i, "y"])
 
 		printf("[%d + %d * MAP_WIDTH] = { .type = %s, .variant = %d, .id = %d, .offset = { %d, %d }, .vertical = %d },\n", 
-			block[i, "x"], block[i, "y"], 
+			63 - block[i, "x"], block[i, "y"], 
 			block[i, "name"], block[i, "variant"], block[i, "id"],
 			block[i, "offset_x"], block[i, "offset_y"],
 			block[i, "vertical"])
@@ -119,7 +119,7 @@ END {
 
 	printf "void %s_level_init() {\n", name
 	for(i = 1; i <= nspawn; i++) {
-		printf "\tlevel_spawn_entity(\"%s\", \"%s\", %d, %d);\n", spawn[i, "name"], name, spawn[i, "x"], spawn[i, "y"]
+		printf "\tlevel_spawn_entity(\"%s\", \"%s\", %d, %d);\n", spawn[i, "name"], name, 63 - spawn[i, "x"], spawn[i, "y"]
 	}
 	printf "}\n"
 }
