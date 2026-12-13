@@ -3,7 +3,7 @@
 awk -v "name=$1" '
 
 BEGIN {
-	printf "Block %s_layout[MAP_WIDTH * MAP_HEIGHT] = {\n", name
+	printf "Block %s_level_layout[MAP_WIDTH * MAP_HEIGHT] = {\n", name
 }
 
 {
