@@ -116,7 +116,6 @@ void graphics_init(void);
 uint32_t sample_texture(Texture *texture, vec2 uv);
 uint32_t sample_texture_color(Texture *texture, vec2 uv, uint32_t color);
 
-void decorate_map(Map *);
 int  find_ladder(Map *, int id, int *x, int *y);
 int  find_map_config(const char *name);
 

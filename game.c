@@ -69,8 +69,6 @@ game_init()
 		map_tab[mapid] = (Map){0};
 		memcpy(map_tab[mapid].blocks, *cc->layout, sizeof(map_tab[mapid].blocks));
 
-		decorate_map(map_tab + mapid);
-
 		c++;
 	}
 
