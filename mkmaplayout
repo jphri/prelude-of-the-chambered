@@ -88,13 +88,13 @@ color == "653A00" { place_block("BLOCK_TYPE_WOODEN_PLANK", 0) }
 
 color == "AA5500" { spawn_entity("boulder") }
 color == "FF0000" { spawn_entity("bat") }
-color == "FF0001" { spawn_entity("bat_boss") }
+color == "FF0001" { spawn_entity("boss_bat") }
 color == "FF0002" { spawn_entity("ogre") }
-color == "FF0003" { spawn_entity("ogre_boss") }
+color == "FF0003" { spawn_entity("boss_ogre") }
 color == "FF0004" { spawn_entity("eye") }
-color == "FF0005" { spawn_entity("eye_boss") }
+color == "FF0005" { spawn_entity("boss_eye") }
 color == "FF0006" { spawn_entity("ghost") }
-color == "FF0007" { spawn_entity("ghost_boss") }
+color == "FF0007" { spawn_entity("boss_ghost") }
 color == "FFFF00" { spawn_entity("player") }
 
 END {
