@@ -6,6 +6,12 @@
 
 #include "../inc.h"
 
+static void
+player_create(Entity *e)
+{
+	e->yaw = M_PI;
+}
+
 void
 player_update(Entity *e, float delta)
 {
@@ -56,4 +62,5 @@ player_update(Entity *e, float delta)
 EntityDescriptor entity_descriptor_player = {
 	.name = "player",
 	.update = player_update,
+	.create = player_create,
 };

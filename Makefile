@@ -39,12 +39,12 @@ config.c: config mkconfigc
 %.o: level/%.c inc.h
 	$(CC) -c -o $@ $< $(CFLAGS)
 
-%_layout.c: level/%.png
+%_layout.c: level/%.png mkmaplayout
 	echo '#include <stdint.h>' > $@
 	echo >> $@
 	echo '#include "vecmath.h"' >> $@
 	echo '#include "inc.h"' >> $@
-	./mkmaplayout.py $< $*_level >> $@
+	convert $< txt:- | ./mkmaplayout $* >> $@
 
 textures.c: $(TEXTURES)
 	for texture in $(TEXTURES); do \
