@@ -9,9 +9,15 @@ function spawn_entity(name) {
 	spawn[nspawn, "y"] = xy[2]
 }
 
-BEGIN {
-	printf "Block %s_level_layout[MAP_WIDTH * MAP_HEIGHT] = {\n", name
+function place_block(name, variant) {
+	++nblock
+	block[nblock, "name"] = name
+	block[nblock, "variant"] = variant
+	block[nblock, "id"] = id
+	block[nblock, "x"] = xy[1]
+	block[nblock, "y"] = xy[2]
 }
+
 
 {
 	coord = $1
@@ -26,37 +32,31 @@ BEGIN {
 	split(rgba, c, ",")
 
 	id = 255 - (c[4]+0)
-
-	block = 0
 }
 
-color == "FFBA02" { block = "BLOCK_TYPE_ALTAR" ; variant = 0 }
-color == "4C4C4C" { block = "BLOCK_TYPE_BARS" ; variant = 0 }
-color == "FFFF64" { block = "BLOCK_TYPE_CHEST" ; variant = 0 }
-color == "C6C6C6" { block = "BLOCK_TYPE_DOOR" ; variant = 0 }
-color == "00C2A7" { block = "BLOCK_TYPE_FINAL_UNLOCK" ; variant = 0 }
-color == "FF0005" { block = "BLOCK_TYPE_ICE" ; variant = 0 }
-color == "3F3F60" { block = "BLOCK_TYPE_ICE" ; variant = 1 }
-color == "9E009E" { block = "BLOCK_TYPE_LADDER" ; variant = 0 }
-color == "FF66FF" { block = "BLOCK_TYPE_LADDER_UPPER" ; variant = 0 }
-color == "C6C697" { block = "BLOCK_TYPE_LOCKED_DOOR" ; variant = 0 }
-color == "C1C14D" { block = "BLOCK_TYPE_LOOT" ; variant = 0 }
-color == "009300" { block = "BLOCK_TYPE_PIT" ; variant = 0 }
-color == "009380" { block = "BLOCK_TYPE_PRESSURE_PLATE" ; variant = 0 }
-color == "749327" { block = "BLOCK_TYPE_SPIRIT_WALL" ; variant = 0 }
-color == "00FFA7" { block = "BLOCK_TYPE_SWITCH" ; variant = 0 }
-color == "FF3A02" { block = "BLOCK_TYPE_TORCH" ; variant = 0 }
-color == "00FFFF" { block = "BLOCK_TYPE_VANISH" ; variant = 0 }
-color == "1A2108" { block = "BLOCK_TYPE_VOID" ; variant = 0 }
-color == "93FF9B" { block = "BLOCK_TYPE_WALL" ; variant = 0 }
-color == "FFFFFF" { block = "BLOCK_TYPE_WALL" ; variant = 1 }
-color == "0000FF" { block = "BLOCK_TYPE_WATER" ; variant = 0 }
-color == "000056" { block = "BLOCK_TYPE_WIN" ; variant = 0 }
-color == "653A00" { block = "BLOCK_TYPE_WOODEN_PLANK" ; variant = 0 }
-
-block != 0 {
-	printf "[%d + %d * MAP_WIDTH] = { .type = %s, .variant = %d, .id = %d },\n", xy[1], xy[2], block, variant, id
-}
+color == "FFBA02" { place_block("BLOCK_TYPE_ALTAR", 0) }
+color == "4C4C4C" { place_block("BLOCK_TYPE_BARS", 0) }
+color == "FFFF64" { place_block("BLOCK_TYPE_CHEST", 0) }
+color == "C6C6C6" { place_block("BLOCK_TYPE_DOOR", 0) }
+color == "00C2A7" { place_block("BLOCK_TYPE_FINAL_UNLOCK", 0) }
+color == "FF0005" { place_block("BLOCK_TYPE_ICE", 0) }
+color == "3F3F60" { place_block("BLOCK_TYPE_ICE", 1) }
+color == "9E009E" { place_block("BLOCK_TYPE_LADDER", 0) }
+color == "FF66FF" { place_block("BLOCK_TYPE_LADDER_UPPER", 0) }
+color == "C6C697" { place_block("BLOCK_TYPE_LOCKED_DOOR", 0) }
+color == "C1C14D" { place_block("BLOCK_TYPE_LOOT", 0) }
+color == "009300" { place_block("BLOCK_TYPE_PIT", 0) }
+color == "009380" { place_block("BLOCK_TYPE_PRESSURE_PLATE", 0) }
+color == "749327" { place_block("BLOCK_TYPE_SPIRIT_WALL", 0) }
+color == "00FFA7" { place_block("BLOCK_TYPE_SWITCH", 0) }
+color == "FF3A02" { place_block("BLOCK_TYPE_TORCH", 0) }
+color == "00FFFF" { place_block("BLOCK_TYPE_VANISH", 0) }
+color == "1A2108" { place_block("BLOCK_TYPE_VOID", 0) }
+color == "93FF9B" { place_block("BLOCK_TYPE_WALL", 0) }
+color == "FFFFFF" { place_block("BLOCK_TYPE_WALL", 1) }
+color == "0000FF" { place_block("BLOCK_TYPE_WATER", 0) }
+color == "000056" { place_block("BLOCK_TYPE_WIN", 0) }
+color == "653A00" { place_block("BLOCK_TYPE_WOODEN_PLANK", 0) }
 
 color == "FFFF00" { spawn_entity("player") }
 color == "FF0000" { spawn_entity("bat") }
@@ -70,6 +70,12 @@ color == "FF0002" { spawn_entity("ogre") }
 color == "FF0003" { spawn_entity("ogre_boss") }
 
 END {
+	printf "Block %s_level_layout[MAP_WIDTH * MAP_HEIGHT] = {\n", name
+	for(i = 1; i <= nblock; i++) {
+		printf("[%d + %d * MAP_WIDTH] = { .type = %s, .variant = %d, .id = %d },\n", 
+			block[i, "x"], block[i, "y"], 
+			block[i, "name"], block[i, "variant"], block[i, "id"])
+	}
 	printf "};\n\n"
 
 	printf "void %s_level_init() {\n", name
