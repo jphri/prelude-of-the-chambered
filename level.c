@@ -15,8 +15,6 @@ static int entity_type_ghost_boss;
 
 static int init_types;
 
-static int get_block(Map *map, int x, int y);
-
 int
 find_ladder(Map *map, int id, int *xout, int *yout)
 {
@@ -69,12 +67,6 @@ decorate_map(Map *m)
 		Entity *e;
 
 		switch(m->blocks[i].type) {
-		case BLOCK_TYPE_DOOR:
-		case BLOCK_TYPE_LOCKED_DOOR:
-			m->blocks[i].vertical =
-				get_block(m, x, y - 1) == BLOCK_TYPE_WALL &&
-				get_block(m, x, y + 1) == BLOCK_TYPE_WALL;
-			break;
 		case BLOCK_TYPE_SPAWN:
 			m->spawn[0] = x + 0.5;
 			m->spawn[1] = y + 0.5;
@@ -138,14 +130,6 @@ decorate_map(Map *m)
 			break;
 		}
 	}
-}
-
-static int
-get_block(Map *m, int x, int y)
-{
-	if(x < 0 || x >= MAP_WIDTH || y < 0 || y >= MAP_HEIGHT)
-		return BLOCK_TYPE_EMPTY;
-	return m->blocks[x + y * MAP_WIDTH].type;
 }
 
 void

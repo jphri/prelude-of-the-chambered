@@ -43,6 +43,10 @@ function pre_process_torch(nblock, x, y) {
 	}
 }
 
+function pre_process_door(nblock, x, y) {
+	block[nblock, "vertical"] = block[bpos[x, y-1], "name"] == "BLOCK_TYPE_WALL" && block[bpos[x, y+1], "name"] == "BLOCK_TYPE_WALL" 
+}
+
 {
 	coord = $1
 	gsub(/:$/, "", coord)
@@ -99,10 +103,17 @@ END {
 		if(block[i, "name"] == "BLOCK_TYPE_TORCH")
 			pre_process_torch(i, block[i, "x"], block[i, "y"])
 
-		printf("[%d + %d * MAP_WIDTH] = { .type = %s, .variant = %d, .id = %d, .offset = { %d, %d } },\n", 
+		if(block[i, "name"] == "BLOCK_TYPE_DOOR")
+			pre_process_door(i, block[i, "x"], block[i, "y"])
+
+		if(block[i, "name"] == "BLOCK_TYPE_LOCKED")
+			pre_process_door(i, block[i, "x"], block[i, "y"])
+
+		printf("[%d + %d * MAP_WIDTH] = { .type = %s, .variant = %d, .id = %d, .offset = { %d, %d }, .vertical = %d },\n", 
 			block[i, "x"], block[i, "y"], 
 			block[i, "name"], block[i, "variant"], block[i, "id"],
-			block[i, "offset_x"], block[i, "offset_y"])
+			block[i, "offset_x"], block[i, "offset_y"],
+			block[i, "vertical"])
 	}
 	printf "};\n\n"
 
