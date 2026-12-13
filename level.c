@@ -32,6 +32,20 @@ find_ladder(Map *map, int id, int *xout, int *yout)
 	return 0;
 }
 
+int
+find_map_config(const char *name)
+{
+	MapConfig **c = map_config_tab;
+	while(*c) {
+		if(strcmp((*c)->name, name) == 0)
+			break;
+		c++;
+	}
+	if(*c == NULL)
+		return -1;
+	return c - map_config_tab;
+}
+
 void
 decorate_map(Map *m)
 {
@@ -161,4 +175,22 @@ get_block(Map *m, int x, int y)
 	if(x < 0 || x >= MAP_WIDTH || y < 0 || y >= MAP_HEIGHT)
 		return BLOCK_TYPE_EMPTY;
 	return m->blocks[x + y * MAP_WIDTH].type;
+}
+
+void
+level_spawn_entity(const char *entity_name, const char *map_name, int x, int y)
+{
+	Entity *e;
+	int typeid = entity_name_to_typeid(entity_name);
+	int mapid  = find_map_config(map_name);
+
+	if (typeid < 0 || mapid < 0) {
+		return;
+	}
+
+	if((e = create_entity(typeid))) {
+		e->map_id = mapid;
+		e->position[0] = (float)x + 0.5;
+		e->position[1] = (float)y + 0.5;
+	}
 }

@@ -53,6 +53,19 @@ END {
 	print "\tNULL"
 	print "};"
 
+	print ""
+
+	for(i = 1; i <= ncollect["map"]; i++) {
+		printf "void %s_level_init();\n", deps["map", i]
+	}
+
+	print ""
+
+	print "void\ninit_maps()\n{"
+	for(i = 1; i <= ncollect["map"]; i++) {
+		printf "\t%s_level_init();\n", deps["map", i]
+	}
+	print "}"
 
 	print ""
 

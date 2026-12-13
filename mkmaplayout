@@ -2,6 +2,13 @@
 
 awk -v "name=$1" '
 
+function spawn_entity(name) {
+	++nspawn
+	spawn[nspawn, "name"] = name
+	spawn[nspawn, "x"] = xy[1]
+	spawn[nspawn, "y"] = xy[2]
+}
+
 BEGIN {
 	printf "Block %s_level_layout[MAP_WIDTH * MAP_HEIGHT] = {\n", name
 }
@@ -36,16 +43,6 @@ color == "C6C697" { block = "BLOCK_TYPE_LOCKED_DOOR" ; variant = 0 }
 color == "C1C14D" { block = "BLOCK_TYPE_LOOT" ; variant = 0 }
 color == "009300" { block = "BLOCK_TYPE_PIT" ; variant = 0 }
 color == "009380" { block = "BLOCK_TYPE_PRESSURE_PLATE" ; variant = 0 }
-color == "FFFF00" { block = "BLOCK_TYPE_SPAWN" ; variant = 0 }
-color == "FF0000" { block = "BLOCK_TYPE_SPAWN_BAT" ; variant = 0 }
-color == "FF0001" { block = "BLOCK_TYPE_SPAWN_BAT_BOSS" ; variant = 0 }
-color == "AA5500" { block = "BLOCK_TYPE_SPAWN_BOULDER" ; variant = 0 }
-color == "FF0004" { block = "BLOCK_TYPE_SPAWN_EYE" ; variant = 0 }
-color == "FF0005" { block = "BLOCK_TYPE_SPAWN_EYE_BOSS" ; variant = 0 }
-color == "FF0006" { block = "BLOCK_TYPE_SPAWN_GHOST" ; variant = 0 }
-color == "FF0007" { block = "BLOCK_TYPE_SPAWN_GHOST_BOSS" ; variant = 0 }
-color == "FF0002" { block = "BLOCK_TYPE_SPAWN_OGRE" ; variant = 0 }
-color == "FF0003" { block = "BLOCK_TYPE_SPAWN_OGRE_BOSS" ; variant = 0 }
 color == "749327" { block = "BLOCK_TYPE_SPIRIT_WALL" ; variant = 0 }
 color == "00FFA7" { block = "BLOCK_TYPE_SWITCH" ; variant = 0 }
 color == "FF3A02" { block = "BLOCK_TYPE_TORCH" ; variant = 0 }
@@ -61,8 +58,25 @@ block != 0 {
 	printf "[%d + %d * MAP_WIDTH] = { .type = %s, .variant = %d, .id = %d },\n", xy[1], xy[2], block, variant, id
 }
 
+# color == "FFFF00" { block = "BLOCK_TYPE_SPAWN" ; variant = 0 }
+color == "FF0000" { spawn_entity("bat") }
+color == "FF0001" { spawn_entity("bat_boss") }
+color == "AA5500" { spawn_entity("boulder") }
+color == "FF0004" { spawn_entity("eye") }
+color == "FF0005" { spawn_entity("eye_boss") }
+color == "FF0006" { spawn_entity("ghost") }
+color == "FF0007" { spawn_entity("ghost_boss") }
+color == "FF0002" { spawn_entity("ogre") }
+color == "FF0003" { spawn_entity("ogre_boss") }
+
 END {
-	printf "};\n"
+	printf "};\n\n"
+
+	printf "void %s_level_init() {\n", name
+	for(i = 1; i <= nspawn; i++) {
+		printf "\tlevel_spawn_entity(\"%s\", \"%s\", %d, %d);\n", spawn[i, "name"], name, spawn[i, "x"], spawn[i, "y"]
+	}
+	printf "}\n"
 }
 
 '

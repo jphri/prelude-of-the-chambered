@@ -109,6 +109,7 @@ struct MapConfig {
 };
 
 void init_links(void);
+void init_maps(void);
 
 void textures_init(void);
 void graphics_init(void);
@@ -117,6 +118,7 @@ uint32_t sample_texture_color(Texture *texture, vec2 uv, uint32_t color);
 
 void decorate_map(Map *);
 int  find_ladder(Map *, int id, int *x, int *y);
+int  find_map_config(const char *name);
 
 void start_map_init(void);
 void dungeon_map_init(void);
@@ -129,6 +131,8 @@ int entity_name_to_typeid(const char *name);
 
 void interact(Block *b);
 void interact2(Entity *source, int mapid, int map_x, int map_y);
+
+void level_spawn_entity(const char *name, const char *map_name, int x, int y);
 
 extern uint32_t *pixels;
 extern float    *z_buffer;

@@ -20,8 +20,6 @@ static void transport_step_in(Block *block, Entity *e);
 static void transport_step_out(Block *block, Entity *e);
 
 static void init_entities(void);
-static void init_maps(void);
-static int find_map_config(const char *name);
 static void switch_level(int mapid, vec2 position);
 
 static void use(Entity *source, Entity *target);
@@ -272,37 +270,6 @@ switch_level(int mapid, vec2 position)
 	change_map_requested = 1;
 	change_map.mapid = mapid;
 	vec2_dup(change_map.position, position);
-}
-
-int
-find_map_config(const char *name)
-{
-	MapConfig **c = map_config_tab;
-	while(*c) {
-		if(strcmp((*c)->name, name) == 0)
-			break;
-		c++;
-	}
-	if(*c == NULL)
-		return -1;
-	return c - map_config_tab;
-}
-
-void
-init_maps()
-{
-	MapConfig **c = map_config_tab;
-	while(*c) {
-		MapConfig *cc = *c;
-		int mapid = c - map_config_tab;
-
-		map_tab[mapid] = (Map){0};
-		memcpy(map_tab[mapid].blocks, *cc->layout, sizeof(map_tab[mapid].blocks));
-
-		decorate_map(map_tab + mapid);
-
-		c++;
-	}
 }
 
 void
