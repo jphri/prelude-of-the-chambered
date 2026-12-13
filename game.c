@@ -61,15 +61,42 @@ game_init()
 	init_entities();
 	init_maps();
 
-	int mapid = find_map_config("start");
-	entity_type_player = entity_name_to_typeid("player");
+	MapConfig **c = map_config_tab;
+	while(*c) {
+		MapConfig *cc = *c;
+		int mapid = c - map_config_tab;
 
-	Map *map = map_tab + mapid;
+		map_tab[mapid] = (Map){0};
+		memcpy(map_tab[mapid].blocks, *cc->layout, sizeof(map_tab[mapid].blocks));
 
-	player = create_entity(entity_type_player);
-	player->map_id = mapid;
-	vec2_dup(player->position, map->spawn);
-	player->yaw = M_PI;
+		decorate_map(map_tab + mapid);
+
+		c++;
+	}
+
+	for(int i = 0; i < 2048; i++) {
+		Entity *e = entity_list + i;
+		if(!e->active)
+			continue;
+		if(strcmp(entity_descriptor_tab[e->type]->name, "player") == 0) {
+			player = e;
+			return;
+		}
+	}
+
+	if(player == NULL) {
+		level_spawn_entity("player", "start", 0, 0);
+		for(int i = 0; i < 2048; i++) {
+			Entity *e = entity_list + i;
+			if(!e->active)
+				continue;
+			if(strcmp(entity_descriptor_tab[e->type]->name, "player") == 0) {
+				player = e;
+				return;
+			}
+		}
+	}
+
 }
 
 void

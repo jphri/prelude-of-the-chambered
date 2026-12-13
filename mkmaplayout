@@ -58,7 +58,7 @@ block != 0 {
 	printf "[%d + %d * MAP_WIDTH] = { .type = %s, .variant = %d, .id = %d },\n", xy[1], xy[2], block, variant, id
 }
 
-# color == "FFFF00" { block = "BLOCK_TYPE_SPAWN" ; variant = 0 }
+color == "FFFF00" { spawn_entity("player") }
 color == "FF0000" { spawn_entity("bat") }
 color == "FF0001" { spawn_entity("bat_boss") }
 color == "AA5500" { spawn_entity("boulder") }
