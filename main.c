@@ -32,7 +32,7 @@ int       pitch;
 int
 main()
 {
-	if(!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO)) {
+	if(!SDL_Init(SDL_INIT_VIDEO)) {
 		fprintf(stderr, "SDL_Init(): %s\n", SDL_GetError());
 		return 1;
 	}
