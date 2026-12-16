@@ -513,70 +513,52 @@ ceilcast()
 void
 floorcast()
 {
-	Map *current_map = map_tab + player->map_id;
+	#define R (3)
+	#define L (R*2+1)
 
-	for(int y = HEIGHT / 2; y < HEIGHT; y++) {
-		float yy = 2.0f * ((1 - y / (float)HEIGHT) - 0.5);
-		float zz = -((camera_height + 0.5) / yy);
+	Map *current_map = &map_tab[player->map_id];
 
-		if(zz < 0)
-			zz *= -1.0;
+	PlaneElement elements[L * L];
 
-		if(zz > MAX_VIEW_Z)
-			continue;
+	int px = (int)floorf(player->position[0]);
+	int py = (int)floorf(player->position[1]);
 
-		vec4 p1 = { -zz, yy, zz, 1.0 };
-		vec4 p2 = {  zz, yy, zz, 1.0 };
+	Plane plane = {
+		.xmin = px - R,
+		.ymin = py - R,
+		.xmax = px + R,
+		.ymax = py + R,
+		.data = elements
+	};
 
-		mat4_mul_vec4(p1, floorcast_view, p1);
-		mat4_mul_vec4(p2, floorcast_view, p2);
+	for(int y = 0; y < L; y++) {
+		for(int x = 0; x < L; x++) {
+			int wx = plane.xmin + x;
+			int wy = plane.ymin + y;
 
-		float x_delta = (p2[0] - p1[0]) / WIDTH;
-		float z_delta = (p2[2] - p1[2]) / WIDTH;
-
-		float wx = p1[0];
-		float wz = p1[2];
-
-		for(int x = 0; x < WIDTH; x++) {
-			vec2 tile_coord = { wx / 1.0, wz / 1.0 };
-			vec2 tile_index = { floorf(tile_coord[0]), floorf(tile_coord[1]) };
-
-			vec2 uv = { 
-				tile_coord[0] - tile_index[0],
-				tile_coord[1] - tile_index[1]
-			};
-
-			int map_x = tile_index[0];
-			int map_y = tile_index[1];
 			int t = floor_texture;
 			uint32_t color = floor_color;
 
-			if(map_x >= 0 && map_x < MAP_WIDTH && map_y >= 0 && map_y < MAP_HEIGHT) {
-				BlockInfo *info = &block_info[current_map->blocks[map_x + map_y * MAP_WIDTH].type];
+			if(wx >= 0 && wx < MAP_WIDTH && wy >= 0 && wy < MAP_HEIGHT) {
+				BlockInfo *info = &block_info[current_map->blocks[wx + wy * MAP_WIDTH].type];
 				if(info->active & BLOCK_FLOOR) {
 					t = info->floor.tiles[(uint32_t)(time * info->floor.fps) % info->floor.n_tiles];
+
 					if(t == -1)
 						t = floor_texture;
+
 					if(info->floor.color)
 						color = info->floor.color;
 				}
 			}
-
-			if(t == -1)
-				continue;
-
-			float tile_x = (int)(t % 8) * 16.0 / 128;
-			float tile_y = (int)(t / 8) * 16.0 / 128;
-			vec2_mul(uv, uv, (vec2){ 16.0 / 128.0, 16.0 / 128.0 });
-			vec2_add(uv, uv, (vec2){ tile_x, tile_y });
-
-			pixels[x + y * WIDTH] = 0xFF000000 | sample_texture_color(&floors_texture, uv, color);
-			z_buffer[x + y * WIDTH] = 1.0 / zz;
-
-			wx += x_delta;
-			wz += z_delta;
+			elements[x + y * L] = (PlaneElement) {
+				.t = t,
+				.color = color
+			};
 		}
 	}
+
+	draw_floorcast(&plane);
 }
 
 void

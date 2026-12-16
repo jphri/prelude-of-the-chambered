@@ -3,10 +3,12 @@
 #define SCALE 5
 
 #define MIN_VIEW_Z (0.1)
-#define MAX_VIEW_Z (3.5)
+#define MAX_VIEW_Z (2.0)
 #define INV_MIN_VIEW_Z (1.0 / MIN_VIEW_Z)
 
 typedef struct Texture Texture;
+typedef struct PlaneElement PlaneElement;
+typedef struct Plane Plane;
 
 struct Texture {
 	int       width;
@@ -14,6 +16,18 @@ struct Texture {
 	const uint32_t *data;
 };
 
+struct PlaneElement {
+	int  t;
+	uint32_t color;
+};
+
+struct Plane {
+	int xmin, ymin;
+	int xmax, ymax;
+	PlaneElement *data;
+};
+
+void draw_floorcast(Plane *plane);
 void draw_wall(vec2 p1, vec2 p2, vec2 uv1, vec2 uv2, uint32_t color);
 void draw_sprite(vec2 p1, vec2 uv1, vec2 uv2, uint32_t color);
 

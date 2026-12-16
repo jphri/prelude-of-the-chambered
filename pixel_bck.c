@@ -1,8 +1,61 @@
 #include <stdint.h>
 
 #include "vecmath.h"
-
 #include "pixel_rend.h"
+#include "inc.h"
+
+void
+draw_floorcast(Plane *plane)
+{
+	int plane_w = plane->xmax - plane->xmin + 1;
+	for(int y = HEIGHT / 2; y < HEIGHT; y++) {
+		float yy = 2.0f * ((1 - y / (float)HEIGHT) - 0.5);
+		float zz = -((camera_height + 0.5) / yy);
+
+		if(zz < 0)
+			zz *= -1.0;
+
+		vec4 p1 = { -zz, yy, zz, 1.0 };
+		vec4 p2 = {  zz, yy, zz, 1.0 };
+
+		mat4_mul_vec4(p1, floorcast_view, p1);
+		mat4_mul_vec4(p2, floorcast_view, p2);
+
+		vec2 w_delta = { (p2[0] - p1[0]) / (WIDTH - 1), (p2[2] - p1[2]) / (WIDTH - 1) };
+		vec2 w = { p1[0], p1[2] };
+
+		for(int x = 0; x < WIDTH; x++) {
+			vec2 uv;
+
+			vec2_floor(uv, w);
+			vec2_sub(uv, w, uv);
+
+			int wx_tile = floorf(w[0]);
+			int wy_tile = floorf(w[1]);
+
+			int t;
+			uint32_t color;
+			
+			if(wx_tile >= plane->xmin && wy_tile >= plane->ymin && wx_tile <= plane->xmax && wy_tile <= plane->ymax) {
+				int data_x = wx_tile - plane->xmin;
+				int data_y = wy_tile - plane->ymin;
+				t     = plane->data[data_x + data_y * plane_w].t;
+				color = plane->data[data_x + data_y * plane_w].color;
+			} else
+				continue;
+
+			float tile_x = (int)(t % 8) * 16.0 / 128;
+			float tile_y = (int)(t / 8) * 16.0 / 128;
+			vec2_mul(uv, uv, (vec2){ 16.0 / 128.0, 16.0 / 128.0 });
+			vec2_add(uv, uv, (vec2){ tile_x, tile_y });
+			
+			pixels[x + y * WIDTH] = 0xFF000000 | sample_texture_color(&floors_texture, uv, color);
+			z_buffer[x + y * WIDTH] = 1.0 / zz;
+
+			vec2_add(w, w, w_delta);
+		}
+	}
+}
 
 void
 draw_sprite(vec2 position, vec2 uv1, vec2 uv2, uint32_t color)
