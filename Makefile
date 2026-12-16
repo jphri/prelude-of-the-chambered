@@ -3,6 +3,7 @@ LDFLAGS=`pkg-config --libs sdl3` -O3 -lm
 
 OBJ=main.o\
 	game.o\
+	pixel_fb.o\
 	texture.o\
 	graphics.o\
 	textures.o\
