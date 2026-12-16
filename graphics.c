@@ -3,6 +3,7 @@
 #include "vecmath.h"
 
 #include "inc.h"
+#include "pixel_rend.h"
 
 #define INSET 1.0
 

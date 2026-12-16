@@ -1,7 +1,9 @@
 #include <stdint.h>
 
 #include "vecmath.h"
+
 #include "inc.h"
+#include "pixel_rend.h"
 
 extern const uint32_t floors_texture_data[];
 extern const uint32_t walls_texture_data[];

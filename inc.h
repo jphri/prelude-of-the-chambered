@@ -91,12 +91,6 @@ struct Map {
 	Block blocks[MAP_WIDTH * MAP_HEIGHT];
 };
 
-struct Texture {
-	int       width;
-	int       height;
-	const uint32_t *data;
-};
-
 struct MapConfig {
 	const char *name;
 	const char *title;
@@ -109,8 +103,6 @@ struct MapConfig {
 
 void init_links(void);
 
-uint32_t sample_texture_color(Texture *texture, vec2 uv, uint32_t color);
-
 int  find_ladder(Map *, int id, int *x, int *y);
 int  find_map_config(const char *name);
 
@@ -122,8 +114,6 @@ void interact2(Entity *source, int mapid, int map_x, int map_y);
 
 void level_spawn_entity(const char *name, const char *map_name, int x, int y);
 
-extern uint32_t *pixels;
-extern float    *z_buffer;
 extern int move_forward, move_backward, turn_left, turn_right, move_left, move_right, move_inter;
 
 extern Entity entity_list[2048];
@@ -133,8 +123,3 @@ extern MapConfig *map_config_tab[];
 extern Map map_tab[];
 
 extern float time;
-
-extern Texture floors_texture;
-extern Texture walls_texture;
-extern Texture sprites_texture;
-extern Texture sky_texture;
