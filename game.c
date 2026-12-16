@@ -10,6 +10,8 @@
 float time;
 Entity *player;
 
+extern void init_maps(void);
+
 static void entity_update(Entity *e, float delta);
 
 static void entity_physics(float delta);

@@ -8,7 +8,6 @@
 typedef struct Map Map;
 typedef struct Block Block;
 typedef struct Entity Entity;
-typedef struct Level Level;
 typedef struct Texture Texture;
 typedef struct MapConfig MapConfig;
 typedef struct EntityDescriptor EntityDescriptor;
@@ -109,26 +108,16 @@ struct MapConfig {
 };
 
 void init_links(void);
-void init_maps(void);
 
-void textures_init(void);
-void graphics_init(void);
-uint32_t sample_texture(Texture *texture, vec2 uv);
 uint32_t sample_texture_color(Texture *texture, vec2 uv, uint32_t color);
 
 int  find_ladder(Map *, int id, int *x, int *y);
 int  find_map_config(const char *name);
 
-void start_map_init(void);
-void dungeon_map_init(void);
-void overworld_map_init(void);
-
 Entity *create_entity(int type);
 void    remove_entity(Entity *);
+int     entity_name_to_typeid(const char *name);
 
-int entity_name_to_typeid(const char *name);
-
-void interact(Block *b);
 void interact2(Entity *source, int mapid, int map_x, int map_y);
 
 void level_spawn_entity(const char *name, const char *map_name, int x, int y);
@@ -149,8 +138,3 @@ extern Texture floors_texture;
 extern Texture walls_texture;
 extern Texture sprites_texture;
 extern Texture sky_texture;
-
-extern Map start_map;
-extern Map dungeon_map;
-extern Map overworld_map;
-

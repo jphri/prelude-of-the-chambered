@@ -32,12 +32,7 @@ Texture sky_texture = {
 	.data = sky_texture_data,
 };
 
-void
-textures_init()
-{
-}
-
-uint32_t 
+static uint32_t 
 sample_texture(Texture *texture, vec2 uv)
 {
 	vec2 _uv;

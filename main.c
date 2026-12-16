@@ -53,8 +53,6 @@ main()
 
 	game_init();
 	init_links();
-	textures_init();
-	graphics_init();
 
 	running = true;
 	old_ticks = SDL_GetTicksNS();

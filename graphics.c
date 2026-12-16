@@ -245,7 +245,7 @@ struct BlockInfo {
 };
 
 void
-graphics_init()
+graphics_link()
 {
 	entity_type_bat        = entity_name_to_typeid("bat");
 	entity_type_bat_boss   = entity_name_to_typeid("boss_bat");
@@ -440,7 +440,7 @@ draw_sky()
 		float u = (-camera_yaw / (M_PI * 2.0));
 		for(int x = 0; x < WIDTH; x++) {
 			if(z_buffer[x + y * WIDTH] == 0.0)
-				pixels[x + y * WIDTH] = sample_texture(&sky_texture, (vec2){ u, v });
+				pixels[x + y * WIDTH] = sample_texture_color(&sky_texture, (vec2){ u, v }, 0xFFFFFFFF);
 			u += u_delta;
 		}
 		v += v_delta;
