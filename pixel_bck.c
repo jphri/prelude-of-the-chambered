@@ -1,0 +1,152 @@
+#include <stdint.h>
+
+#include "vecmath.h"
+
+#include "pixel_rend.h"
+
+void
+draw_sprite(vec2 position, vec2 uv1, vec2 uv2, uint32_t color)
+{
+	vec4 p = { position[0], 0.0, position[1], 1.0 };
+	mat4_mul_vec4(p, view, p);
+
+	if(p[2] <= 0.1)
+		return;
+	
+	if(p[2] >= MAX_VIEW_Z)
+		return;
+
+	float inv_z = 1.0 / p[2];
+
+	p[0] *= inv_z;
+	p[1] *= inv_z;
+
+	p[0] = (p[0] * 0.5 + 0.5) * WIDTH;
+	p[1] = (p[1] * 0.5 + 0.5) * HEIGHT;
+
+	float x1 = ((-0.25 * inv_z) * 0.5 + 0.5) * WIDTH;
+	float x2 = (( 0.25 * inv_z) * 0.5 + 0.5) * WIDTH;
+
+	float y1 = ((-0.25 * inv_z) * 0.5 + 0.5) * HEIGHT;
+	float y2 = (( 0.25 * inv_z) * 0.5 + 0.5) * HEIGHT;
+
+	float width = x2 - x1;
+	float height = y2 - y1;
+
+	if(width <= 0 || height <= 0)
+		return;
+
+	float u_delta = 0.5 * (uv2[0] - uv1[0]) / width;
+	float v_delta = 0.5 * (uv2[1] - uv1[1]) / height;
+
+	float u, v;
+	int x, y;
+
+	for(y = p[1] - height, v = uv1[1]; y < p[1] + height; y++, v += v_delta) {
+		if(y < 0 || y >= HEIGHT)
+			continue;
+
+		for(x = p[0] - width, u = uv1[0]; x < p[0] + width; x++, u += u_delta) {
+			if(x < 0 || x >= WIDTH)
+				continue;
+
+			uint32_t sample = sample_texture_color(&sprites_texture, (vec2){ u, v }, color);
+			uint32_t mask = 0xFFFFFFFF * (sample != 0xFFFF00FF);
+			float inv_z_mask = inv_z * (sample != 0xFFFF00FF);
+
+			if(z_buffer[x + y * WIDTH] >= inv_z_mask)
+				continue;
+
+			pixels[x + y * WIDTH] = sample & mask;
+			z_buffer[x + y * WIDTH] = inv_z_mask;
+		}
+	}
+}
+
+void
+draw_wall(vec2 pp1, vec2 pp2, vec2 uv1, vec2 uv2, uint32_t color)
+{
+	vec4 v1_bottom = { pp1[0], -1.0, pp1[1], 1.0 };
+	vec4 v2_bottom = { pp2[0], -1.0, pp2[1], 1.0 };
+
+	float u1 = uv1[0], u2 = uv2[0];
+
+	vec4 v1, v2;
+	mat4_mul_vec4(v1, view, v1_bottom);
+	mat4_mul_vec4(v2, view, v2_bottom);
+
+	if(v1[2] >= MAX_VIEW_Z && v2[2] >= MAX_VIEW_Z) return;
+
+	if (v1[2] <= 0.1f && v2[2] <= 0.1f) return;
+
+	if(v1[2] < 0.1) {
+		const float t = (0.1 - v1[2]) / (v2[2] - v1[2]);
+		v1[0] += t * (v2[0] - v1[0]);
+		v1[1] += t * (v2[1] - v1[1]);
+		v1[2] = 0.1;
+
+		u1 += t * (u2 - u1);
+	}
+
+	if(v2[2] < 0.1) {
+		const float t = (0.1 - v2[2]) / (v1[2] - v2[2]);
+		v2[0] += t * (v1[0] - v2[0]);
+		v2[1] += t * (v1[1] - v2[1]);
+		v2[2] = 0.1;
+
+		u2 += t * (u1 - u2);
+	}
+
+	float inv_z1 = 1.0f / v1[2];
+	float inv_z2 = 1.0f / v2[2];
+
+	float screen_x1 = ((v1[0] * inv_z1) * 0.5f + 0.5f) * WIDTH;
+	float screen_x2 = ((v2[0] * inv_z2) * 0.5f + 0.5f) * WIDTH;
+
+	if (screen_x1 > screen_x2) {
+		float tmp = screen_x1; screen_x1 = screen_x2; screen_x2 = tmp;
+		vec4 tmp_v = { v1[0], v1[1], v1[2], v1[3] };
+		v1[0] = v2[0]; v1[1] = v2[1]; v1[2] = v2[2]; v1[3] = v2[3];
+		v2[0] = tmp_v[0]; v2[1] = tmp_v[1]; v2[2] = tmp_v[2]; v2[3] = tmp_v[3];
+		inv_z1 = 1.0f / v1[2];
+		inv_z2 = 1.0f / v2[2];
+		tmp = u1; u1 = u2; u2 = tmp;
+	}
+
+	screen_x1 = ceilf(screen_x1);
+	screen_x2 = floorf(screen_x2);
+
+	float inv_u1 = u1 * inv_z1;
+	float inv_u2 = u2 * inv_z2;
+
+	float delta_x = 1.0 / (screen_x2 - screen_x1);
+	
+	for (int x = screen_x1; x <= screen_x2; x++) {
+		if(x < 0 || x >= WIDTH) continue;
+
+		float t = (float)(x - screen_x1) * delta_x;
+		float current_inv_z = inv_z1 + t * (inv_z2 - inv_z1);
+
+		float inv_u = inv_u1 + t * (inv_u2 - inv_u1);
+		float u = inv_u / current_inv_z;
+
+		float y_bottom_proj = (camera_height + -0.5) * current_inv_z;
+		float y_top_proj    = (camera_height +  0.5) * current_inv_z;
+
+		int y_bottom = (int)((y_bottom_proj * 0.5f + 0.5f) * HEIGHT);
+		int y_top    = (int)((y_top_proj    * 0.5f + 0.5f) * HEIGHT);
+
+		for(int y = y_bottom; y <= y_top; y++) {
+			if(y < 0 || y >= HEIGHT) continue;
+
+			if(current_inv_z < z_buffer[x + y * WIDTH])
+				continue;
+
+			float v = (float)(y - y_bottom) / (y_top - y_bottom);
+			v = uv1[1] + v * (uv2[1] - uv1[1]);
+
+			pixels[x + y * WIDTH] = sample_texture_color(&walls_texture, (vec2){ u, v }, color);
+			z_buffer[x + y * WIDTH] = current_inv_z;
+		}
+	}
+}
