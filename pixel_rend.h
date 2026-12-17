@@ -28,17 +28,14 @@ struct Plane {
 	PlaneElement *data;
 };
 
+void set_draw_camera(vec3 position, float yaw);
+
 void draw_floorcast(Plane *plane, float camera_height);
 void draw_wall(vec2 p1, vec2 p2, vec2 uv1, vec2 uv2, uint32_t color);
 void draw_sprite(vec2 p1, vec2 uv1, vec2 uv2, uint32_t color);
 void draw_sky(void);
 
 uint32_t sample_texture_color(Texture *texture, vec2 uv, uint32_t color);
-
-extern mat4 view;
-extern mat4 floorcast_view;
-extern float camera_yaw;
-extern float camera_height;
 
 extern Texture floors_texture;
 extern Texture walls_texture;

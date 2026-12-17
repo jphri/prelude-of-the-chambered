@@ -12,11 +12,6 @@ static void draw_sprites(void);
 static void draw_walls(void);
 static void draw_entities(void);
 
-mat4 view;
-float camera_yaw;
-float camera_height;
-mat4 floorcast_view;
-
 static uint32_t floor_color = 0xFFE2CEB3;
 static uint32_t ceil_color = 0xFF9BA09C;
 static uint32_t wall_color = 0xFF9BA09C;
@@ -485,17 +480,14 @@ floorcast_ceilcast()
 		}
 	}
 
-	plane.data = floor; draw_floorcast(&plane, -camera_height - 0.5);
-	plane.data = ceil;  draw_floorcast(&plane, -camera_height + 0.5);
+	plane.data = floor; draw_floorcast(&plane, -0.5);
+	plane.data = ceil;  draw_floorcast(&plane, +0.5);
 }
 
 void
 update_view(void)
 {
 	vec3 actual_camera;
-
-	mat4_ident(view);
-	mat4_ident(floorcast_view);
 
 	vec3 left = { -player->direction[1], 0.0, player->direction[0] };
 	actual_camera[0] = player->position[0];
@@ -505,41 +497,7 @@ update_view(void)
 	actual_camera[1]  = fabsf(cosf(player->move_time * 1.5f * 2 * M_PI) * 0.05f);
 	actual_camera[2] += (sinf(player->move_time * 1.5f * 2 * M_PI) * 0.025f) * left[2];
 
-	camera_yaw = player->yaw;
-	camera_height = actual_camera[1];
-
-	const float view_sinv = sinf(-player->yaw);
-	const float view_cosv = cosf(-player->yaw);
-	const float floorcast_sinv = -view_sinv;
-	const float floorcast_cosv =  view_cosv;
-
-	mat4_mul(view, view, (mat4) {
-		{ view_cosv, 0.0, -view_sinv, 0.0 },
-		{ 0.0, 1.0, 0.0, 0.0 },
-		{ view_sinv, 0.0, view_cosv, 0.0 },
-		{ 0.0, 0.0, 0.0, 1.0 }
-	});
-
-	mat4_mul(view, view, (mat4) {
-		{ 1.0, 0.0, 0.0, -actual_camera[0], },
-		{ 0.0, 1.0, 0.0,  actual_camera[1], },
-		{ 0.0, 0.0, 1.0, -actual_camera[2], },
-		{ 0.0, 0.0, 0.0, 1.0, },
-	});
-
-	mat4_mul(floorcast_view, floorcast_view, (mat4) {
-		{ 1.0, 0.0, 0.0, actual_camera[0], },
-		{ 0.0, 1.0, 0.0, actual_camera[1], },
-		{ 0.0, 0.0, 1.0, actual_camera[2], },
-		{ 0.0, 0.0, 0.0, 1.0, },
-	});
-
-	mat4_mul(floorcast_view, floorcast_view, (mat4) {
-		{ floorcast_cosv, 0.0, -floorcast_sinv, 0.0 },
-		{ 0.0, 1.0, 0.0, 0.0 },
-		{ floorcast_sinv, 0.0, floorcast_cosv, 0.0 },
-		{ 0.0, 0.0, 0.0, 1.0 }
-	});
+	set_draw_camera(actual_camera, player->yaw);
 }
 
 void
@@ -689,6 +647,6 @@ game_render()
 	draw_sprites();
 	draw_entities();
 
-	post_process();
 	draw_sky();
+	post_process();
 }

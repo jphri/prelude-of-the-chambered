@@ -2,15 +2,17 @@
 
 #include "vecmath.h"
 #include "pixel_rend.h"
-#include "inc.h"
+
+mat4 view, floorcast_view;
+float camera_yaw, camera_height;
 
 void
-draw_floorcast(Plane *plane, float camera_height)
+draw_floorcast(Plane *plane, float height)
 {
 	int plane_w = plane->xmax - plane->xmin + 1;
 	for(int y = 0; y < HEIGHT; y++) {
 		float yy = 2.0f * ((1 - y / (float)HEIGHT) - 0.5);
-		float zz = camera_height / yy;
+		float zz = (height - camera_height) / yy;
 
 		if(zz < 0.0)
 			continue;
@@ -42,6 +44,9 @@ draw_floorcast(Plane *plane, float camera_height)
 				t     = plane->data[data_x + data_y * plane_w].t;
 				color = plane->data[data_x + data_y * plane_w].color;
 			} else
+				continue;
+
+			if(t == -1)
 				continue;
 
 			float tile_x = (int)(t % 8) * 16.0 / 128;
@@ -220,4 +225,47 @@ draw_sky()
 		}
 		v += v_delta;
 	}
+}
+
+void
+set_draw_camera(vec3 position, float yaw)
+{
+	mat4_ident(view);
+	mat4_ident(floorcast_view);
+
+	const float view_sinv = sinf(-yaw);
+	const float view_cosv = cosf(-yaw);
+	const float floorcast_sinv = -view_sinv;
+	const float floorcast_cosv =  view_cosv;
+
+	camera_yaw = yaw;
+	camera_height = position[1];
+
+	mat4_mul(view, view, (mat4) {
+		{ view_cosv, 0.0, -view_sinv, 0.0 },
+		{ 0.0, 1.0, 0.0, 0.0 },
+		{ view_sinv, 0.0, view_cosv, 0.0 },
+		{ 0.0, 0.0, 0.0, 1.0 }
+	});
+
+	mat4_mul(view, view, (mat4) {
+		{ 1.0, 0.0, 0.0, -position[0], },
+		{ 0.0, 1.0, 0.0,  position[1], },
+		{ 0.0, 0.0, 1.0, -position[2], },
+		{ 0.0, 0.0, 0.0, 1.0, },
+	});
+
+	mat4_mul(floorcast_view, floorcast_view, (mat4) {
+		{ 1.0, 0.0, 0.0, position[0], },
+		{ 0.0, 1.0, 0.0, position[1], },
+		{ 0.0, 0.0, 1.0, position[2], },
+		{ 0.0, 0.0, 0.0, 1.0, },
+	});
+
+	mat4_mul(floorcast_view, floorcast_view, (mat4) {
+		{ floorcast_cosv, 0.0, -floorcast_sinv, 0.0 },
+		{ 0.0, 1.0, 0.0, 0.0 },
+		{ floorcast_sinv, 0.0, floorcast_cosv, 0.0 },
+		{ 0.0, 0.0, 0.0, 1.0 }
+	});
 }
