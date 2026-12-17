@@ -194,6 +194,9 @@ draw_wall(vec2 pp1, vec2 pp2, vec2 uv1, vec2 uv2, uint32_t color)
 	screen_x1 = ceilf(screen_x1);
 	screen_x2 = floorf(screen_x2);
 
+	if(screen_x1 < 0 && screen_x2 < 0) return;
+	if(screen_x1 >= WIDTH && screen_x2 >= WIDTH) return;
+
 	float inv_u1 = u1 * inv_z1;
 	float inv_u2 = u2 * inv_z2;
 
