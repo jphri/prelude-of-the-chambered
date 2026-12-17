@@ -647,6 +647,6 @@ game_render()
 	draw_entities();
 	floorcast_ceilcast();
 
-	draw_sky();
 	post_process();
+	draw_sky();
 }
