@@ -48,6 +48,8 @@ config.c: config mkconfigc
 	echo '#include "inc.h"' >> $@
 	convert $< txt:- | ./mkmaplayout $* >> $@
 
+pixel_bck.o pixel_fb.o texture.o textures.o graphics.o: pixel_rend.h inc.h vecmath.h
+
 textures.c: $(TEXTURES)
 	for texture in $(TEXTURES); do \
 		echo 'const unsigned char ' $$(echo $$texture | sed -E 's,textures/([a-z]+).png,\1,')_texture_data '[] = {' ; \
