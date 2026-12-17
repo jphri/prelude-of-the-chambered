@@ -3,7 +3,7 @@
 #define SCALE 5
 
 #define MIN_VIEW_Z (0.1)
-#define MAX_VIEW_Z (2.0)
+#define MAX_VIEW_Z (4.5)
 #define INV_MIN_VIEW_Z (1.0 / MIN_VIEW_Z)
 
 typedef struct Texture Texture;

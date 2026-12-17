@@ -511,7 +511,7 @@ ceilcast()
 void
 floorcast_ceilcast()
 {
-	#define R (3)
+	#define R (5)
 	#define L (R*2+1)
 
 	Map *current_map = &map_tab[player->map_id];
@@ -573,7 +573,6 @@ floorcast_ceilcast()
 			};
 		}
 	}
-	(void)floor;
 
 	plane.data = floor; draw_floorcast(&plane, -camera_height - 0.5);
 	plane.data = ceil;  draw_floorcast(&plane, -camera_height + 0.5);
