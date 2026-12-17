@@ -10,7 +10,20 @@ void
 draw_floorcast(Plane *plane, float height)
 {
 	int plane_w = plane->xmax - plane->xmin + 1;
-	for(int y = 0; y < HEIGHT; y++) {
+	int y_min, y_max;
+
+	if(camera_height == height)
+		return;
+
+	if(height < camera_height) {
+		y_min = HEIGHT / 2;
+		y_max = HEIGHT;
+	} else {
+		y_min = 0;
+		y_max = HEIGHT / 2;
+	}
+
+	for(int y = y_min; y < y_max; y++) {
 		float yy = 2.0f * ((1 - y / (float)HEIGHT) - 0.5);
 		float zz = (height - camera_height) / yy;
 
