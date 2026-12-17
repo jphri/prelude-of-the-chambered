@@ -3,6 +3,8 @@ LDFLAGS=`pkg-config --libs sdl3` -O3 -lm
 
 OBJ=main.o\
 	game.o\
+	pixel_fb.o\
+	pixel_bck.o\
 	texture.o\
 	graphics.o\
 	textures.o\
@@ -45,6 +47,8 @@ config.c: config mkconfigc
 	echo '#include "vecmath.h"' >> $@
 	echo '#include "inc.h"' >> $@
 	convert $< txt:- | ./mkmaplayout $* >> $@
+
+pixel_bck.o pixel_fb.o texture.o textures.o graphics.o: pixel_rend.h inc.h vecmath.h
 
 textures.c: $(TEXTURES)
 	for texture in $(TEXTURES); do \

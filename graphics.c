@@ -3,29 +3,14 @@
 #include "vecmath.h"
 
 #include "inc.h"
+#include "pixel_rend.h"
 
 #define INSET 1.0
 
-#define MIN_VIEW_Z (0.1)
-#define MAX_VIEW_Z (3.5)
-#define INV_MIN_VIEW_Z (1.0 / MIN_VIEW_Z)
-
 static void update_world_info(void);
-
-static void ceilcast(void);
-static void floorcast(void);
 static void draw_sprites(void);
 static void draw_walls(void);
-static void draw_sky(void);
 static void draw_entities(void);
-
-static void draw_wall(vec2 p1, vec2 p2, vec2 uv1, vec2 uv2, uint32_t color);
-static void draw_sprite(vec2 p, vec2 uv1, vec2 uv2, uint32_t color);
-
-static mat4 view;
-static mat4 floorcast_view;
-static float camera_yaw;
-static float camera_height;
 
 static uint32_t floor_color = 0xFFE2CEB3;
 static uint32_t ceil_color = 0xFF9BA09C;
@@ -245,7 +230,7 @@ struct BlockInfo {
 };
 
 void
-graphics_init()
+graphics_link()
 {
 	entity_type_bat        = entity_name_to_typeid("bat");
 	entity_type_bat_boss   = entity_name_to_typeid("boss_bat");
@@ -430,315 +415,79 @@ draw_sprites()
 }
 
 void
-draw_sky()
+floorcast_ceilcast()
 {
-	float v_delta = 1.0 / HEIGHT;
-	float u_delta = 0.25 / WIDTH;
+	#define R (5)
+	#define L (R*2+1)
 
-	float v = 0.05 + -camera_height / 16.0;
-	for(int y = 0; y < HEIGHT / 2; y++) {
-		float u = (-camera_yaw / (M_PI * 2.0));
-		for(int x = 0; x < WIDTH; x++) {
-			if(z_buffer[x + y * WIDTH] == 0.0)
-				pixels[x + y * WIDTH] = sample_texture(&sky_texture, (vec2){ u, v });
-			u += u_delta;
-		}
-		v += v_delta;
-	}
-}
+	Map *current_map = &map_tab[player->map_id];
 
-void
-ceilcast()
-{
-	Map *current_map = map_tab + player->map_id;
+	PlaneElement floor[L * L];
+	PlaneElement ceil[L * L];
 
-	for(int y = 0; y < HEIGHT / 2; y++) {
-		float yy = 2.0f * ((1 - y / (float)HEIGHT) - 0.5);
-		float zz = ((-camera_height + 0.5) / yy);
+	int px = (int)floorf(player->position[0]);
+	int py = (int)floorf(player->position[1]);
 
-		if(zz < 0)
-			zz *= -1.0;
+	Plane plane = {
+		.xmin = px - R,
+		.ymin = py - R,
+		.xmax = px + R,
+		.ymax = py + R,
+	};
 
-		if(zz > MAX_VIEW_Z)
-			continue;
+	for(int y = 0; y < L; y++) {
+		for(int x = 0; x < L; x++) {
+			int wx = plane.xmin + x;
+			int wy = plane.ymin + y;
 
-		vec4 p1 = { -zz, yy, zz, 1.0 };
-		vec4 p2 = {  zz, yy, zz, 1.0 };
+			int t_floor = floor_texture;
+			uint32_t color_floor = floor_color;
 
-		mat4_mul_vec4(p1, floorcast_view, p1);
-		mat4_mul_vec4(p2, floorcast_view, p2);
+			int t_ceil = ceil_texture;
+			uint32_t color_ceil = ceil_color;
 
-		float x_delta = (p2[0] - p1[0]) / WIDTH;
-		float z_delta = (p2[2] - p1[2]) / WIDTH;
-
-		float wx = p1[0];
-		float wz = p1[2];
-
-		for(int x = 0; x < WIDTH; x++) {
-			vec2 tile_coord = { wx / 1.0, wz / 1.0 };
-			vec2 tile_index = { floorf(tile_coord[0]), floorf(tile_coord[1]) };
-
-			vec2 uv = { 
-				tile_coord[0] - tile_index[0],
-				tile_coord[1] - tile_index[1]
-			};
-
-			int map_x = tile_index[0];
-			int map_y = tile_index[1];
-			int t = ceil_texture;
-			uint32_t color = ceil_color;
-
-			if(map_x >= 0 && map_x < MAP_WIDTH && map_y >= 0 && map_y < MAP_HEIGHT) {
-				BlockInfo *info = &block_info[current_map->blocks[map_x + map_y * MAP_WIDTH].type];
-				if(info->active & BLOCK_CEIL) {
-					t = info->ceil.tiles[(uint32_t)(time * info->ceil.fps) % info->ceil.n_tiles];
-					if(t == -1)
-						t = ceil_texture;
-					if(info->floor.color)
-						color = info->floor.color;
-				}
-			}
-
-			if(t == -1)
-				continue;
-
-			float tile_x = (int)(t % 8) * 16.0 / 128;
-			float tile_y = (int)(t / 8) * 16.0 / 128;
-			vec2_mul(uv, uv, (vec2){ 16.0 / 128.0, 16.0 / 128.0 });
-			vec2_add(uv, uv, (vec2){ tile_x, tile_y });
-
-			pixels[x + y * WIDTH] = 0xFF000000 | sample_texture_color(&floors_texture, uv, color);
-			z_buffer[x + y * WIDTH] = 1.0 / zz;
-
-			wx += x_delta;
-			wz += z_delta;
-		}
-	}
-}
-
-void
-floorcast()
-{
-	Map *current_map = map_tab + player->map_id;
-
-	for(int y = HEIGHT / 2; y < HEIGHT; y++) {
-		float yy = 2.0f * ((1 - y / (float)HEIGHT) - 0.5);
-		float zz = -((camera_height + 0.5) / yy);
-
-		if(zz < 0)
-			zz *= -1.0;
-
-		if(zz > MAX_VIEW_Z)
-			continue;
-
-		vec4 p1 = { -zz, yy, zz, 1.0 };
-		vec4 p2 = {  zz, yy, zz, 1.0 };
-
-		mat4_mul_vec4(p1, floorcast_view, p1);
-		mat4_mul_vec4(p2, floorcast_view, p2);
-
-		float x_delta = (p2[0] - p1[0]) / WIDTH;
-		float z_delta = (p2[2] - p1[2]) / WIDTH;
-
-		float wx = p1[0];
-		float wz = p1[2];
-
-		for(int x = 0; x < WIDTH; x++) {
-			vec2 tile_coord = { wx / 1.0, wz / 1.0 };
-			vec2 tile_index = { floorf(tile_coord[0]), floorf(tile_coord[1]) };
-
-			vec2 uv = { 
-				tile_coord[0] - tile_index[0],
-				tile_coord[1] - tile_index[1]
-			};
-
-			int map_x = tile_index[0];
-			int map_y = tile_index[1];
-			int t = floor_texture;
-			uint32_t color = floor_color;
-
-			if(map_x >= 0 && map_x < MAP_WIDTH && map_y >= 0 && map_y < MAP_HEIGHT) {
-				BlockInfo *info = &block_info[current_map->blocks[map_x + map_y * MAP_WIDTH].type];
+			if(wx >= 0 && wx < MAP_WIDTH && wy >= 0 && wy < MAP_HEIGHT) {
+				BlockInfo *info = &block_info[current_map->blocks[wx + wy * MAP_WIDTH].type];
 				if(info->active & BLOCK_FLOOR) {
-					t = info->floor.tiles[(uint32_t)(time * info->floor.fps) % info->floor.n_tiles];
-					if(t == -1)
-						t = floor_texture;
+					t_floor = info->floor.tiles[(uint32_t)(time * info->floor.fps) % info->floor.n_tiles];
+
+					if(t_floor == -1)
+						t_floor = floor_texture;
+
 					if(info->floor.color)
-						color = info->floor.color;
+						color_floor = info->floor.color;
+				}
+
+				if(info->active & BLOCK_CEIL) {
+					t_ceil = info->ceil.tiles[(uint32_t)(time * info->ceil.fps) % info->ceil.n_tiles];
+
+					if(t_ceil == -1)
+						t_ceil = ceil_texture;
+
+					if(info->ceil.color)
+						color_ceil = info->ceil.color;
 				}
 			}
+			floor[x + y * L] = (PlaneElement) {
+				.t = t_floor,
+				.color = color_floor
+			};
 
-			if(t == -1)
-				continue;
-
-			float tile_x = (int)(t % 8) * 16.0 / 128;
-			float tile_y = (int)(t / 8) * 16.0 / 128;
-			vec2_mul(uv, uv, (vec2){ 16.0 / 128.0, 16.0 / 128.0 });
-			vec2_add(uv, uv, (vec2){ tile_x, tile_y });
-
-			pixels[x + y * WIDTH] = 0xFF000000 | sample_texture_color(&floors_texture, uv, color);
-			z_buffer[x + y * WIDTH] = 1.0 / zz;
-
-			wx += x_delta;
-			wz += z_delta;
+			ceil[x + y * L] = (PlaneElement) {
+				.t = t_ceil,
+				.color = color_ceil
+			};
 		}
 	}
-}
 
-void
-draw_wall(vec2 pp1, vec2 pp2, vec2 uv1, vec2 uv2, uint32_t color)
-{
-	vec4 v1_bottom = { pp1[0], -1.0, pp1[1], 1.0 };
-	vec4 v2_bottom = { pp2[0], -1.0, pp2[1], 1.0 };
-
-	float u1 = uv1[0], u2 = uv2[0];
-
-	vec4 v1, v2;
-	mat4_mul_vec4(v1, view, v1_bottom);
-	mat4_mul_vec4(v2, view, v2_bottom);
-
-	if(v1[2] >= MAX_VIEW_Z && v2[2] >= MAX_VIEW_Z) return;
-
-	if (v1[2] <= 0.1f && v2[2] <= 0.1f) return;
-
-	if(v1[2] < 0.1) {
-		const float t = (0.1 - v1[2]) / (v2[2] - v1[2]);
-		v1[0] += t * (v2[0] - v1[0]);
-		v1[1] += t * (v2[1] - v1[1]);
-		v1[2] = 0.1;
-
-		u1 += t * (u2 - u1);
-	}
-
-	if(v2[2] < 0.1) {
-		const float t = (0.1 - v2[2]) / (v1[2] - v2[2]);
-		v2[0] += t * (v1[0] - v2[0]);
-		v2[1] += t * (v1[1] - v2[1]);
-		v2[2] = 0.1;
-
-		u2 += t * (u1 - u2);
-	}
-
-	float inv_z1 = 1.0f / v1[2];
-	float inv_z2 = 1.0f / v2[2];
-
-	float screen_x1 = ((v1[0] * inv_z1) * 0.5f + 0.5f) * WIDTH;
-	float screen_x2 = ((v2[0] * inv_z2) * 0.5f + 0.5f) * WIDTH;
-
-	if (screen_x1 > screen_x2) {
-		float tmp = screen_x1; screen_x1 = screen_x2; screen_x2 = tmp;
-		vec4 tmp_v = { v1[0], v1[1], v1[2], v1[3] };
-		v1[0] = v2[0]; v1[1] = v2[1]; v1[2] = v2[2]; v1[3] = v2[3];
-		v2[0] = tmp_v[0]; v2[1] = tmp_v[1]; v2[2] = tmp_v[2]; v2[3] = tmp_v[3];
-		inv_z1 = 1.0f / v1[2];
-		inv_z2 = 1.0f / v2[2];
-		tmp = u1; u1 = u2; u2 = tmp;
-	}
-
-	screen_x1 = ceilf(screen_x1);
-	screen_x2 = floorf(screen_x2);
-
-	float inv_u1 = u1 * inv_z1;
-	float inv_u2 = u2 * inv_z2;
-
-	float delta_x = 1.0 / (screen_x2 - screen_x1);
-	
-	for (int x = screen_x1; x <= screen_x2; x++) {
-		if(x < 0 || x >= WIDTH) continue;
-
-		float t = (float)(x - screen_x1) * delta_x;
-		float current_inv_z = inv_z1 + t * (inv_z2 - inv_z1);
-
-		float inv_u = inv_u1 + t * (inv_u2 - inv_u1);
-		float u = inv_u / current_inv_z;
-
-		float y_bottom_proj = (camera_height + -0.5) * current_inv_z;
-		float y_top_proj    = (camera_height +  0.5) * current_inv_z;
-
-		int y_bottom = (int)((y_bottom_proj * 0.5f + 0.5f) * HEIGHT);
-		int y_top    = (int)((y_top_proj    * 0.5f + 0.5f) * HEIGHT);
-
-		for(int y = y_bottom; y <= y_top; y++) {
-			if(y < 0 || y >= HEIGHT) continue;
-
-			if(current_inv_z < z_buffer[x + y * WIDTH])
-				continue;
-
-			float v = (float)(y - y_bottom) / (y_top - y_bottom);
-			v = uv1[1] + v * (uv2[1] - uv1[1]);
-
-			pixels[x + y * WIDTH] = sample_texture_color(&walls_texture, (vec2){ u, v }, color);
-			z_buffer[x + y * WIDTH] = current_inv_z;
-		}
-	}
-}
-
-void
-draw_sprite(vec2 position, vec2 uv1, vec2 uv2, uint32_t color)
-{
-	vec4 p = { position[0], 0.0, position[1], 1.0 };
-	mat4_mul_vec4(p, view, p);
-
-	if(p[2] <= 0.1)
-		return;
-	
-	if(p[2] >= MAX_VIEW_Z)
-		return;
-
-	float inv_z = 1.0 / p[2];
-
-	p[0] *= inv_z;
-	p[1] *= inv_z;
-
-	p[0] = (p[0] * 0.5 + 0.5) * WIDTH;
-	p[1] = (p[1] * 0.5 + 0.5) * HEIGHT;
-
-	float x1 = ((-0.25 * inv_z) * 0.5 + 0.5) * WIDTH;
-	float x2 = (( 0.25 * inv_z) * 0.5 + 0.5) * WIDTH;
-
-	float y1 = ((-0.25 * inv_z) * 0.5 + 0.5) * HEIGHT;
-	float y2 = (( 0.25 * inv_z) * 0.5 + 0.5) * HEIGHT;
-
-	float width = x2 - x1;
-	float height = y2 - y1;
-
-	if(width <= 0 || height <= 0)
-		return;
-
-	float u_delta = 0.5 * (uv2[0] - uv1[0]) / width;
-	float v_delta = 0.5 * (uv2[1] - uv1[1]) / height;
-
-	float u, v;
-	int x, y;
-
-	for(y = p[1] - height, v = uv1[1]; y < p[1] + height; y++, v += v_delta) {
-		if(y < 0 || y >= HEIGHT)
-			continue;
-
-		for(x = p[0] - width, u = uv1[0]; x < p[0] + width; x++, u += u_delta) {
-			if(x < 0 || x >= WIDTH)
-				continue;
-
-			uint32_t sample = sample_texture_color(&sprites_texture, (vec2){ u, v }, color);
-			uint32_t mask = 0xFFFFFFFF * (sample != 0xFFFF00FF);
-			float inv_z_mask = inv_z * (sample != 0xFFFF00FF);
-
-			if(z_buffer[x + y * WIDTH] >= inv_z_mask)
-				continue;
-
-			pixels[x + y * WIDTH] = sample & mask;
-			z_buffer[x + y * WIDTH] = inv_z_mask;
-		}
-	}
+	plane.data = floor; draw_floorcast(&plane, -0.5);
+	plane.data = ceil;  draw_floorcast(&plane, +0.5);
 }
 
 void
 update_view(void)
 {
 	vec3 actual_camera;
-
-	mat4_ident(view);
-	mat4_ident(floorcast_view);
 
 	vec3 left = { -player->direction[1], 0.0, player->direction[0] };
 	actual_camera[0] = player->position[0];
@@ -748,41 +497,7 @@ update_view(void)
 	actual_camera[1]  = fabsf(cosf(player->move_time * 1.5f * 2 * M_PI) * 0.05f);
 	actual_camera[2] += (sinf(player->move_time * 1.5f * 2 * M_PI) * 0.025f) * left[2];
 
-	camera_yaw = player->yaw;
-	camera_height = actual_camera[1];
-
-	const float view_sinv = sinf(-player->yaw);
-	const float view_cosv = cosf(-player->yaw);
-	const float floorcast_sinv = -view_sinv;
-	const float floorcast_cosv =  view_cosv;
-
-	mat4_mul(view, view, (mat4) {
-		{ view_cosv, 0.0, -view_sinv, 0.0 },
-		{ 0.0, 1.0, 0.0, 0.0 },
-		{ view_sinv, 0.0, view_cosv, 0.0 },
-		{ 0.0, 0.0, 0.0, 1.0 }
-	});
-
-	mat4_mul(view, view, (mat4) {
-		{ 1.0, 0.0, 0.0, -actual_camera[0], },
-		{ 0.0, 1.0, 0.0,  actual_camera[1], },
-		{ 0.0, 0.0, 1.0, -actual_camera[2], },
-		{ 0.0, 0.0, 0.0, 1.0, },
-	});
-
-	mat4_mul(floorcast_view, floorcast_view, (mat4) {
-		{ 1.0, 0.0, 0.0, actual_camera[0], },
-		{ 0.0, 1.0, 0.0, actual_camera[1], },
-		{ 0.0, 0.0, 1.0, actual_camera[2], },
-		{ 0.0, 0.0, 0.0, 1.0, },
-	});
-
-	mat4_mul(floorcast_view, floorcast_view, (mat4) {
-		{ floorcast_cosv, 0.0, -floorcast_sinv, 0.0 },
-		{ 0.0, 1.0, 0.0, 0.0 },
-		{ floorcast_sinv, 0.0, floorcast_cosv, 0.0 },
-		{ 0.0, 0.0, 0.0, 1.0 }
-	});
+	set_draw_camera(actual_camera, player->yaw);
 }
 
 void
@@ -926,12 +641,11 @@ game_render()
 	update_world_info();
 	update_view();
 
-	ceilcast();
-	floorcast();
 	draw_walls();
 	draw_doors();
 	draw_sprites();
 	draw_entities();
+	floorcast_ceilcast();
 
 	post_process();
 	draw_sky();

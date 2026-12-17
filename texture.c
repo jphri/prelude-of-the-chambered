@@ -1,7 +1,9 @@
 #include <stdint.h>
 
 #include "vecmath.h"
+
 #include "inc.h"
+#include "pixel_rend.h"
 
 extern const uint32_t floors_texture_data[];
 extern const uint32_t walls_texture_data[];
@@ -32,12 +34,7 @@ Texture sky_texture = {
 	.data = sky_texture_data,
 };
 
-void
-textures_init()
-{
-}
-
-uint32_t 
+static uint32_t 
 sample_texture(Texture *texture, vec2 uv)
 {
 	vec2 _uv;

@@ -14,47 +14,33 @@ void game_init(void);
 void game_render(void);
 void game_update(float delta);
 
+void pxfb_init(void);
+void pxfb_flush(void);
+
 static void process_events();
 
-static SDL_Window *window;
-static SDL_Renderer *renderer;
+SDL_Window *window;
 static bool running;
 static Uint64 old_ticks, new_ticks;
 static float fps_time;
 static int fps;
 
-static SDL_Texture *texture;
-
-uint32_t *pixels;
-float    *z_buffer;
-int       pitch;
-
 int
 main()
 {
-	if(!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO)) {
+	if(!SDL_Init(SDL_INIT_VIDEO)) {
 		fprintf(stderr, "SDL_Init(): %s\n", SDL_GetError());
 		return 1;
 	}
 
-	if(!SDL_CreateWindowAndRenderer("window", WIDTH * SCALE, HEIGHT * SCALE, SDL_WINDOW_OPENGL, &window, &renderer)) {
+	if(!(window = SDL_CreateWindow("window", WIDTH * SCALE, HEIGHT * SCALE, SDL_WINDOW_OPENGL))) {
 		fprintf(stderr, "SDL_CreateWindowAndRenderer: %s\n", SDL_GetError());
 		return -1;
 	}
 
-	texture = SDL_CreateTexture(renderer, SDL_PIXELFORMAT_RGBA32, SDL_TEXTUREACCESS_STREAMING, WIDTH, HEIGHT);
-	SDL_SetTextureScaleMode(texture, SDL_SCALEMODE_NEAREST);
-
-	z_buffer = malloc(sizeof(z_buffer[0]) * WIDTH * HEIGHT);
-	if(!z_buffer) {
-		perror("malloc()\n");
-		return EXIT_FAILURE;
-	}
-
 	game_init();
 	init_links();
-	textures_init();
-	graphics_init();
+	pxfb_init();
 
 	running = true;
 	old_ticks = SDL_GetTicksNS();
@@ -67,29 +53,8 @@ main()
 		old_ticks = new_ticks;
 
 		game_update(delta);
-
-		for(int i = 0; i < WIDTH * HEIGHT; i++)
-			z_buffer[i] = 0.0;
-
-		SDL_LockTexture(texture, NULL, (void**)&pixels, &pitch);
-		memset(pixels, 0, HEIGHT * pitch);
 		game_render();
-		SDL_UnlockTexture(texture);
-
-		SDL_SetRenderDrawColor(renderer, 0x00, 0x00, 0x00, 0x00);
-		SDL_RenderClear(renderer);
-		SDL_RenderTexture(renderer, texture, &(SDL_FRect) {
-			.x = 0, 
-			.y = 0,
-			.w = WIDTH,
-			.h = HEIGHT
-		}, &(SDL_FRect) {
-			.x = 0,
-			.y = 0,
-			.w = WIDTH * SCALE,
-			.h = HEIGHT * SCALE
-		});
-		SDL_RenderPresent(renderer);
+		pxfb_flush();
 
 		fps_time += delta;
 		fps++;
