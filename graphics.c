@@ -9,8 +9,6 @@
 
 static void update_world_info(void);
 
-static void ceilcast(void);
-static void floorcast(void);
 static void draw_sprites(void);
 static void draw_walls(void);
 static void draw_sky(void);
@@ -511,14 +509,15 @@ ceilcast()
 }
 
 void
-floorcast()
+floorcast_ceilcast()
 {
 	#define R (3)
 	#define L (R*2+1)
 
 	Map *current_map = &map_tab[player->map_id];
 
-	PlaneElement elements[L * L];
+	PlaneElement floor[L * L];
+	PlaneElement ceil[L * L];
 
 	int px = (int)floorf(player->position[0]);
 	int py = (int)floorf(player->position[1]);
@@ -528,7 +527,6 @@ floorcast()
 		.ymin = py - R,
 		.xmax = px + R,
 		.ymax = py + R,
-		.data = elements
 	};
 
 	for(int y = 0; y < L; y++) {
@@ -536,29 +534,49 @@ floorcast()
 			int wx = plane.xmin + x;
 			int wy = plane.ymin + y;
 
-			int t = floor_texture;
-			uint32_t color = floor_color;
+			int t_floor = floor_texture;
+			uint32_t color_floor = floor_color;
+
+			int t_ceil = ceil_texture;
+			uint32_t color_ceil = ceil_color;
 
 			if(wx >= 0 && wx < MAP_WIDTH && wy >= 0 && wy < MAP_HEIGHT) {
 				BlockInfo *info = &block_info[current_map->blocks[wx + wy * MAP_WIDTH].type];
 				if(info->active & BLOCK_FLOOR) {
-					t = info->floor.tiles[(uint32_t)(time * info->floor.fps) % info->floor.n_tiles];
+					t_floor = info->floor.tiles[(uint32_t)(time * info->floor.fps) % info->floor.n_tiles];
 
-					if(t == -1)
-						t = floor_texture;
+					if(t_floor == -1)
+						t_floor = floor_texture;
 
 					if(info->floor.color)
-						color = info->floor.color;
+						color_floor = info->floor.color;
+				}
+
+				if(info->active & BLOCK_CEIL) {
+					t_ceil = info->ceil.tiles[(uint32_t)(time * info->ceil.fps) % info->ceil.n_tiles];
+
+					if(t_ceil == -1)
+						t_ceil = ceil_texture;
+
+					if(info->ceil.color)
+						color_ceil = info->ceil.color;
 				}
 			}
-			elements[x + y * L] = (PlaneElement) {
-				.t = t,
-				.color = color
+			floor[x + y * L] = (PlaneElement) {
+				.t = t_floor,
+				.color = color_floor
+			};
+
+			ceil[x + y * L] = (PlaneElement) {
+				.t = t_ceil,
+				.color = color_ceil
 			};
 		}
 	}
+	(void)floor;
 
-	draw_floorcast(&plane);
+	plane.data = floor; draw_floorcast(&plane, -camera_height - 0.5);
+	plane.data = ceil;  draw_floorcast(&plane, -camera_height + 0.5);
 }
 
 void
@@ -755,8 +773,7 @@ game_render()
 	update_world_info();
 	update_view();
 
-	ceilcast();
-	floorcast();
+	floorcast_ceilcast();
 	draw_walls();
 	draw_doors();
 	draw_sprites();

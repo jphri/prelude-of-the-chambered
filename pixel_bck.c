@@ -5,15 +5,15 @@
 #include "inc.h"
 
 void
-draw_floorcast(Plane *plane)
+draw_floorcast(Plane *plane, float camera_height)
 {
 	int plane_w = plane->xmax - plane->xmin + 1;
-	for(int y = HEIGHT / 2; y < HEIGHT; y++) {
+	for(int y = 0; y < HEIGHT; y++) {
 		float yy = 2.0f * ((1 - y / (float)HEIGHT) - 0.5);
-		float zz = -((camera_height + 0.5) / yy);
+		float zz = camera_height / yy;
 
-		if(zz < 0)
-			zz *= -1.0;
+		if(zz < 0.0)
+			continue;
 
 		vec4 p1 = { -zz, yy, zz, 1.0 };
 		vec4 p2 = {  zz, yy, zz, 1.0 };
