@@ -95,8 +95,12 @@ draw_sprite(vec2 position, vec2 uv1, vec2 uv2, uint32_t color)
 	p[0] *= inv_z;
 	p[1] *= inv_z;
 
+	if(p[0] < -2.0 || p[0] > 2.0)
+		return;
+
 	p[0] = (p[0] * 0.5 + 0.5) * WIDTH;
 	p[1] = (p[1] * 0.5 + 0.5) * HEIGHT;
+
 
 	float x1 = ((-0.25 * inv_z) * 0.5 + 0.5) * WIDTH;
 	float x2 = (( 0.25 * inv_z) * 0.5 + 0.5) * WIDTH;
