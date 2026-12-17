@@ -203,3 +203,21 @@ draw_wall(vec2 pp1, vec2 pp2, vec2 uv1, vec2 uv2, uint32_t color)
 		}
 	}
 }
+
+void
+draw_sky()
+{
+	float v_delta = 1.0 / HEIGHT;
+	float u_delta = 0.25 / WIDTH;
+
+	float v = 0.05 + -camera_height / 16.0;
+	for(int y = 0; y < HEIGHT / 2; y++) {
+		float u = (-camera_yaw / (M_PI * 2.0));
+		for(int x = 0; x < WIDTH; x++) {
+			if(z_buffer[x + y * WIDTH] == 0.0)
+				pixels[x + y * WIDTH] = sample_texture_color(&sky_texture, (vec2){ u, v }, 0xFFFFFFFF);
+			u += u_delta;
+		}
+		v += v_delta;
+	}
+}

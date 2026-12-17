@@ -8,10 +8,8 @@
 #define INSET 1.0
 
 static void update_world_info(void);
-
 static void draw_sprites(void);
 static void draw_walls(void);
-static void draw_sky(void);
 static void draw_entities(void);
 
 mat4 view;
@@ -417,93 +415,6 @@ draw_sprites()
 				vec2_add(p, p, offset);
 				draw_sprite(p, uv_min, uv_max, 0x202020);
 			}
-		}
-	}
-}
-
-void
-draw_sky()
-{
-	float v_delta = 1.0 / HEIGHT;
-	float u_delta = 0.25 / WIDTH;
-
-	float v = 0.05 + -camera_height / 16.0;
-	for(int y = 0; y < HEIGHT / 2; y++) {
-		float u = (-camera_yaw / (M_PI * 2.0));
-		for(int x = 0; x < WIDTH; x++) {
-			if(z_buffer[x + y * WIDTH] == 0.0)
-				pixels[x + y * WIDTH] = sample_texture_color(&sky_texture, (vec2){ u, v }, 0xFFFFFFFF);
-			u += u_delta;
-		}
-		v += v_delta;
-	}
-}
-
-void
-ceilcast()
-{
-	Map *current_map = map_tab + player->map_id;
-
-	for(int y = 0; y < HEIGHT / 2; y++) {
-		float yy = 2.0f * ((1 - y / (float)HEIGHT) - 0.5);
-		float zz = ((-camera_height + 0.5) / yy);
-
-		if(zz < 0)
-			zz *= -1.0;
-
-		if(zz > MAX_VIEW_Z)
-			continue;
-
-		vec4 p1 = { -zz, yy, zz, 1.0 };
-		vec4 p2 = {  zz, yy, zz, 1.0 };
-
-		mat4_mul_vec4(p1, floorcast_view, p1);
-		mat4_mul_vec4(p2, floorcast_view, p2);
-
-		float x_delta = (p2[0] - p1[0]) / WIDTH;
-		float z_delta = (p2[2] - p1[2]) / WIDTH;
-
-		float wx = p1[0];
-		float wz = p1[2];
-
-		for(int x = 0; x < WIDTH; x++) {
-			vec2 tile_coord = { wx / 1.0, wz / 1.0 };
-			vec2 tile_index = { floorf(tile_coord[0]), floorf(tile_coord[1]) };
-
-			vec2 uv = { 
-				tile_coord[0] - tile_index[0],
-				tile_coord[1] - tile_index[1]
-			};
-
-			int map_x = tile_index[0];
-			int map_y = tile_index[1];
-			int t = ceil_texture;
-			uint32_t color = ceil_color;
-
-			if(map_x >= 0 && map_x < MAP_WIDTH && map_y >= 0 && map_y < MAP_HEIGHT) {
-				BlockInfo *info = &block_info[current_map->blocks[map_x + map_y * MAP_WIDTH].type];
-				if(info->active & BLOCK_CEIL) {
-					t = info->ceil.tiles[(uint32_t)(time * info->ceil.fps) % info->ceil.n_tiles];
-					if(t == -1)
-						t = ceil_texture;
-					if(info->floor.color)
-						color = info->floor.color;
-				}
-			}
-
-			if(t == -1)
-				continue;
-
-			float tile_x = (int)(t % 8) * 16.0 / 128;
-			float tile_y = (int)(t / 8) * 16.0 / 128;
-			vec2_mul(uv, uv, (vec2){ 16.0 / 128.0, 16.0 / 128.0 });
-			vec2_add(uv, uv, (vec2){ tile_x, tile_y });
-
-			pixels[x + y * WIDTH] = 0xFF000000 | sample_texture_color(&floors_texture, uv, color);
-			z_buffer[x + y * WIDTH] = 1.0 / zz;
-
-			wx += x_delta;
-			wz += z_delta;
 		}
 	}
 }
