@@ -17,6 +17,8 @@ draw_floorcast(Plane *plane, float height)
 		if(zz < 0.0)
 			continue;
 
+		float inv_zz = 1.0 / zz;
+
 		vec4 p1 = { -zz, yy, zz, 1.0 };
 		vec4 p2 = {  zz, yy, zz, 1.0 };
 
@@ -26,8 +28,11 @@ draw_floorcast(Plane *plane, float height)
 		vec2 w_delta = { (p2[0] - p1[0]) / (WIDTH - 1), (p2[2] - p1[2]) / (WIDTH - 1) };
 		vec2 w = { p1[0], p1[2] };
 
-		for(int x = 0; x < WIDTH; x++) {
+		for(int x = 0; x < WIDTH; vec2_add(w, w, w_delta), x++) {
 			vec2 uv;
+
+			if(z_buffer[x + y * WIDTH] > inv_zz)
+				continue;
 
 			vec2_floor(uv, w);
 			vec2_sub(uv, w, uv);
@@ -56,8 +61,6 @@ draw_floorcast(Plane *plane, float height)
 			
 			pixels[x + y * WIDTH] = 0xFF000000 | sample_texture_color(&floors_texture, uv, color);
 			z_buffer[x + y * WIDTH] = 1.0 / zz;
-
-			vec2_add(w, w, w_delta);
 		}
 	}
 }

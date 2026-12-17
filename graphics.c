@@ -641,11 +641,11 @@ game_render()
 	update_world_info();
 	update_view();
 
-	floorcast_ceilcast();
 	draw_walls();
 	draw_doors();
 	draw_sprites();
 	draw_entities();
+	floorcast_ceilcast();
 
 	draw_sky();
 	post_process();
