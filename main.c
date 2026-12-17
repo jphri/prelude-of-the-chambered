@@ -9,6 +9,7 @@
 #include "vecmath.h"
 
 #include "inc.h"
+#include "pixel_rend.h"
 
 void game_init(void);
 void game_render(void);

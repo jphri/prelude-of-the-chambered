@@ -1,7 +1,3 @@
-#define WIDTH 200
-#define HEIGHT 150
-#define SCALE 5
-
 #define MAP_WIDTH 64
 #define MAP_HEIGHT 64
 

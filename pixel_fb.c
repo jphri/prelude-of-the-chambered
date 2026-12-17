@@ -6,6 +6,7 @@
 
 #include "vecmath.h"
 #include "inc.h"
+#include "pixel_rend.h"
 
 static void lock_texture(void);
 static void unlock_texture(void);
