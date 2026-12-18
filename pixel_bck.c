@@ -6,6 +6,9 @@
 #define ASPECT ((float)WIDTH / HEIGHT)
 #define INV_ASPECT (1.0 / ASPECT)
 
+#define FOV (1.19175359259421)
+#define INV_FOV (1.0 / FOV)
+
 mat4 view, floorcast_view;
 float camera_yaw, camera_height;
 
@@ -27,7 +30,7 @@ draw_floorcast(Plane *plane, float height)
 	}
 
 	for(int y = y_min; y < y_max; y++) {
-		float yy = 2.0f * ((1 - y / (float)HEIGHT) - 0.5);
+		float yy = 2.0f * ((1 - y / (float)HEIGHT) - 0.5) * FOV;
 		float zz = (height - camera_height) / yy;
 
 		if(zz < 0.0)
@@ -35,8 +38,8 @@ draw_floorcast(Plane *plane, float height)
 
 		float inv_zz = 1.0 / zz;
 
-		vec4 p1 = { -zz * ASPECT, yy, zz, 1.0 };
-		vec4 p2 = {  zz * ASPECT, yy, zz, 1.0 };
+		vec4 p1 = { -zz * ASPECT * FOV, yy, zz, 1.0 };
+		vec4 p2 = {  zz * ASPECT * FOV, yy, zz, 1.0 };
 
 		mat4_mul_vec4(p1, floorcast_view, p1);
 		mat4_mul_vec4(p2, floorcast_view, p2);
@@ -86,7 +89,7 @@ draw_sprite(vec2 position, vec2 uv1, vec2 uv2, uint32_t color)
 {
 	vec4 p = { position[0], 0.0, position[1], 1.0 };
 	mat4_mul_vec4(p, view, p);
-	p[0] *= INV_ASPECT;
+	p[0] *= INV_ASPECT * INV_FOV;
 
 	if(p[2] <= 0.1)
 		return;
@@ -105,11 +108,11 @@ draw_sprite(vec2 position, vec2 uv1, vec2 uv2, uint32_t color)
 	p[0] = (p[0] * 0.5 + 0.5) * WIDTH;
 	p[1] = (p[1] * 0.5 + 0.5) * HEIGHT;
 
-	float x1 = ((-0.25 * INV_ASPECT * inv_z) * 0.5 + 0.5) * WIDTH;
-	float x2 = (( 0.25 * INV_ASPECT * inv_z) * 0.5 + 0.5) * WIDTH;
+	float x1 = ((-0.25 * INV_ASPECT * INV_FOV * inv_z) * 0.5 + 0.5) * WIDTH;
+	float x2 = (( 0.25 * INV_ASPECT * INV_FOV * inv_z) * 0.5 + 0.5) * WIDTH;
 
-	float y1 = ((-0.25 * inv_z) * 0.5 + 0.5) * HEIGHT;
-	float y2 = (( 0.25 * inv_z) * 0.5 + 0.5) * HEIGHT;
+	float y1 = ((-0.25 * INV_FOV * inv_z) * 0.5 + 0.5) * HEIGHT;
+	float y2 = (( 0.25 * INV_FOV * inv_z) * 0.5 + 0.5) * HEIGHT;
 
 	float width = x2 - x1;
 	float height = y2 - y1;
@@ -156,8 +159,8 @@ draw_wall(vec2 pp1, vec2 pp2, vec2 uv1, vec2 uv2, uint32_t color)
 	mat4_mul_vec4(v1, view, v1_bottom);
 	mat4_mul_vec4(v2, view, v2_bottom);
 
-	v1[0] *= INV_ASPECT;
-	v2[0] *= INV_ASPECT;
+	v1[0] *= INV_ASPECT * INV_FOV;
+	v2[0] *= INV_ASPECT * INV_FOV;
 
 	if(v1[2] >= MAX_VIEW_Z && v2[2] >= MAX_VIEW_Z) return;
 
@@ -217,8 +220,8 @@ draw_wall(vec2 pp1, vec2 pp2, vec2 uv1, vec2 uv2, uint32_t color)
 		float inv_u = inv_u1 + t * (inv_u2 - inv_u1);
 		float u = inv_u / current_inv_z;
 
-		float y_bottom_proj = (camera_height + -0.5) * current_inv_z;
-		float y_top_proj    = (camera_height +  0.5) * current_inv_z;
+		float y_bottom_proj = (camera_height + -0.5) * INV_FOV * current_inv_z;
+		float y_top_proj    = (camera_height +  0.5) * INV_FOV * current_inv_z;
 
 		int y_bottom = (int)((y_bottom_proj * 0.5f + 0.5f) * HEIGHT);
 		int y_top    = (int)((y_top_proj    * 0.5f + 0.5f) * HEIGHT);
