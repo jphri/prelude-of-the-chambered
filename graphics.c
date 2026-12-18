@@ -628,9 +628,9 @@ update_world_info(void)
 			ceil_texture  = 0;
 			floor_texture = 0;
 
-			floor_color = 0xFFE2CEB3;
+			wall_color = 0xFFE2CEB3;
+			floor_color = 0xFF9BA09C;
 			ceil_color = 0xFF9BA09C;
-			wall_color = 0xFF9BA09C;
 		}
 	}
 }
