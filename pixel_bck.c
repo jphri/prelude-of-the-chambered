@@ -61,7 +61,7 @@ draw_floorcast(Plane *plane, float height)
 
 			int t;
 			uint32_t color;
-			
+
 			if(wx_tile >= plane->xmin && wy_tile >= plane->ymin && wx_tile <= plane->xmax && wy_tile <= plane->ymax) {
 				int data_x = wx_tile - plane->xmin;
 				int data_y = wy_tile - plane->ymin;
@@ -77,7 +77,7 @@ draw_floorcast(Plane *plane, float height)
 			float tile_y = (int)(t / 8) * 16.0 / 128;
 			vec2_mul(uv, uv, (vec2){ 16.0 / 128.0, 16.0 / 128.0 });
 			vec2_add(uv, uv, (vec2){ tile_x, tile_y });
-			
+
 			pixels[x + y * WIDTH] = 0xFF000000 | sample_texture_color(&floors_texture, uv, color);
 			z_buffer[x + y * WIDTH] = 1.0 / zz;
 		}
@@ -93,7 +93,7 @@ draw_sprite(vec2 position, vec2 uv1, vec2 uv2, uint32_t color)
 
 	if(p[2] <= 0.1)
 		return;
-	
+
 	if(p[2] >= MAX_VIEW_Z)
 		return;
 
@@ -210,7 +210,7 @@ draw_wall(vec2 pp1, vec2 pp2, vec2 uv1, vec2 uv2, uint32_t color)
 	float inv_u2 = u2 * inv_z2;
 
 	float delta_x = 1.0 / (screen_x2 - screen_x1);
-	
+
 	for (int x = screen_x1; x <= screen_x2; x++) {
 		if(x < 0 || x >= WIDTH) continue;
 
@@ -301,3 +301,61 @@ set_draw_camera(vec3 position, float yaw)
 		{ 0.0, 0.0, 0.0, 1.0 }
 	});
 }
+
+void
+gfx_post()
+{
+	static const uint32_t kernel[4][4] = {
+		{ 0,  8,  2, 10},
+		{12,  4, 14,  6},
+		{ 3, 11,  1,  9},
+		{15,  7, 13,  5}
+	};
+
+	const float slope = (1.0) / (MIN_VIEW_Z - MAX_VIEW_Z);
+
+	for(int y = 0; y < HEIGHT; y++)
+		for(int x = 0; x < WIDTH; x++) {
+			uint32_t pixel = pixels[x + y * WIDTH];
+			int32_t r = (pixel >> 16) & 0xFF;
+			int32_t g = (pixel >>  8) & 0xFF;
+			int32_t b = (pixel >>  0) & 0xFF;
+
+			float z = 1.0 / z_buffer[x + y * WIDTH];
+			float sl = slope * (z - MAX_VIEW_Z);
+
+			int32_t br = (sl) * 0xFF;
+			if(br > 0xFF)
+				br = 0xFF;
+
+			r = (int32_t)(r * br) >> 8;
+			g = (int32_t)(g * br) >> 8;
+			b = (int32_t)(b * br) >> 8;
+
+			(void)kernel;
+
+			int32_t threshold = kernel[y % 4][x % 4];
+			r = r + (threshold - 8) * 1;
+			g = g + (threshold - 8) * 1;
+			b = b + (threshold - 8) * 1;
+
+			if(r < 0) r = 0;
+			if(g < 0) g = 0;
+			if(b < 0) b = 0;
+
+			if(r > 0xFF) r = 0xFF;
+			if(g > 0xFF) g = 0xFF;
+			if(b > 0xFF) b = 0xFF;
+
+			r &= 0xF0;
+			g &= 0xF0;
+			b &= 0xF0;
+
+			pixels[x + y * WIDTH] =
+				0xFF000000
+				| r << 16
+				| g <<  8
+				| b <<  0;
+		}
+}
+
