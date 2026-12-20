@@ -29,14 +29,22 @@ draw_floorcast(Plane *plane, float height)
 		y_max = HEIGHT / 2;
 	}
 
-	for(int y = y_min; y < y_max; y++) {
-		float yy = 2.0f * ((1 - y / (float)HEIGHT) - 0.5) * FOV;
-		float zz = (height - camera_height) / yy;
+	const float inv_h = 1.0f / (HEIGHT);
+	const float inv_w = 1.0f / (WIDTH - 1);
+
+	const float yy_min   = 2.0 * (1 - y_min * inv_h - 0.5) * FOV;
+	const float yy_max   = 2.0 * (1 - y_max * inv_h - 0.5) * FOV;
+	const float yy_delta = (yy_max - yy_min) / (y_max - y_min);
+
+	float yy = yy_min;
+
+	for(int y = y_min; y < y_max; y++, yy += yy_delta) {
+		const float zz = (height - camera_height) / yy;
 
 		if(zz < 0.0)
 			continue;
 
-		float inv_zz = 1.0 / zz;
+		const float inv_zz = 1.0 / zz;
 
 		vec4 p1 = { -zz * ASPECT * FOV, yy, zz, 1.0 };
 		vec4 p2 = {  zz * ASPECT * FOV, yy, zz, 1.0 };
@@ -44,42 +52,41 @@ draw_floorcast(Plane *plane, float height)
 		mat4_mul_vec4(p1, floorcast_view, p1);
 		mat4_mul_vec4(p2, floorcast_view, p2);
 
-		vec2 w_delta = { (p2[0] - p1[0]) / (WIDTH - 1), (p2[2] - p1[2]) / (WIDTH - 1) };
+		const vec2 w_delta = { (p2[0] - p1[0]) * inv_w, (p2[2] - p1[2]) * inv_w };
 		vec2 w = { p1[0], p1[2] };
+
+		const int row_offset = y * WIDTH;
 
 		for(int x = 0; x < WIDTH; vec2_add(w, w, w_delta), x++) {
 			vec2 uv;
 
-			if(z_buffer[x + y * WIDTH] > inv_zz)
+			const int pix = row_offset + x;
+
+			if(z_buffer[pix] > inv_zz)
 				continue;
 
 			vec2_floor(uv, w);
+			const int wx_tile = w[0];
+			const int wy_tile = w[1];
 			vec2_sub(uv, w, uv);
 
-			int wx_tile = floorf(w[0]);
-			int wy_tile = floorf(w[1]);
-
-			int t;
-			uint32_t color;
-
-			if(wx_tile >= plane->xmin && wy_tile >= plane->ymin && wx_tile <= plane->xmax && wy_tile <= plane->ymax) {
-				int data_x = wx_tile - plane->xmin;
-				int data_y = wy_tile - plane->ymin;
-				t     = plane->data[data_x + data_y * plane_w].t;
-				color = plane->data[data_x + data_y * plane_w].color;
-			} else
+			if(!(wx_tile >= plane->xmin && wy_tile >= plane->ymin && wx_tile <= plane->xmax && wy_tile <= plane->ymax))
 				continue;
 
-			if(t == -1)
+			int data_x = wx_tile - plane->xmin;
+			int data_y = wy_tile - plane->ymin;
+			PlaneElement *cell = &plane->data[data_x + data_y * plane_w];
+
+			if(cell->t == -1)
 				continue;
 
-			float tile_x = (int)(t % 8) * 16.0 / 128;
-			float tile_y = (int)(t / 8) * 16.0 / 128;
+			float tile_x = (int)(cell->t % 8) * 16.0 / 128.0;
+			float tile_y = (int)(cell->t / 8) * 16.0 / 128.0;
 			vec2_mul(uv, uv, (vec2){ 16.0 / 128.0, 16.0 / 128.0 });
 			vec2_add(uv, uv, (vec2){ tile_x, tile_y });
 
-			pixels[x + y * WIDTH] = 0xFF000000 | sample_texture_color(&floors_texture, uv, color);
-			z_buffer[x + y * WIDTH] = 1.0 / zz;
+			pixels[pix] = 0xFF000000 | sample_texture_color(&floors_texture, uv, cell->color);
+			z_buffer[pix] = inv_zz;
 		}
 	}
 }
