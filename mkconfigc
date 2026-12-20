@@ -26,12 +26,13 @@ END {
 		print "extern EntityDescriptor entity_descriptor_" deps["entity", i] ";"
 	}
 
+	printf "const unsigned int entity_descriptor_tab_size = %d;\n\n", ncollect["entity"]
+
 	print ""
 	print "EntityDescriptor *entity_descriptor_tab[] = {"
 	for(i = 1; i <= ncollect["entity"]; i++) {
 		print "\t&entity_descriptor_" deps["entity", i] ","
 	}
-	print "\tNULL"
 	print "};"
 
 	print ""
@@ -46,11 +47,12 @@ END {
 
 	print ""
 
+	printf "const unsigned int map_config_tab_size = %d;\n\n", ncollect["map"]
+
 	print "MapConfig *map_config_tab[] = {"
 	for(i = 1; i <= ncollect["map"]; i++) {
 		print "\t&map_config_" deps["map", i] ","
 	}
-	print "\tNULL"
 	print "};"
 
 	print ""

@@ -325,11 +325,10 @@ bat_update(Entity *e, float delta)
 void 
 init_entities()
 {
-	EntityDescriptor **ed = entity_descriptor_tab;
-	while(*ed) {
-		if((*ed)->init)
-			(*ed)->init();
-		ed++;
+	extern const unsigned int entity_descriptor_tab_size;
+	for(unsigned int i = 0; i < entity_descriptor_tab_size; i++) {
+		if(entity_descriptor_tab[i]->init)
+			entity_descriptor_tab[i]->init();
 	}
 }
 
@@ -337,14 +336,11 @@ int
 entity_name_to_typeid(const char *name)
 {
 	extern EntityDescriptor *entity_descriptor_tab[];
+	extern const unsigned int entity_descriptor_tab_size;
 
-	EntityDescriptor **ed = entity_descriptor_tab;
-	while(*ed) {
-		int id = ed - entity_descriptor_tab;
-		EntityDescriptor *e = *ed;
-		if(strcmp(e->name, name) == 0)
-			return id;
-		ed++;
+	for(unsigned int i = 0; i < entity_descriptor_tab_size; i++) {
+		if(strcmp(name, entity_descriptor_tab[i]->name) == 0)
+			return i;
 	}
 	return -1;
 }
