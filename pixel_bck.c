@@ -130,26 +130,47 @@ draw_sprite(vec2 position, vec2 uv1, vec2 uv2, uint32_t color)
 	float u_delta = 0.5f * (uv2[0] - uv1[0]) / width;
 	float v_delta = 0.5f * (uv2[1] - uv1[1]) / height;
 
+	float y_min = p[1] - height;
+	float y_max = p[1] + height;
+	float v_min = uv1[1];
+
+	if(y_min < 0) {
+		v_min += v_delta * (-y_min);
+		y_min = 0;
+	}
+
+	if(y_max > HEIGHT)
+		y_max = HEIGHT;
+
+	float x_min = p[0] - width;
+	float x_max = p[0] + width;
+	float u_min = uv1[0];
+
+	if(x_min < 0) {
+		u_min += u_delta * (-x_min);
+		x_min = 0;
+	}
+
+	if(x_max > WIDTH)
+		x_max = WIDTH;
+
 	float u, v;
 	int x, y;
 
-	for(y = p[1] - height, v = uv1[1]; y < p[1] + height; y++, v += v_delta) {
-		if(y < 0 || y >= HEIGHT)
-			continue;
+	for(y = y_min, v = v_min; y < y_max; y++, v += v_delta) {
+		const int row_offset = WIDTH * y;
+		for(x = x_min, u = u_min; x < x_max; x++, u += u_delta) {
+			const int pix = row_offset + x;
 
-		for(x = p[0] - width, u = uv1[0]; x < p[0] + width; x++, u += u_delta) {
-			if(x < 0 || x >= WIDTH)
+			if(z_buffer[pix] >= inv_z)
 				continue;
 
 			uint32_t sample = sample_texture_color(&sprites_texture, (vec2){ u, v }, color);
-			uint32_t mask = 0xFFFFFFFF * (sample != 0xFFFF00FF);
-			float inv_z_mask = inv_z * (sample != 0xFFFF00FF);
-
-			if(z_buffer[x + y * WIDTH] >= inv_z_mask)
+			if(sample == 0xFFFF00FF)
 				continue;
 
-			pixels[x + y * WIDTH] = sample & mask;
-			z_buffer[x + y * WIDTH] = inv_z_mask;
+			pixels[x + y * WIDTH] = sample;
+			z_buffer[x + y * WIDTH] = inv_z;
 		}
 	}
 }
