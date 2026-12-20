@@ -1,10 +1,10 @@
-#define WIDTH 200
-#define HEIGHT 150
-#define SCALE 5
+#define WIDTH 160
+#define HEIGHT 140
+#define SCALE 4
 
-#define MIN_VIEW_Z (0.1)
-#define MAX_VIEW_Z (4.5)
-#define INV_MIN_VIEW_Z (1.0 / MIN_VIEW_Z)
+#define MIN_VIEW_Z (0.1f)
+#define MAX_VIEW_Z (4.5f)
+#define INV_MIN_VIEW_Z (1.0f / MIN_VIEW_Z)
 
 typedef struct Texture Texture;
 typedef struct PlaneElement PlaneElement;

@@ -4,10 +4,10 @@
 #include "pixel_rend.h"
 
 #define ASPECT ((float)WIDTH / HEIGHT)
-#define INV_ASPECT (1.0 / ASPECT)
+#define INV_ASPECT (1.0f / ASPECT)
 
-#define FOV (1.19175359259421)
-#define INV_FOV (1.0 / FOV)
+#define FOV (1.19175359259421f)
+#define INV_FOV (1.0f / FOV)
 
 mat4 view, floorcast_view;
 float camera_yaw, camera_height;
@@ -32,8 +32,8 @@ draw_floorcast(Plane *plane, float height)
 	const float inv_h = 1.0f / (HEIGHT);
 	const float inv_w = 1.0f / (WIDTH - 1);
 
-	const float yy_min   = 2.0 * (1 - y_min * inv_h - 0.5) * FOV;
-	const float yy_max   = 2.0 * (1 - y_max * inv_h - 0.5) * FOV;
+	const float yy_min   = 2.0f * (1 - y_min * inv_h - 0.5f) * FOV;
+	const float yy_max   = 2.0f * (1 - y_max * inv_h - 0.5f) * FOV;
 	const float yy_delta = (yy_max - yy_min) / (y_max - y_min);
 
 	float yy = yy_min;
@@ -41,13 +41,13 @@ draw_floorcast(Plane *plane, float height)
 	for(int y = y_min; y < y_max; y++, yy += yy_delta) {
 		const float zz = (height - camera_height) / yy;
 
-		if(zz < 0.0)
+		if(zz < 0.0f)
 			continue;
 
-		const float inv_zz = 1.0 / zz;
+		const float inv_zz = 1.0f / zz;
 
-		vec4 p1 = { -zz * ASPECT * FOV, yy, zz, 1.0 };
-		vec4 p2 = {  zz * ASPECT * FOV, yy, zz, 1.0 };
+		vec4 p1 = { -zz * ASPECT * FOV, yy, zz, 1.0f };
+		vec4 p2 = {  zz * ASPECT * FOV, yy, zz, 1.0f };
 
 		mat4_mul_vec4(p1, floorcast_view, p1);
 		mat4_mul_vec4(p2, floorcast_view, p2);
@@ -80,9 +80,9 @@ draw_floorcast(Plane *plane, float height)
 			if(cell->t == -1)
 				continue;
 
-			float tile_x = (int)(cell->t % 8) * 16.0 / 128.0;
-			float tile_y = (int)(cell->t / 8) * 16.0 / 128.0;
-			vec2_mul(uv, uv, (vec2){ 16.0 / 128.0, 16.0 / 128.0 });
+			float tile_x = (int)(cell->t % 8) * 16.0f / 128.0f;
+			float tile_y = (int)(cell->t / 8) * 16.0f / 128.0f;
+			vec2_mul(uv, uv, (vec2){ 16.0f / 128.0f, 16.0f / 128.0f });
 			vec2_add(uv, uv, (vec2){ tile_x, tile_y });
 
 			pixels[pix] = 0xFF000000 | sample_texture_color(&floors_texture, uv, cell->color);
@@ -94,32 +94,32 @@ draw_floorcast(Plane *plane, float height)
 void
 draw_sprite(vec2 position, vec2 uv1, vec2 uv2, uint32_t color)
 {
-	vec4 p = { position[0], 0.0, position[1], 1.0 };
+	vec4 p = { position[0], 0.0f, position[1], 1.0f };
 	mat4_mul_vec4(p, view, p);
 	p[0] *= INV_ASPECT * INV_FOV;
 
-	if(p[2] <= 0.1)
+	if(p[2] <= 0.1f)
 		return;
 
 	if(p[2] >= MAX_VIEW_Z)
 		return;
 
-	float inv_z = 1.0 / p[2];
+	float inv_z = 1.0f / p[2];
 
 	p[0] *= inv_z;
 	p[1] *= inv_z;
 
-	if(p[0] < -2.0 || p[0] > 2.0)
+	if(p[0] < -2.0f || p[0] > 2.0f)
 		return;
 
-	p[0] = (p[0] * 0.5 + 0.5) * WIDTH;
-	p[1] = (p[1] * 0.5 + 0.5) * HEIGHT;
+	p[0] = (p[0] * 0.5f + 0.5f) * WIDTH;
+	p[1] = (p[1] * 0.5f + 0.5f) * HEIGHT;
 
-	float x1 = ((-0.25 * INV_ASPECT * INV_FOV * inv_z) * 0.5 + 0.5) * WIDTH;
-	float x2 = (( 0.25 * INV_ASPECT * INV_FOV * inv_z) * 0.5 + 0.5) * WIDTH;
+	float x1 = ((-0.25f * INV_ASPECT * INV_FOV * inv_z) * 0.5f + 0.5f) * WIDTH;
+	float x2 = (( 0.25f * INV_ASPECT * INV_FOV * inv_z) * 0.5f + 0.5f) * WIDTH;
 
-	float y1 = ((-0.25 * INV_FOV * inv_z) * 0.5 + 0.5) * HEIGHT;
-	float y2 = (( 0.25 * INV_FOV * inv_z) * 0.5 + 0.5) * HEIGHT;
+	float y1 = ((-0.25f * INV_FOV * inv_z) * 0.5f + 0.5f) * HEIGHT;
+	float y2 = (( 0.25f * INV_FOV * inv_z) * 0.5f + 0.5f) * HEIGHT;
 
 	float width = x2 - x1;
 	float height = y2 - y1;
@@ -127,8 +127,8 @@ draw_sprite(vec2 position, vec2 uv1, vec2 uv2, uint32_t color)
 	if(width <= 0 || height <= 0)
 		return;
 
-	float u_delta = 0.5 * (uv2[0] - uv1[0]) / width;
-	float v_delta = 0.5 * (uv2[1] - uv1[1]) / height;
+	float u_delta = 0.5f * (uv2[0] - uv1[0]) / width;
+	float v_delta = 0.5f * (uv2[1] - uv1[1]) / height;
 
 	float u, v;
 	int x, y;
@@ -157,8 +157,8 @@ draw_sprite(vec2 position, vec2 uv1, vec2 uv2, uint32_t color)
 void
 draw_wall(vec2 pp1, vec2 pp2, vec2 uv1, vec2 uv2, uint32_t color)
 {
-	vec4 v1_bottom = { pp1[0], -1.0, pp1[1], 1.0 };
-	vec4 v2_bottom = { pp2[0], -1.0, pp2[1], 1.0 };
+	vec4 v1_bottom = { pp1[0], -1.0f, pp1[1], 1.0f };
+	vec4 v2_bottom = { pp2[0], -1.0f, pp2[1], 1.0f };
 
 	float u1 = uv1[0], u2 = uv2[0];
 
@@ -173,20 +173,20 @@ draw_wall(vec2 pp1, vec2 pp2, vec2 uv1, vec2 uv2, uint32_t color)
 
 	if (v1[2] <= 0.1f && v2[2] <= 0.1f) return;
 
-	if(v1[2] < 0.1) {
-		const float t = (0.1 - v1[2]) / (v2[2] - v1[2]);
+	if(v1[2] < 0.1f) {
+		const float t = (0.1f - v1[2]) / (v2[2] - v1[2]);
 		v1[0] += t * (v2[0] - v1[0]);
 		v1[1] += t * (v2[1] - v1[1]);
-		v1[2] = 0.1;
+		v1[2] = 0.1f;
 
 		u1 += t * (u2 - u1);
 	}
 
-	if(v2[2] < 0.1) {
-		const float t = (0.1 - v2[2]) / (v1[2] - v2[2]);
+	if(v2[2] < 0.1f) {
+		const float t = (0.1f - v2[2]) / (v1[2] - v2[2]);
 		v2[0] += t * (v1[0] - v2[0]);
 		v2[1] += t * (v1[1] - v2[1]);
-		v2[2] = 0.1;
+		v2[2] = 0.1f;
 
 		u2 += t * (u1 - u2);
 	}
@@ -216,7 +216,7 @@ draw_wall(vec2 pp1, vec2 pp2, vec2 uv1, vec2 uv2, uint32_t color)
 	float inv_u1 = u1 * inv_z1;
 	float inv_u2 = u2 * inv_z2;
 
-	float delta_x = 1.0 / (screen_x2 - screen_x1);
+	float delta_x = 1.0f / (screen_x2 - screen_x1);
 
 	for (int x = screen_x1; x <= screen_x2; x++) {
 		if(x < 0 || x >= WIDTH) continue;
@@ -227,8 +227,8 @@ draw_wall(vec2 pp1, vec2 pp2, vec2 uv1, vec2 uv2, uint32_t color)
 		float inv_u = inv_u1 + t * (inv_u2 - inv_u1);
 		float u = inv_u / current_inv_z;
 
-		float y_bottom_proj = (camera_height + -0.5) * INV_FOV * current_inv_z;
-		float y_top_proj    = (camera_height +  0.5) * INV_FOV * current_inv_z;
+		float y_bottom_proj = (camera_height + -0.5f) * INV_FOV * current_inv_z;
+		float y_top_proj    = (camera_height +  0.5f) * INV_FOV * current_inv_z;
 
 		int y_bottom = (int)((y_bottom_proj * 0.5f + 0.5f) * HEIGHT);
 		int y_top    = (int)((y_top_proj    * 0.5f + 0.5f) * HEIGHT);
@@ -251,14 +251,14 @@ draw_wall(vec2 pp1, vec2 pp2, vec2 uv1, vec2 uv2, uint32_t color)
 void
 draw_sky()
 {
-	float v_delta = 1.0 / HEIGHT;
-	float u_delta = 0.25 / WIDTH;
+	float v_delta = 1.0f / HEIGHT;
+	float u_delta = 0.25f / WIDTH;
 
-	float v = 0.05 + -camera_height / 16.0;
+	float v = 0.05f + -camera_height / 16.0f;
 	for(int y = 0; y < HEIGHT / 2; y++) {
-		float u = (-camera_yaw / (M_PI * 2.0));
+		float u = (-camera_yaw / (M_PI * 2.0f));
 		for(int x = 0; x < WIDTH; x++) {
-			if(z_buffer[x + y * WIDTH] == 0.0)
+			if(z_buffer[x + y * WIDTH] == 0.0f)
 				pixels[x + y * WIDTH] = sample_texture_color(&sky_texture, (vec2){ u, v }, 0xFFFFFFFF);
 			u += u_delta;
 		}
@@ -281,31 +281,31 @@ set_draw_camera(vec3 position, float yaw)
 	camera_height = position[1];
 
 	mat4_mul(view, view, (mat4) {
-		{ view_cosv, 0.0, -view_sinv, 0.0 },
-		{ 0.0, 1.0, 0.0, 0.0 },
-		{ view_sinv, 0.0, view_cosv, 0.0 },
-		{ 0.0, 0.0, 0.0, 1.0 }
+		{ view_cosv, 0.0f, -view_sinv, 0.0f },
+		{ 0.0f, 1.0f, 0.0f, 0.0f },
+		{ view_sinv, 0.0f, view_cosv, 0.0f },
+		{ 0.0f, 0.0f, 0.0f, 1.0f }
 	});
 
 	mat4_mul(view, view, (mat4) {
-		{ 1.0, 0.0, 0.0, -position[0], },
-		{ 0.0, 1.0, 0.0,  position[1], },
-		{ 0.0, 0.0, 1.0, -position[2], },
-		{ 0.0, 0.0, 0.0, 1.0, },
+		{ 1.0f, 0.0f, 0.0f, -position[0], },
+		{ 0.0f, 1.0f, 0.0f,  position[1], },
+		{ 0.0f, 0.0f, 1.0f, -position[2], },
+		{ 0.0f, 0.0f, 0.0f, 1.0f, },
 	});
 
 	mat4_mul(floorcast_view, floorcast_view, (mat4) {
-		{ 1.0, 0.0, 0.0, position[0], },
-		{ 0.0, 1.0, 0.0, position[1], },
-		{ 0.0, 0.0, 1.0, position[2], },
-		{ 0.0, 0.0, 0.0, 1.0, },
+		{ 1.0f, 0.0f, 0.0f, position[0], },
+		{ 0.0f, 1.0f, 0.0f, position[1], },
+		{ 0.0f, 0.0f, 1.0f, position[2], },
+		{ 0.0f, 0.0f, 0.0f, 1.0f, },
 	});
 
 	mat4_mul(floorcast_view, floorcast_view, (mat4) {
-		{ floorcast_cosv, 0.0, -floorcast_sinv, 0.0 },
-		{ 0.0, 1.0, 0.0, 0.0 },
-		{ floorcast_sinv, 0.0, floorcast_cosv, 0.0 },
-		{ 0.0, 0.0, 0.0, 1.0 }
+		{ floorcast_cosv, 0.0f, -floorcast_sinv, 0.0f },
+		{ 0.0f, 1.0f, 0.0f, 0.0f },
+		{ floorcast_sinv, 0.0f, floorcast_cosv, 0.0f },
+		{ 0.0f, 0.0f, 0.0f, 1.0f }
 	});
 }
 
@@ -319,7 +319,7 @@ gfx_post()
 		{15,  7, 13,  5}
 	};
 
-	const float slope = (1.0) / (MIN_VIEW_Z - MAX_VIEW_Z);
+	const float slope = (1.0f) / (MIN_VIEW_Z - MAX_VIEW_Z);
 
 	for(int y = 0; y < HEIGHT; y++)
 		for(int x = 0; x < WIDTH; x++) {
@@ -328,7 +328,7 @@ gfx_post()
 			int32_t g = (pixel >>  8) & 0xFF;
 			int32_t b = (pixel >>  0) & 0xFF;
 
-			float z = 1.0 / z_buffer[x + y * WIDTH];
+			float z = 1.0f / z_buffer[x + y * WIDTH];
 			float sl = slope * (z - MAX_VIEW_Z);
 
 			int32_t br = (sl) * 0xFF;
