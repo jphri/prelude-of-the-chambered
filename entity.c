@@ -14,6 +14,10 @@ Entity *
 create_entity(int type)
 {
 	int i;
+
+	if(type < 0)
+		return NULL;
+
 	for(i = 0; i < 2048; i++) {
 		if(!entity_list[i].active)
 			break;
