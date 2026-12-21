@@ -479,7 +479,7 @@ draw_entities(void)
 
 	for(int i = 0; i < 2048; i++) {
 		Entity *e = entity_list + i;
-		if(!e->active || e->map_id != player->map_id)
+		if(!e->active || e->map_id != player->map_id || e->type < 0)
 			continue;
 
 		#define MAKE_UV(ID) \
