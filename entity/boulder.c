@@ -22,8 +22,11 @@ init(void)
 static void
 update(Entity *e, float delta)
 {
-	(void)delta;
-	vec2_sub_scaled(e->speed, e->speed, e->speed, 0.004);
+	e->move_time += delta;
+	while(e->move_time > 1.0/60.0) {
+		vec2_sub_scaled(e->speed, e->speed, e->speed, 0.04);
+		e->move_time -= 1.0 / 60.0;
+	}
 }
 
 static void
