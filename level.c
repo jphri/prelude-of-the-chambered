@@ -21,15 +21,13 @@ find_ladder(Map *map, int id, int *xout, int *yout)
 int
 find_map_config(const char *name)
 {
-	MapConfig **c = map_config_tab;
-	while(*c) {
-		if(strcmp((*c)->name, name) == 0)
-			break;
-		c++;
+	extern const unsigned int map_config_tab_size;
+	for(unsigned int i = 0; i < map_config_tab_size; i++) {
+		MapConfig *c = map_config_tab[i];
+		if(strcmp(c->name, name) == 0)
+			return i;
 	}
-	if(*c == NULL)
-		return -1;
-	return c - map_config_tab;
+	return -1;
 }
 
 void

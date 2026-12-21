@@ -63,15 +63,11 @@ game_init()
 	init_entities();
 	init_maps();
 
-	MapConfig **c = map_config_tab;
-	while(*c) {
-		MapConfig *cc = *c;
-		int mapid = c - map_config_tab;
-
-		map_tab[mapid] = (Map){0};
-		memcpy(map_tab[mapid].blocks, *cc->layout, sizeof(map_tab[mapid].blocks));
-
-		c++;
+	extern const unsigned int map_config_tab_size;
+	for(unsigned int i = 0; i < map_config_tab_size; i++) {
+		MapConfig *cc = map_config_tab[i];
+		map_tab[i] = (Map){0};
+		memcpy(map_tab[i].blocks, cc->layout, sizeof(map_tab[i].blocks));
 	}
 
 	for(int i = 0; i < 2048; i++) {
@@ -84,19 +80,7 @@ game_init()
 		}
 	}
 
-	if(player == NULL) {
-		level_spawn_entity("player", "start", 0, 0);
-		for(int i = 0; i < 2048; i++) {
-			Entity *e = entity_list + i;
-			if(!e->active)
-				continue;
-			if(strcmp(entity_descriptor_tab[e->type]->name, "player") == 0) {
-				player = e;
-				return;
-			}
-		}
-	}
-
+	assert(player != NULL);
 }
 
 void
