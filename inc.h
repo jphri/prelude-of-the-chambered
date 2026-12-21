@@ -70,7 +70,7 @@ struct Entity {
 	int type;
 	int active;
 	float time;
-	float move_time;
+	float move_time, moved;
 	int map_id;
 	vec2 position, speed, direction;
 	float bounce;

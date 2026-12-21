@@ -28,6 +28,11 @@ update(Entity *e, float delta)
 		vec2_sub_scaled(e->speed, e->speed, e->speed, 0.04);
 		e->move_time -= 1.0 / 60.0;
 	}
+
+	float s = vec2_dot(e->speed, e->speed);
+	if(s > 12.5)
+		s = 12.5;
+	e->moved += s * delta;
 }
 
 static void
@@ -52,7 +57,7 @@ draw(Entity *self)
 			uv2[0] -= 0.002; \
 			uv2[1] -= 0.002; \
 
-	MAKE_UV(8);
+	MAKE_UV((8 + (int)(self->moved * 5.0) % 2));
 
 	draw_sprite(self->position, uv1, uv2, 0xff93A2AF);
 }
