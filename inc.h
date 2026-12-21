@@ -63,6 +63,7 @@ struct EntityDescriptor {
 	void (*update)(Entity *e, float delta);
 	void (*use)(Entity *target, Entity *source);
 	void (*init)(void);
+	void (*draw)(Entity *e);
 };
 
 struct Entity {
