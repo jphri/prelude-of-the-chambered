@@ -5,6 +5,7 @@
 #include "../inc.h"
 #include "../pixel_rend.h"
 
+static int entity_type_poof;
 static int entity_type_player;
 
 static void hurt(Entity *self);
@@ -12,6 +13,7 @@ static void hurt(Entity *self);
 void
 enemy_link()
 {
+	entity_type_poof = entity_name_to_typeid("poof");
 	entity_type_player = entity_name_to_typeid("player");
 }
 
@@ -78,8 +80,13 @@ hurt(Entity *self)
 
 	self->health --;
 	self->hurt_time += 0.25;
-	if(self->health <= 0)
+	if(self->health <= 0) {
+		Entity *e = create_entity(entity_type_poof);
+		if(e) {
+			vec2_dup(e->position, self->position);
+		}
 		remove_entity(self);
+	}
 }
 
 

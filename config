@@ -9,6 +9,7 @@ entity
 	boss_eye enemy
 	boss_ogre enemy
 	boss_ghost enemy
+	poof
 
 map
 	start
