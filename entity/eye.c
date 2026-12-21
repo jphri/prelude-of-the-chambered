@@ -19,9 +19,16 @@ eye_update(Entity *e, float delta)
 	enemy_update_speed(e, delta, 2.0);
 }
 
+static void
+eye_draw(Entity *e)
+{
+	enemy_draw(e, 10.0, 36, 0xffffec84);
+}
+
 EntityDescriptor entity_descriptor_eye = {
 	.name = "eye",
 	.update = eye_update,
 	.use = enemy_use, 
 	.create = eye_create,
+	.draw = eye_draw,
 };

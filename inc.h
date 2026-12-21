@@ -63,13 +63,14 @@ struct EntityDescriptor {
 	void (*update)(Entity *e, float delta);
 	void (*use)(Entity *target, Entity *source);
 	void (*init)(void);
+	void (*draw)(Entity *e);
 };
 
 struct Entity {
 	int type;
 	int active;
 	float time;
-	float move_time;
+	float move_time, moved;
 	int map_id;
 	vec2 position, speed, direction;
 	float bounce;

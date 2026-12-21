@@ -3,6 +3,7 @@
 
 #include "../vecmath.h"
 #include "../inc.h"
+#include "../pixel_rend.h"
 
 static int entity_type_player;
 
@@ -47,6 +48,29 @@ enemy_use(Entity *target, Entity *source)
 }
 
 void
+enemy_draw(Entity *self, float fps, int id, uint32_t color)
+{
+	vec2 uv1, uv2;
+
+		#define MAKE_UV(ID) \
+			uv1[0] = (ID % 8) * 16.0 / 128.0; \
+			uv1[1] = (ID / 8) * 16.0 / 128.0; \
+			uv2[0] = uv1[0] + 16.0 / 128.0; \
+			uv2[1] = uv1[1] + 16.0 / 128.0; \
+			uv1[0] += 0.002; \
+			uv1[1] += 0.002; \
+			uv2[0] -= 0.002; \
+			uv2[1] -= 0.002; \
+
+	MAKE_UV((id + (int)(self->time * fps) % 2));
+
+	if(self->hurt_time > 0)
+		color = 0xff0000ff;
+
+	draw_sprite(self->position, uv1, uv2, color);
+}
+
+void
 hurt(Entity *self)
 {
 	if(self->hurt_time > 0)
@@ -57,4 +81,5 @@ hurt(Entity *self)
 	if(self->health <= 0)
 		remove_entity(self);
 }
+
 
