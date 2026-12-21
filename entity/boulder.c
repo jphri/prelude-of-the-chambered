@@ -4,6 +4,7 @@
 
 #include "../vecmath.h"
 #include "../inc.h"
+#include "../pixel_rend.h"
 
 static int entity_player_type;
 
@@ -37,10 +38,30 @@ use(Entity *target, Entity *source)
 	}
 }
 
+static void
+draw(Entity *self)
+{
+	vec2 uv1, uv2;
+		#define MAKE_UV(ID) \
+			uv1[0] = (ID % 8) * 16.0 / 128.0; \
+			uv1[1] = (ID / 8) * 16.0 / 128.0; \
+			uv2[0] = uv1[0] + 16.0 / 128.0; \
+			uv2[1] = uv1[1] + 16.0 / 128.0; \
+			uv1[0] += 0.002; \
+			uv1[1] += 0.002; \
+			uv2[0] -= 0.002; \
+			uv2[1] -= 0.002; \
+
+	MAKE_UV(8);
+
+	draw_sprite(self->position, uv1, uv2, 0xff93A2AF);
+}
+
 EntityDescriptor entity_descriptor_boulder = {
 	.name = "boulder",
 	.use = use,
 	.update = update,
 	.create = create,
 	.init   = init,
+	.draw = draw,
 };
