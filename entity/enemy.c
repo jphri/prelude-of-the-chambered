@@ -83,6 +83,7 @@ hurt(Entity *self)
 	if(self->health <= 0) {
 		Entity *e = create_entity(entity_type_poof);
 		if(e) {
+			e->map_id = self->map_id;
 			vec2_dup(e->position, self->position);
 		}
 		remove_entity(self);
